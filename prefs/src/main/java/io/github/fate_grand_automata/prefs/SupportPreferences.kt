@@ -13,6 +13,8 @@ internal class SupportPreferences(val prefs: SupportPrefsCore) : ISupportPrefere
 
     override val mlb by prefs.mlb
 
+    override val mlbFallback by prefs.mlbFallback
+
     override val preferredCEs by prefs.preferredCEs
         .map { it.toList() }
 

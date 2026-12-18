@@ -111,6 +111,8 @@ Skills"</string>
     <string name="bond_ce_effect_np">"NP charge"</string>
     <string name="p_battle_config_support_pref_ces">"Preferred CEs"</string>
     <string name="p_battle_config_support_mlb">"Max-limit broken"</string>
+    <string name="p_battle_config_support_mlb_fallback">"MLB CE Fallback"</string>
+    <string name="p_battle_config_support_mlb_fallback_summary">"If no MLB CE is found, retry without the MLB requirement."</string>
     <string name="p_battle_config_support_friend_names">"Friend names"</string>
     <string name="p_battle_config_support_friends_only">"Friends Only"</string>
     <string name="p_battle_config_support_friend_name_hint">"Friend name images can be added using 'Support Image Maker' script"</string>

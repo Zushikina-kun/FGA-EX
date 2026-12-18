@@ -171,6 +171,15 @@ private fun PreferredSupport(config: SupportPrefsCore, vm: SupportViewModel) {
                             title = stringResource(R.string.p_battle_config_support_mlb),
                         )
 
+                        val mlb by config.mlb.remember()
+
+                        AnimatedVisibility(mlb) {
+                            config.mlbFallback.SwitchPreference(
+                                title = stringResource(R.string.p_battle_config_support_mlb_fallback),
+                                summary = stringResource(R.string.p_battle_config_support_mlb_fallback_summary),
+                            )
+                        }
+
                         AnimatedVisibility(grandServant) {
                             Column {
                                 config.bondCEEffect.ListPreference(

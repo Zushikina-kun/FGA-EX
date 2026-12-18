@@ -24,6 +24,12 @@ class PreferredSupportSelection @Inject constructor(
     private val ces = supportPrefs.preferredCEs
     private val friendNames = supportPrefs.friendNames
 
+    /**
+     * When set to true by [io.github.fate_grand_automata.scripts.modules.Support], the MLB
+     * filter is skipped for this selection pass (MLB fallback retry).
+     */
+    var mlbFallbackMode: Boolean = false
+
     private data class ScrollBarState(
         val topScrollbar: Boolean = false,
         val movedScrollbar: Boolean = false,
@@ -75,6 +81,8 @@ class PreferredSupportSelection @Inject constructor(
         if (supportPrefs.friendsOnly && !friendChecker.isFriend(bounds)) {
             return null
         }
+
+        ceSelection.mlbActive = !mlbFallbackMode
 
         return if (
             (!supportPrefs.grandServant || grandChecker.isGrand(bounds)) &&

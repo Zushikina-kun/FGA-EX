@@ -24,6 +24,13 @@ class CESelection @Inject constructor(
         const val BOND_EFFECT_SIMILARITY = 0.6
     }
 
+    /**
+     * When true (default), the MLB filter from [supportPrefs] is applied normally.
+     * Set to false by [io.github.fate_grand_automata.scripts.supportSelection.PreferredSupportSelection]
+     * during an MLB-fallback retry pass.
+     */
+    var mlbActive: Boolean = true
+
     // These options are only shown in the UI while Grand Servant is enabled
     private val bondCEEffect
         get() = if (supportPrefs.grandServant) supportPrefs.bondCEEffect else BondCEEffectEnum.Ignore
@@ -48,7 +55,7 @@ class CESelection @Inject constructor(
                     grandSearchRegion.find(it)
                 }
                 .filter {
-                    !supportPrefs.mlb || isGrandLimitBroken(it.region)
+                    !supportPrefs.mlb || !mlbActive || isGrandLimitBroken(it.region)
                 }
 
             val grandCeRegion1 = locations.support.grandCeRegion1.copy(
@@ -87,7 +94,7 @@ class CESelection @Inject constructor(
                     searchRegion.find(it)
                 }
                 .filter {
-                    !supportPrefs.mlb || isLimitBroken(it.region)
+                    !supportPrefs.mlb || !mlbActive || isLimitBroken(it.region)
                 }
             return matched.isNotEmpty() &&
                 !requireBothNormalAndRewardMatch &&
