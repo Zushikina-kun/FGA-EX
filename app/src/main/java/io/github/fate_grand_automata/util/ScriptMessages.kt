@@ -15,9 +15,8 @@ import io.github.fate_grand_automata.scripts.ScriptLog
 import io.github.fate_grand_automata.scripts.ScriptNotify
 import io.github.fate_grand_automata.scripts.prefs.IPreferences
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
 import timber.log.Timber
 import javax.inject.Inject
 import kotlin.time.DurationUnit
@@ -164,15 +163,14 @@ class ScriptMessages @Inject constructor(
         }
 
         is ScriptNotify.ManualRecoveryNeeded -> {
-            val channel = Channel<Unit>(Channel.RENDEZVOUS)
-            scope.launch {
-                messageBox.show(
-                    title = context.getString(R.string.manual_recovery_title),
-                    message = action.description,
-                )
-                channel.send(Unit)
+            runBlocking {
+                withContext(scope.coroutineContext) {
+                    messageBox.show(
+                        title = context.getString(R.string.manual_recovery_title),
+                        message = action.description,
+                    )
+                }
             }
-            runBlocking { channel.receive() }
         }
     }
 
