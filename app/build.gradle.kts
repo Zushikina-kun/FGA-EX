@@ -150,6 +150,8 @@ dependencies {
     implementation(libs.coil)
     implementation(libs.coil.gif)
 
+    implementation(libs.okhttp)
+
     implementation(libs.reorderable)
 
     implementation(libs.shizuku.api)

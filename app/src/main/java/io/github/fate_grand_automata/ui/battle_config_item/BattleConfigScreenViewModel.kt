@@ -9,12 +9,16 @@ import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.fate_grand_automata.R
+import io.github.fate_grand_automata.llm.AutoSkillPromptBuilder
+import io.github.fate_grand_automata.llm.LlmClient
 import io.github.fate_grand_automata.prefs.BattleConfigFile
 import io.github.fate_grand_automata.prefs.core.PrefsCore
 import io.github.fate_grand_automata.scripts.prefs.IPreferences
 import io.github.fate_grand_automata.ui.skill_maker.SkillMakerModel
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.withContext
 import timber.log.Timber
 import java.io.OutputStream
 import java.util.UUID
@@ -97,5 +101,18 @@ class BattleConfigScreenViewModel @AssistedInject constructor(
 
     fun delete() {
         prefs.removeBattleConfig(battleConfig.id)
+    }
+
+    suspend fun generateSkillCommand(nlDescription: String): String = withContext(Dispatchers.IO) {
+        val llmPrefs = prefs.llm
+        val client = LlmClient(
+            baseUrl = llmPrefs.llmBaseUrl,
+            apiKey = llmPrefs.llmApiKey,
+            model = llmPrefs.llmModelName,
+        )
+        client.complete(
+            systemPrompt = AutoSkillPromptBuilder.systemPrompt,
+            userPrompt = nlDescription,
+        )
     }
 }

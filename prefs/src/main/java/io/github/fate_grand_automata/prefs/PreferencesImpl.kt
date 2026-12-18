@@ -7,6 +7,7 @@ import io.github.fate_grand_automata.scripts.enums.GameServer
 import io.github.fate_grand_automata.scripts.enums.GameServers
 import io.github.fate_grand_automata.scripts.prefs.IBattleConfig
 import io.github.fate_grand_automata.scripts.prefs.IGesturesPreferences
+import io.github.fate_grand_automata.scripts.prefs.ILlmPreferences
 import io.github.fate_grand_automata.scripts.prefs.IPerServerConfigPrefs
 import io.github.fate_grand_automata.scripts.prefs.IPreferences
 import io.github.fate_grand_automata.scripts.prefs.IServantEnhancementPreferences
@@ -115,6 +116,12 @@ class PreferencesImpl @Inject constructor(val prefs: PrefsCore, private val comp
     override val tapDuringNpAnimation by prefs.tapDuringNpAnimation
 
     override val manualRecoveryOnScriptFailure by prefs.manualRecoveryOnScriptFailure
+
+    override val llm = object : ILlmPreferences {
+        override val llmBaseUrl by prefs.llmBaseUrl
+        override val llmApiKey by prefs.llmApiKey
+        override val llmModelName by prefs.llmModelName
+    }
 
     override var stopAfterThisRun by prefs.stopAfterThisRun
 

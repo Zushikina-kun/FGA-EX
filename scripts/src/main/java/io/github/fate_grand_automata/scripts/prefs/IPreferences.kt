@@ -57,6 +57,8 @@ interface IPreferences {
 
     val manualRecoveryOnScriptFailure: Boolean
 
+    val llm: ILlmPreferences
+
     val servant: IServantEnhancementPreferences
 
     fun getPerServerConfigPref(server: GameServer): IPerServerConfigPrefs

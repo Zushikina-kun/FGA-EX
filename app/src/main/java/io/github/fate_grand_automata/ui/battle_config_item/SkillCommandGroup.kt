@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults.cardColors
 import androidx.compose.material3.IconButton
@@ -40,8 +42,20 @@ fun SkillCommandGroup(config: BattleConfigCore, vm: BattleConfigScreenViewModel,
     var cmd by config.skillCommand.remember()
     val parsedCommand by vm.skillCommand.collectAsState(listOf())
     var editing by remember { mutableStateOf(false) }
+    var showAiDialog by remember { mutableStateOf(false) }
 
     val invalidCommandMessage = stringResource(R.string.battle_config_cmd_invalid)
+
+    if (showAiDialog) {
+        AiSkillGeneratorDialog(
+            onDismiss = { showAiDialog = false },
+            onApply = { generated ->
+                cmd = generated
+                showAiDialog = false
+            },
+            generate = { description -> vm.generateSkillCommand(description) },
+        )
+    }
 
     if (editing) {
         var errorMessage by remember { mutableStateOf("") }
@@ -87,6 +101,14 @@ fun SkillCommandGroup(config: BattleConfigCore, vm: BattleConfigScreenViewModel,
             },
             onClick = openSkillMaker,
         ) {
+            IconButton(
+                onClick = { showAiDialog = true },
+            ) {
+                DimmedIcon(
+                    icon(Icons.Default.AutoAwesome),
+                    contentDescription = stringResource(R.string.ai_skill_generator_button_desc),
+                )
+            }
             IconButton(
                 onClick = { editing = true },
             ) {

@@ -90,6 +90,10 @@ class PrefsCore @Inject constructor(maker: PrefMaker, @param:ApplicationContext 
 
     val manualRecoveryOnScriptFailure = maker.bool("manual_recovery_on_script_failure")
 
+    val llmBaseUrl = maker.string("llm_base_url", default = "https://api.groq.com/openai/v1/chat/completions")
+    val llmApiKey = maker.string("llm_api_key", default = "")
+    val llmModelName = maker.string("llm_model_name", default = "llama-3.3-70b-versatile")
+
     val playBtnLocation = maker.serialized(
         "play_btn_location",
         serializer = object : Serializer<Location> {
