@@ -7,11 +7,17 @@ import android.os.Looper
 import android.widget.Toast
 import dagger.hilt.android.scopes.ServiceScoped
 import io.github.fate_grand_automata.R
+import io.github.fate_grand_automata.di.service.ServiceCoroutineScope
+import io.github.fate_grand_automata.runner.ScriptRunnerMessageBox
 import io.github.fate_grand_automata.runner.ScriptRunnerNotification
 import io.github.fate_grand_automata.scripts.IScriptMessages
 import io.github.fate_grand_automata.scripts.ScriptLog
 import io.github.fate_grand_automata.scripts.ScriptNotify
 import io.github.fate_grand_automata.scripts.prefs.IPreferences
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import timber.log.Timber
 import javax.inject.Inject
 import kotlin.time.DurationUnit
@@ -21,6 +27,8 @@ class ScriptMessages @Inject constructor(
     service: Service,
     private val notification: ScriptRunnerNotification,
     private val prefs: IPreferences,
+    private val messageBox: ScriptRunnerMessageBox,
+    @param:ServiceCoroutineScope private val scope: CoroutineScope,
 ) : IScriptMessages {
     private val context: Context = service
 
@@ -153,6 +161,18 @@ class ScriptMessages @Inject constructor(
             notify(
                 context.getString(R.string.bond_level_up),
             )
+        }
+
+        is ScriptNotify.ManualRecoveryNeeded -> {
+            val channel = Channel<Unit>(Channel.RENDEZVOUS)
+            scope.launch {
+                messageBox.show(
+                    title = context.getString(R.string.manual_recovery_title),
+                    message = action.description,
+                )
+                channel.send(Unit)
+            }
+            runBlocking { channel.receive() }
         }
     }
 

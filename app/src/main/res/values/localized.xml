@@ -677,4 +677,9 @@ If your FGO version isn't recognized or runs inside an app cloner, select your s
     <string name="p_tap_during_np_animation">Tap During NP Animation</string>
     <string name="p_tap_during_np_animation_summary">Tap the screen during NP animations to trigger BetterFGO\'s skip. Turn off if you don\'t want FGA to tap during NP cutscenes.</string>
 
+    <!-- Manual recovery on script failure -->
+    <string name="p_manual_recovery_on_script_failure">Manual Recovery on Script Failure</string>
+    <string name="p_manual_recovery_on_script_failure_summary">Show a dialog and pause the script when an unexpected battle state is detected, so you can recover manually before continuing.</string>
+    <string name="manual_recovery_title">Manual Recovery Needed</string>
+
 </resources>

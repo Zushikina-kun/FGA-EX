@@ -88,6 +88,8 @@ class PrefsCore @Inject constructor(maker: PrefMaker, @param:ApplicationContext 
     val treatSupportLikeOwnServant = maker.bool("treat_support_like_own_servant")
     val tapDuringNpAnimation = maker.bool("tap_during_np_animation", true)
 
+    val manualRecoveryOnScriptFailure = maker.bool("manual_recovery_on_script_failure")
+
     val playBtnLocation = maker.serialized(
         "play_btn_location",
         serializer = object : Serializer<Location> {

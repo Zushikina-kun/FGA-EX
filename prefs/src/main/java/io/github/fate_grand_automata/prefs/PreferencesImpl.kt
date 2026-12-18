@@ -114,6 +114,8 @@ class PreferencesImpl @Inject constructor(val prefs: PrefsCore, private val comp
 
     override val tapDuringNpAnimation by prefs.tapDuringNpAnimation
 
+    override val manualRecoveryOnScriptFailure by prefs.manualRecoveryOnScriptFailure
+
     override var stopAfterThisRun by prefs.stopAfterThisRun
 
     override var skipServantFaceCardCheck by prefs.skipServantFaceCardCheck

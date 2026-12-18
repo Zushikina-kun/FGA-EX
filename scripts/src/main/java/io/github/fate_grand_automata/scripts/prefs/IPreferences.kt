@@ -55,6 +55,8 @@ interface IPreferences {
 
     val tapDuringNpAnimation: Boolean
 
+    val manualRecoveryOnScriptFailure: Boolean
+
     val servant: IServantEnhancementPreferences
 
     fun getPerServerConfigPref(server: GameServer): IPerServerConfigPrefs

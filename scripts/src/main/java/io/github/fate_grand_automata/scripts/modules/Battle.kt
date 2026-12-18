@@ -2,6 +2,7 @@ package io.github.fate_grand_automata.scripts.modules
 
 import io.github.fate_grand_automata.scripts.IFgoAutomataApi
 import io.github.fate_grand_automata.scripts.Images
+import io.github.fate_grand_automata.scripts.ScriptNotify
 import io.github.fate_grand_automata.scripts.entrypoints.AutoBattle
 import io.github.fate_grand_automata.scripts.models.NPUsage
 import io.github.fate_grand_automata.scripts.models.ParsedCard
@@ -78,7 +79,18 @@ class Battle @Inject constructor(
 
         servantTracker.beginTurn()
 
-        val npUsage = autoSkill.execute(state.stage, state.turn)
+        val npUsage = try {
+            autoSkill.execute(state.stage, state.turn)
+        } catch (e: Exception) {
+            if (prefs.manualRecoveryOnScriptFailure) {
+                messages.notify(
+                    ScriptNotify.ManualRecoveryNeeded(
+                        "Unexpected battle state detected. Please recover manually.",
+                    ),
+                )
+            }
+            throw e
+        }
         skillSpam.spamSkills()
 
         val cards = clickAttack()

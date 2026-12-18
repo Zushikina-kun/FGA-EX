@@ -139,4 +139,12 @@ fun SettingsEntries.battleGroup(prefs: PrefsCore) {
             )
         }
     }
+
+    item {
+        prefs.manualRecoveryOnScriptFailure.SwitchPreference(
+            title = stringResource(R.string.p_manual_recovery_on_script_failure),
+            summary = stringResource(R.string.p_manual_recovery_on_script_failure_summary),
+            icon = icon(Icons.Default.TouchApp),
+        )
+    }
 }
