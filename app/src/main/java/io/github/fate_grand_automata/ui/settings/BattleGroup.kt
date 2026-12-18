@@ -9,6 +9,7 @@ import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Inventory2
 import androidx.compose.material.icons.filled.NoAccounts
 import androidx.compose.material.icons.filled.Public
+import androidx.compose.material.icons.filled.TouchApp
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -123,5 +124,19 @@ fun SettingsEntries.battleGroup(prefs: PrefsCore) {
             summary = stringResource(R.string.p_treat_support_like_own_servant_summary),
             icon = icon(R.drawable.ic_biceps),
         )
+    }
+
+    item {
+        val gameServerRaw by prefs.gameServerRaw.remember()
+        val isBetterFgo = gameServerRaw == PrefsCore.GAME_SERVER_AUTO_DETECT ||
+            gameServerRaw.contains("BFGO")
+
+        AnimatedVisibility(isBetterFgo) {
+            prefs.tapDuringNpAnimation.SwitchPreference(
+                title = stringResource(R.string.p_tap_during_np_animation),
+                summary = stringResource(R.string.p_tap_during_np_animation_summary),
+                icon = icon(Icons.Default.TouchApp),
+            )
+        }
     }
 }

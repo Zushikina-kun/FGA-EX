@@ -86,6 +86,7 @@ class PrefsCore @Inject constructor(maker: PrefMaker, @param:ApplicationContext 
     val stopAfterThisRun = maker.bool("stop_after_this_run")
     val skipServantFaceCardCheck = maker.bool("skip_servant_face_card_check")
     val treatSupportLikeOwnServant = maker.bool("treat_support_like_own_servant")
+    val tapDuringNpAnimation = maker.bool("tap_during_np_animation", true)
 
     val playBtnLocation = maker.serialized(
         "play_btn_location",

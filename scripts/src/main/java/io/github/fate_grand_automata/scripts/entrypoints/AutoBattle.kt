@@ -444,8 +444,10 @@ class AutoBattle @Inject constructor(
      * Taps in the center a few times to trigger NP skip in BetterFGO.
      */
     private fun skipNp() {
-        0.6.seconds.wait()
-        locations.battle.battleSafeMiddleOfScreenClick.click(10)
+        if (prefs.tapDuringNpAnimation) {
+            0.6.seconds.wait()
+            locations.battle.battleSafeMiddleOfScreenClick.click(10)
+        }
     }
 
     private fun isRankUp() = images[Images.RankUp] in locations.rankUpRegion

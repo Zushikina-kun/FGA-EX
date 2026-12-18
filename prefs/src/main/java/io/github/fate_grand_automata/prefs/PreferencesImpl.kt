@@ -112,6 +112,8 @@ class PreferencesImpl @Inject constructor(val prefs: PrefsCore, private val comp
 
     override var ceBombTargetRarity by prefs.ceBombTargetRarity
 
+    override val tapDuringNpAnimation by prefs.tapDuringNpAnimation
+
     override var stopAfterThisRun by prefs.stopAfterThisRun
 
     override var skipServantFaceCardCheck by prefs.skipServantFaceCardCheck

@@ -53,6 +53,8 @@ interface IPreferences {
 
     var ceBombTargetRarity: Int
 
+    val tapDuringNpAnimation: Boolean
+
     val servant: IServantEnhancementPreferences
 
     fun getPerServerConfigPref(server: GameServer): IPerServerConfigPrefs

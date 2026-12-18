@@ -671,4 +671,8 @@ If your FGO version isn't recognized or runs inside an app cloner, select your s
     <!-- Play button location warning -->
     <string name="play_button_warning">Play button is in the attack area. Drag it to the left side of the screen to avoid accidental taps.</string>
 
+    <!-- BetterFGO: tap during NP animation -->
+    <string name="p_tap_during_np_animation">Tap During NP Animation</string>
+    <string name="p_tap_during_np_animation_summary">Tap the screen during NP animations to trigger BetterFGO\'s skip. Turn off if you don\'t want FGA to tap during NP cutscenes.</string>
+
 </resources>
