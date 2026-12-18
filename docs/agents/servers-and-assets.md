@@ -24,3 +24,8 @@ its APK — see [`game-data.md`](game-data.md).
 Server choice and app language are independent: a user can run the JP server with the app's
 UI in English, or the EN server in Korean. Don't assume they're coupled when reading prefs or
 adding server-specific behavior.
+
+## Kr server notes
+
+The `Kr/support_region_tool.png` is currently a copy of the Jp asset and is a placeholder.
+It needs to be re-captured from a real Kr device at 720p resolution.
