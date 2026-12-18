@@ -65,6 +65,8 @@ class ScriptRunnerOverlay @Inject constructor(
                 isRecording = uiStateHolder.isRecording,
                 enabled = uiStateHolder.isPlayButtonEnabled,
                 onDrag = { x, y -> onDrag(x, y) },
+                showPlayButtonWarning = uiStateHolder.showPlayButtonWarning,
+                onDismissWarning = { uiStateHolder.showPlayButtonWarning = false },
             )
         }.view
 
@@ -94,6 +96,11 @@ class ScriptRunnerOverlay @Inject constructor(
             // top-left corner is fallback value. ignore
             if (location != Location()) {
                 setPlayBtnLocation(location.x, location.y)
+
+                val screenWidth = display.metrics.widthPixels
+                if (location.x > screenWidth / 2) {
+                    uiStateHolder.showPlayButtonWarning = true
+                }
             }
         }
     }

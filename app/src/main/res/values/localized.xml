@@ -667,4 +667,8 @@ If your FGO version isn't recognized or runs inside an app cloner, select your s
     <string name="ce_name_sword_saints_of_wandering">Sword Saints of Wandering</string>
     <string name="ce_name_the_chaldean">The Chaldean</string>
     <string name="ce_name_wings_of_manuscript">Manuscript\'s Wings</string>
+
+    <!-- Play button location warning -->
+    <string name="play_button_warning">Play button is in the attack area. Drag it to the left side of the screen to avoid accidental taps.</string>
+
 </resources>

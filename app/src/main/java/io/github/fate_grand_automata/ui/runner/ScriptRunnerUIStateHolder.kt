@@ -11,4 +11,5 @@ class ScriptRunnerUIStateHolder @Inject constructor() {
     var uiState by mutableStateOf<ScriptRunnerUIState>(ScriptRunnerUIState.Idle)
     var isRecording by mutableStateOf(false)
     var isPlayButtonEnabled by mutableStateOf(true)
+    var showPlayButtonWarning by mutableStateOf(false)
 }
