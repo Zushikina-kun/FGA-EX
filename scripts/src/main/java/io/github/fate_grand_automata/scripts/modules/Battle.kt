@@ -14,6 +14,7 @@ import io.github.fate_grand_automata.scripts.models.Skill
 import io.github.fate_grand_automata.scripts.models.TurnRecord
 import io.github.fate_grand_automata.scripts.models.battle.BattleState
 import io.github.fate_grand_automata.scripts.prefs.IBattleConfig
+import io.github.fate_grand_automata.scripts.prefs.enrichNpDescription
 import io.github.lib_automata.ScriptAbortException
 import io.github.lib_automata.dagger.ScriptScope
 import javax.inject.Inject
@@ -127,7 +128,8 @@ class Battle @Inject constructor(
         // Field-slot name -> NP card type, so AI prompts describe real per-slot context
         // instead of raw TeamSlot labels. Field slots match the AutoSkill grammar slots.
         val servantNpTypes = servantTracker.deployed.entries.associate { (fieldSlot, teamSlot) ->
-            fieldSlot.name to servantTracker.getNpCardType(teamSlot).name
+            fieldSlot.name to
+                battleConfig.enrichNpDescription(fieldSlot.name, servantTracker.getNpCardType(teamSlot).name)
         }
 
         // Monotonic per-run turn index and cooldown-gated token list for this turn. The token list
@@ -142,7 +144,10 @@ class Battle @Inject constructor(
             val deployedMap = servantTracker.deployed.entries
                 .associate { (slot, teamSlot) -> slot.name to teamSlot.name }
             val npTypes = servantTracker.deployed.entries
-                .associate { (_, teamSlot) -> teamSlot.name to servantTracker.getNpCardType(teamSlot).name }
+                .associate { (fieldSlot, teamSlot) ->
+                    teamSlot.name to
+                        battleConfig.enrichNpDescription(fieldSlot.name, servantTracker.getNpCardType(teamSlot).name)
+                }
             val maxWaves = battleConfig.maxWaves
             val isFinalWave = state.stage >= maxWaves - 1
             val plannedCommand = aiTurnPlannerHolder.planner.planTurn(

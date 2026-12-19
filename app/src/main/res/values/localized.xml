@@ -101,6 +101,9 @@ Skills"</string>
     <string name="p_battle_config_cmd">"Command"</string>
     <string name="p_battle_config_notes">"Notes"</string>
     <string name="p_battle_config_party">"Party"</string>
+    <string name="p_servant_name_a">"Servant A (optional)"</string>
+    <string name="p_servant_name_b">"Servant B (optional)"</string>
+    <string name="p_servant_name_c">"Servant C (optional)"</string>
     <string name="p_battle_config_server">"Server"</string>
     <string name="p_battle_config_card_priority">"Card Priority"</string>
     <string name="p_battle_config_support">"Support"</string>

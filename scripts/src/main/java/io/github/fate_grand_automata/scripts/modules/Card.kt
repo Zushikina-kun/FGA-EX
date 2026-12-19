@@ -15,6 +15,7 @@ import io.github.fate_grand_automata.scripts.models.battle.BattleState
 import io.github.fate_grand_automata.scripts.models.toFieldSlot
 import io.github.fate_grand_automata.scripts.modules.attack.AttackPriorityHandler
 import io.github.fate_grand_automata.scripts.prefs.IBattleConfig
+import io.github.fate_grand_automata.scripts.prefs.enrichNpDescription
 import io.github.lib_automata.dagger.ScriptScope
 import javax.inject.Inject
 
@@ -50,9 +51,11 @@ class Card @Inject constructor(
                 }
                 .toSet()
 
-    private fun servantNpTypes(): Map<String, String> = servantTracker.deployed.entries.associate { (_, teamSlot) ->
-        teamSlot.name to servantTracker.getNpCardType(teamSlot).name
-    }
+    private fun servantNpTypes(): Map<String, String> =
+        servantTracker.deployed.entries.associate { (fieldSlot, teamSlot) ->
+            teamSlot.name to
+                battleConfig.enrichNpDescription(fieldSlot.name, servantTracker.getNpCardType(teamSlot).name)
+        }
 
     private fun pickCards(cards: List<ParsedCard>, npUsage: NPUsage): List<CommandCard.Face> {
         fun <T> List<T>.inCurrentWave(default: T) = if (isNotEmpty()) {

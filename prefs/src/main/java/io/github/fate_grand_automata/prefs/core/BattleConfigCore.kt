@@ -209,6 +209,10 @@ class BattleConfigCore(val id: String, val context: Context) {
 
     val useAiCardPicker = maker.bool("use_ai_card_picker")
 
+    val servantNameA = maker.string("servant_name_a")
+    val servantNameB = maker.string("servant_name_b")
+    val servantNameC = maker.string("servant_name_c")
+
     val maxWaves = maker.int("max_waves", 3)
 
     val skipBattleIntro = maker.bool("skip_battle_intro", true)

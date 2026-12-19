@@ -488,6 +488,24 @@ private fun SummaryCard(
                     onClick = { navigate(BattleConfigDestination.CardPriority) },
                 )
             }
+
+            HorizontalDivider()
+
+            config.servantNameA.EditTextPreference(
+                title = stringResource(R.string.p_servant_name_a),
+            )
+
+            HorizontalDivider()
+
+            config.servantNameB.EditTextPreference(
+                title = stringResource(R.string.p_servant_name_b),
+            )
+
+            HorizontalDivider()
+
+            config.servantNameC.EditTextPreference(
+                title = stringResource(R.string.p_servant_name_c),
+            )
         }
     }
 }

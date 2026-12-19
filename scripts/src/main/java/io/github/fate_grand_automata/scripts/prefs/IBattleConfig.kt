@@ -40,6 +40,10 @@ interface IBattleConfig {
 
     val useAiCardPicker: Boolean
 
+    val servantNameA: String
+    val servantNameB: String
+    val servantNameC: String
+
     val maxWaves: Int
 
     val skipBattleIntro: Boolean
@@ -50,4 +54,24 @@ interface IBattleConfig {
     fun export(): Map<String, *>
 
     fun import(map: Map<String, *>)
+}
+
+/**
+ * Returns the user-supplied name for the given field-slot label ("A", "B", or "C"),
+ * or an empty string when not configured.
+ */
+fun IBattleConfig.servantNameFor(slotLabel: String): String = when (slotLabel) {
+    "A" -> servantNameA
+    "B" -> servantNameB
+    "C" -> servantNameC
+    else -> ""
+}
+
+/**
+ * Enriches an NP-type string with the servant name when one is configured:
+ * "Arjuna Alter (BusterNP)" when the name is set, "BusterNP" when it is empty.
+ */
+fun IBattleConfig.enrichNpDescription(slotLabel: String, npType: String): String {
+    val name = servantNameFor(slotLabel)
+    return if (name.isNotEmpty()) "$name (${npType}NP)" else "${npType}NP"
 }
