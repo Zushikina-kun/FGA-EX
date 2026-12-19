@@ -766,4 +766,13 @@ If your FGO version isn't recognized or runs inside an app cloner, select your s
     <string name="p_restore_error">Restore failed: %1$s</string>
     <string name="p_backup_last">Last Backup</string>
     <string name="p_backup_never">Never backed up</string>
+    <!-- AI Screen Calibration -->
+    <string name="ai_calibration_section_title">AI Screen Calibration</string>
+    <string name="ai_calibration_status_not_calibrated">Not calibrated</string>
+    <string name="ai_calibration_status_calibrated">Calibrated: %s</string>
+    <string name="ai_calibration_run_button">Run Calibration</string>
+    <string name="ai_calibration_reset_button">Reset Calibration</string>
+    <string name="ai_calibration_description">Calibrates screen regions for NP gauge reading and enemy detection. Enables more accurate AI decisions.</string>
+    <string name="ai_calibration_confirm_title">Run Calibration?</string>
+    <string name="ai_calibration_confirm_message">This will scan your screen to detect NP gauge and enemy regions. Run now?</string>
 </resources>

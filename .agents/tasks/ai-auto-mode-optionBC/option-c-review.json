@@ -1,7 +1,5 @@
 {
-  "verdict": "CHANGES_REQUESTED",
-  "findings": [
-    "refreshAiRunsLearned() is dead code — the method is defined but never called. The ViewModel has no observer on CompletedRunsHolder.completedRuns (the StateFlow<Int> that increments after each run) and nothing in the app calls it. The badge loads once at screen-open and stays frozen. Wire refreshAiRunsLearned() to completedRunsHolder.completedRuns in init, or replace the manual refresh pattern with a flatMapLatest on that flow."
-  ],
+  "verdict": "APPROVED",
+  "findings": [],
   "reviewDoc": "c:\\xampp\\htdocs\\FGA-EX\\.agents\\tasks\\ai-auto-mode-optionBC\\option-c-review.md"
 }

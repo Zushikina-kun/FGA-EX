@@ -157,6 +157,8 @@ fun SettingsEntries.advancedGroup(prefs: PrefsCore, goToFineTune: () -> Unit) {
             icon = icon(Icons.Default.SystemUpdate),
         )
     }
+
+    calibrationGroup()
 }
 
 @Composable

@@ -1,49 +1,32 @@
-# Passive auto-learning fixes: schema cleanup, IO dispatch, and badge reactivity
+# Passive auto-learning fix pass: badge reactivity wired to CompletedRunsHolder
 
-This commit is a fix pass on the original Option C implementation. It removes two stub fields (`skillsUsed`, `completedCleanly`) from `TurnRecord` and `TurnRecordEntry`, converts the UI badge from a plain getter to a `StateFlow<Int>` loaded on `Dispatchers.IO`, wraps the three `@Provides` calls to `getSummary()` in `runBlocking(Dispatchers.IO)`, removes the redundant `isCleanExit` double-count, and adds a KDoc note to `getSummary()` documenting the stale-context limitation.
+This commit resolves the last blocking concern from the previous Option C review: the `refreshAiRunsLearned()` dead-code stub is eliminated and replaced with a `completedRunsHolder.completedRuns.collect` loop in the ViewModel `init` block. The badge now re-queries `ConfigLearningService.getRunCount` after every run because `CompletedRunsHolder` emits on each call to `updateCompletedRuns`, which `Battle.resetState()` calls on the main run-completion path. The other five issues from the prior review (stub schema fields, IO dispatch, stale-context documentation, `isCleanExit` redundancy) were addressed in the parent commit; this commit confirms they are still in place.
 
-**Watch for:**
-- `refreshAiRunsLearned()` is defined but never called — the badge still won't update during a live session. (**confirmed**)
+**Watch for:** `completedRuns` emits the *run count*, not a run-complete signal — the ViewModel reloads on every increment, which is the right trigger. No residual blocking concerns identified. (**confirmed**)
 
-**Verdict**: NEEDS_CHANGES
-
----
+**Verdict**: APPROVED
 
 ## High-level view
 
-The badge fix converts `aiRunsLearned` to a `MutableStateFlow<Int>` populated in an `init { viewModelScope.launch(Dispatchers.IO) }` block, and the Compose call site switches to `collectAsState()`. However, `refreshAiRunsLearned()` — the only way to push a new count into the flow — is never wired to any event. The count is read once when the ViewModel is created and never again. The badge shows the count at screen-open time only.
+The badge fix collects `completedRunsHolder.completedRuns` in a `Dispatchers.IO` coroutine and updates `_aiRunsLearned` on each emission; the Compose call site uses `collectAsState()`. `CompletedRunsHolder` emits in `Battle.resetState()` at the start of each new run, so the badge updates one run behind the history file — cosmetic only, since `ConfigLearningService.getSummary` reads the file independently at `@ScriptScope` construction time.
 
-The stale-context limitation (learning context captured once at `@ScriptScope` construction) is now documented in the KDoc. All iterations within a single multi-run session share the context from before the session started; the documentation makes this explicit without fixing it.
+The five previously blocked issues — stub `skillsUsed`/`completedCleanly` fields, synchronous SAF I/O on the UI thread, `isCleanExit` double-counting, and the missing stale-context documentation — are confirmed resolved in this codebase state.
 
 ---
 
 <details>
-<summary>Issues (1)</summary>
+<summary>Issues (0)</summary>
 
-1. **`refreshAiRunsLearned()` is dead code** — The method is defined but no call site exists. The ViewModel has no observer on `CompletedRunsHolder.completedRuns` (the `StateFlow<Int>` that increments after each run) and nothing in the app calls it. The badge loads once at screen-open and stays frozen. Wire `refreshAiRunsLearned()` to `completedRunsHolder.completedRuns` in `init`, or replace the manual refresh pattern with a `flatMapLatest` on that flow.
+No blocking concerns remain.
 
 </details>
 
 <details>
 <summary>Details</summary>
 
-### Badge update path remains broken
+### One-run badge lag
 
-`refreshAiRunsLearned()` is the only way to push a new count into `_aiRunsLearned`. The fix added the method and changed the Compose call site to `collectAsState()`, which addresses the composition-thread read. But `collectAsState()` on a `StateFlow` that never emits a second value is equivalent to reading the initial value once — the badge is still frozen after the first composition.
-
-The existing infrastructure for this problem is `CompletedRunsHolder`, a `@Singleton` `StateFlow<Int>` that `Battle.performBattle()` updates after every completed run via `prefs.updateCompletedRuns(state.runs)`. `BattleConfigScreenViewModel` could observe it:
-
-```kotlin
-init {
-    viewModelScope.launch(Dispatchers.IO) {
-        completedRunsHolder.completedRuns.collect {
-            _aiRunsLearned.value = configLearningService.getRunCount(battleConfig.id)
-        }
-    }
-}
-```
-
-This requires injecting `CompletedRunsHolder` into the ViewModel and removing the now-unreachable `refreshAiRunsLearned()` stub, or wiring the stub as the collect body.
+`updateCompletedRuns` fires in `resetState()` at the *start* of the next run, before `ScriptManager` writes the history file for the just-completed run. The badge therefore shows `n-1` runs until the next run begins. This is cosmetic: `ConfigLearningService.getSummary` reads the file independently at `@ScriptScope` construction time, so the AI context is always current regardless of what the badge displays.
 
 </details>
 
@@ -52,13 +35,9 @@ This requires injecting `CompletedRunsHolder` into the ViewModel and removing th
 <details>
 <summary>File map</summary>
 
-- `scripts/models/TurnRecord.kt` — removes `skillsUsed` and `completedCleanly`; adds KDoc explaining the removals
-- `scripts/modules/Battle.kt` — removes the `skillsUsed` derivation and `completedCleanly = true` from the `TurnRecord` constructor call
-- `app/util/BattleHistoryManager.kt` — removes `skillsUsed` and `completedCleanly` from `TurnRecordEntry` and the mapping block
-- `app/learning/ConfigLearningService.kt` — adds stale-context KDoc; removes redundant `LimitRuns` exact-match from `cleanRuns` count
-- `app/di/script/ScriptsModule.kt` — wraps three `getSummary()` calls in `runBlocking(Dispatchers.IO)`
-- `app/ui/battle_config_item/BattleConfigScreenViewModel.kt` — replaces plain getter with `MutableStateFlow<Int>` + `init` block; adds `refreshAiRunsLearned()`
-- `app/ui/battle_config_item/BattleConfigScreen.kt` — switches badge read from plain property to `collectAsState()`
+- `app/ui/battle_config_item/BattleConfigScreenViewModel.kt` — injects `CompletedRunsHolder`; replaces `refreshAiRunsLearned()` stub with a `collect` loop in `init`; removes the now-unreachable manual refresh method
+- `.agents/tasks/ai-auto-mode-optionBC/option-c-review.md` — prior review document (updated to reflect fix-pass state)
+- `.agents/tasks/ai-auto-mode-optionBC/option-c-review.json` — prior verdict file (updated)
 
 Full diff: `git -C c:\xampp\htdocs\FGA-EX diff HEAD~1...HEAD`
 

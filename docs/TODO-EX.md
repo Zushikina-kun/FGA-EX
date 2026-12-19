@@ -35,3 +35,12 @@ Items intentionally deferred. Update this file as things land.
 
 - [ ] Rotate LLM keys if they ever appear in chat/logs again; they live in
       `local.properties` (gitignored) locally and GitHub repo secrets for CI — never code.
+
+## Calibration Activation Checklist
+- [ ] Implement real NP gauge pixel reading in CalibrationService.estimateNpGaugePercent
+- [ ] Implement real enemy class detection in CalibrationService.detectEnemyClass
+- [ ] Wire NpGaugeReader output into AiTurnPlanner context
+- [ ] Wire NpGaugeReader output into AiCardPicker context
+- [ ] Add calibration trigger to battle start flow
+- [ ] Add per-config calibration support (currently global only)
+- [ ] Test on multiple device aspect ratios
