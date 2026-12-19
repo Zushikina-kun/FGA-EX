@@ -69,6 +69,7 @@ class AiTurnPlannerTest {
             mockk<AutoChooseTarget>(relaxed = true),
             mockk(relaxed = true),
             AiTurnPlannerHolder(planner),
+            SkillCooldownTracker(),
         )
     }
 
@@ -88,7 +89,7 @@ class AiTurnPlannerTest {
         val plannerCommand = AutoSkillCommand.parse("a1")
         val planner = mockk<IAiTurnPlanner>()
         every { planner.planTurn(any(), any(), any(), any(), any(), any()) } returns plannerCommand
-        every { autoSkill.executeCommand(any(), any(), any()) } returns NPUsage.none
+        every { autoSkill.executeCommand(any(), any(), any(), any()) } returns NPUsage.none
         every { skillSpam.spamSkills() } just Runs
         every { card.allSlotsCoveredByNps(any()) } returns false
         every { card.readCommandCards() } returns emptyList()
@@ -96,7 +97,7 @@ class AiTurnPlannerTest {
 
         buildBattle(planner, prefs, autoSkill, card, skillSpam, battleConfig).performBattle()
 
-        verify { autoSkill.executeCommand(plannerCommand, 0, 0) }
+        verify { autoSkill.executeCommand(plannerCommand, 0, 0, any()) }
         verify(exactly = 0) { autoSkill.execute(any(), any()) }
     }
 
@@ -123,7 +124,7 @@ class AiTurnPlannerTest {
         buildBattle(planner, prefs, autoSkill, card, skillSpam, battleConfig).performBattle()
 
         verify(exactly = 0) { autoSkill.execute(any(), any()) }
-        verify(exactly = 0) { autoSkill.executeCommand(any(), any(), any()) }
+        verify(exactly = 0) { autoSkill.executeCommand(any(), any(), any(), any()) }
         verify { card.clickCommandCards(any(), NPUsage.none) }
     }
 
@@ -166,7 +167,7 @@ class AiTurnPlannerTest {
         val plannerCommand = AutoSkillCommand.parse("a1")
         val planner = mockk<IAiTurnPlanner>()
         every { planner.planTurn(any(), any(), any(), any(), any(), any()) } returns plannerCommand
-        every { autoSkill.executeCommand(any(), any(), any()) } throws RuntimeException("boom")
+        every { autoSkill.executeCommand(any(), any(), any(), any()) } throws RuntimeException("boom")
         every { skillSpam.spamSkills() } just Runs
         every { card.allSlotsCoveredByNps(any()) } returns false
         every { card.readCommandCards() } returns emptyList()
@@ -232,6 +233,7 @@ class AiTurnPlannerTest {
             mockk<AutoChooseTarget>(relaxed = true),
             mockk(relaxed = true),
             AiTurnPlannerHolder(planner),
+            SkillCooldownTracker(),
         )
         state.nextStage()
         trackingBattle.performBattle()

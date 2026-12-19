@@ -122,6 +122,7 @@ abstract class ScriptsModule {
                         deployedSlots: Int,
                         errorDescription: String,
                         servantNpTypes: Map<String, String>,
+                        availableSkills: List<Char>,
                     ): AutoSkillCommand? = null
                 }
             }

@@ -1,0 +1,14 @@
+{
+  "verdict": "APPROVED",
+  "findings": [
+    "Planner prompt slot keys render as brackets — at HEAD, Battle.kt builds deployedServants/npCardTypes with TeamSlot/FieldSlot toString() keys, so the planner prompt shows {[1]=[2]} instead of grammar letters. Commit the working-tree edits that switch these to .name.",
+    "Field/team slot-label collision across prompts — the advisor's NP-type map is keyed by field-slot letters (A-C), the planner's and picker's by team-slot letters (A-F); both namespaces reuse A-C, so the LLM can conflate a field slot with a party slot. Key every NP-type map by field-slot letters (grammar-aligned) or spell out 'field slot A (party slot D)'.",
+    "Card-picker final-wave heuristic ignores maxWaves — AiCardPicker.pick() keeps the hardcoded stage >= 2 hint while the planner uses battleConfig.maxWaves; thread the wave count into pick() so both paths agree on non-3-wave quests.",
+    "Dead constructor fallback in AiCardPicker — ScriptsModule never passes the new servantNpTypes constructor parameter, so ifEmpty { this.servantNpTypes } can only ever see the empty default. Remove the constructor parameter or wire a per-run snapshot.",
+    "Tier-1 forwarding paths untested — nothing asserts Card.pickCards forwards servantNpTypes to ICardPicker.pick() or that the advisor fallback path passes its map; add Battle/Card-side verifications like the new planner one.",
+    "Knowledge-base prompt factual nits — the Quick first-card bonus is quoted as '+20% star drop' (commonly cited near +10%), and 'boosts the NP if fired this turn' overgeneralizes the Buster-first interaction (specific to Buster NPs). Correct or soften both lines.",
+    "Reviewed commit diverges from validated tree — uncommitted modifications to Battle.kt, IAiTurnPlanner.kt, AiTurnPlanner.kt, and AiTurnPlannerTest.kt sit on top of HEAD; the label fix only exists there. Land them so the reviewed commit is the tree that was tested.",
+    "Bundled out-of-scope UI changes — the useAiAutoMode relocation, maxWaves stepper, and planner prompt tightening ride along with the Tier-1 change (acknowledged in the commit message), but the new p_max_waves_summary string is never referenced. Use it as the stepper's summary or drop it."
+  ],
+  "reviewDoc": "c:\\xampp\\htdocs\\FGA-EX\\.agents\\tasks\\fga-ex-knowledge-tier1-tier2\\part-b-review.md"
+}

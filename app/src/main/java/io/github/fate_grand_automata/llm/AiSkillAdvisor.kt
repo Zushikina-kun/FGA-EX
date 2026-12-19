@@ -11,6 +11,7 @@ class AiSkillAdvisor(private val llmClient: LlmClient, private val knowledgeBase
         deployedSlots: Int,
         errorDescription: String,
         servantNpTypes: Map<String, String>,
+        availableSkills: List<Char>,
     ): AutoSkillCommand? = try {
         val systemPrompt = knowledgeBase.adaptiveRecoveryContext + "\n" + knowledgeBase.grammarSummary
         val npTypeContext = if (servantNpTypes.isNotEmpty()) {
@@ -23,7 +24,8 @@ class AiSkillAdvisor(private val llmClient: LlmClient, private val knowledgeBase
             "Error: '$errorDescription'. " +
             "Generate a SINGLE-TURN AutoSkill command string to best recover and continue. " +
             "Output ONLY the command string (e.g. 'a1b2' or '0' for skip skills). " +
-            "Do NOT include wave or turn separators (no commas)."
+            "Do NOT include wave or turn separators (no commas). " +
+            " Available skills this turn: $availableSkills (others on cooldown). Only use tokens from this list."
         val response = llmClient.complete(systemPrompt, userPrompt, maxTokens = 64)
         val trimmed = response.trim()
         val parsed = AutoSkillCommand.parse(trimmed)

@@ -38,6 +38,10 @@ class BattleFallbackTest {
     private val autoChooseTarget = mockk<AutoChooseTarget>(relaxed = true)
     private val advisor = mockk<IAiSkillAdvisor>()
 
+    // Real tracker: cooldown state is plain and its availability list must match the
+    // interface default (all tokens unused) for the mockk verifications below.
+    private val skillCooldownTracker = SkillCooldownTracker()
+
     // No AI Auto Mode planner in fallback tests — holder contains null.
     private val noAiTurnPlanner = AiTurnPlannerHolder(null)
 
@@ -67,6 +71,7 @@ class BattleFallbackTest {
             autoChooseTarget,
             advisor,
             noAiTurnPlanner,
+            skillCooldownTracker,
         )
     }
 
@@ -93,13 +98,13 @@ class BattleFallbackTest {
         every { prefs.useAiSkillFallback } returns true
         every { autoSkill.execute(any(), any()) } throws RuntimeException("boom")
         every { advisor.suggestFallback(any(), any(), any(), any()) } returns AutoSkillCommand.parse("a1b2")
-        every { autoSkill.executeCommand(any(), any(), any()) } returns NPUsage.none
+        every { autoSkill.executeCommand(any(), any(), any(), any()) } returns NPUsage.none
         expectNormalAttackFlow()
 
         battle.performBattle()
 
         verify { advisor.suggestFallback(-1, -1, 0, "boom") }
-        verify { autoSkill.executeCommand(any(), 0, 0) }
+        verify { autoSkill.executeCommand(any(), 0, 0, any()) }
         verify { skillSpam.spamSkills() }
         verify { card.clickCommandCards(any(), any()) }
     }
@@ -109,12 +114,12 @@ class BattleFallbackTest {
         every { prefs.useAiSkillFallback } returns true
         every { autoSkill.execute(any(), any()) } throws RuntimeException("boom")
         every { advisor.suggestFallback(any(), any(), any(), any()) } returns AutoSkillCommand.parse("0")
-        every { autoSkill.executeCommand(any(), any(), any()) } returns NPUsage.none
+        every { autoSkill.executeCommand(any(), any(), any(), any()) } returns NPUsage.none
         expectNormalAttackFlow()
 
         battle.performBattle()
 
-        verify { autoSkill.executeCommand(any(), 0, 0) }
+        verify { autoSkill.executeCommand(any(), 0, 0, any()) }
         verify { card.clickCommandCards(any(), any()) }
     }
 
@@ -129,7 +134,7 @@ class BattleFallbackTest {
         assertSame(failure, assertFailsWith<RuntimeException> { battle.performBattle() })
 
         verify { messages.notify(any<ScriptNotify.ManualRecoveryNeeded>()) }
-        verify(exactly = 0) { autoSkill.executeCommand(any(), any(), any()) }
+        verify(exactly = 0) { autoSkill.executeCommand(any(), any(), any(), any()) }
         verify(exactly = 0) { card.clickCommandCards(any(), any()) }
     }
 
@@ -138,7 +143,7 @@ class BattleFallbackTest {
         every { prefs.useAiSkillFallback } returns true
         every { autoSkill.execute(any(), any()) } throws RuntimeException("boom")
         every { advisor.suggestFallback(any(), any(), any(), any()) } returns AutoSkillCommand.parse("a1b2")
-        every { autoSkill.executeCommand(any(), any(), any()) } throws RuntimeException("worse")
+        every { autoSkill.executeCommand(any(), any(), any(), any()) } throws RuntimeException("worse")
 
         assertFailsWith<RuntimeException> { battle.performBattle() }
 
@@ -154,6 +159,6 @@ class BattleFallbackTest {
         assertFailsWith<RuntimeException> { battle.performBattle() }
 
         verify(exactly = 0) { advisor.suggestFallback(any(), any(), any(), any()) }
-        verify(exactly = 0) { autoSkill.executeCommand(any(), any(), any()) }
+        verify(exactly = 0) { autoSkill.executeCommand(any(), any(), any(), any()) }
     }
 }

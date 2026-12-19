@@ -12,6 +12,7 @@ class AutoSkill @Inject constructor(
     api: IFgoAutomataApi,
     private val skillCommand: AutoSkillCommand,
     private val caster: Caster,
+    private val skillCooldownTracker: SkillCooldownTracker,
 ) : IFgoAutomataApi by api {
     private fun act(action: AutoSkillAction) = when (action) {
         is AutoSkillAction.Atk -> {}
@@ -24,7 +25,17 @@ class AutoSkill @Inject constructor(
 
     fun execute(stage: Int, turn: Int): NPUsage = executeCommand(skillCommand, stage, turn)
 
-    fun executeCommand(command: AutoSkillCommand, stage: Int, turn: Int): NPUsage {
+    /**
+     * Executes [command] at [stage]/[turn]. [cooldownTurn] carries the battle's global turn
+     * index (`state.stage * 10 + state.turn`) for cooldown tracking, because single-turn
+     * commands supplied by the AI are always addressed at [0, 0].
+     */
+    fun executeCommand(
+        command: AutoSkillCommand,
+        stage: Int,
+        turn: Int,
+        cooldownTurn: Int = stage * 10 + turn,
+    ): NPUsage {
         val commandList = command[stage, turn]
         var npUsage = NPUsage.none
 
@@ -34,6 +45,20 @@ class AutoSkill @Inject constructor(
                     npUsage = action.toNPUsage()
                 }
                 act(action)
+
+                when (action) {
+                    is AutoSkillAction.ServantSkill -> skillCooldownTracker.recordSkillUsed(
+                        action.skill.autoSkillCode,
+                        cooldownTurn,
+                    )
+
+                    is AutoSkillAction.MasterSkill -> skillCooldownTracker.recordSkillUsed(
+                        action.skill.autoSkillCode,
+                        cooldownTurn,
+                    )
+
+                    else -> {}
+                }
             }
         }
 

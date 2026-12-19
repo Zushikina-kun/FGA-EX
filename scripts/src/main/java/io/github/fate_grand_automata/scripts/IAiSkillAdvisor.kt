@@ -15,5 +15,6 @@ interface IAiSkillAdvisor {
         deployedSlots: Int,
         errorDescription: String,
         servantNpTypes: Map<String, String> = emptyMap(),
+        availableSkills: List<Char> = ('a'..'i').toList() + ('j'..'l').toList(),
     ): AutoSkillCommand?
 }

@@ -30,6 +30,7 @@ class Battle @Inject constructor(
     private val autoChooseTarget: AutoChooseTarget,
     private val aiSkillAdvisor: IAiSkillAdvisor,
     private val aiTurnPlannerHolder: AiTurnPlannerHolder,
+    private val skillCooldownTracker: SkillCooldownTracker,
 ) : IFgoAutomataApi by api {
     init {
         prefs.stopAfterThisRun = false
@@ -46,6 +47,9 @@ class Battle @Inject constructor(
     }
 
     fun resetState() {
+        // Cooldown state belongs to a single battle run, not to the whole script session.
+        skillCooldownTracker.reset()
+
         // Don't increment no. of runs if we're just clicking on quest again and again
         // This can happen due to lags introduced during some events
         if (state.stage != -1) {
@@ -124,7 +128,12 @@ class Battle @Inject constructor(
             )
             if (plannedCommand != null) {
                 try {
-                    autoSkill.executeCommand(plannedCommand, 0, 0)
+                    autoSkill.executeCommand(
+                        plannedCommand,
+                        0,
+                        0,
+                        cooldownTurn = state.stage * 10 + state.turn,
+                    )
                 } catch (_: Exception) {
                     NPUsage.none
                 }
@@ -147,10 +156,16 @@ class Battle @Inject constructor(
                             deployedSlots = servantTracker.deployed.size,
                             errorDescription = e.message ?: "unknown error",
                             servantNpTypes = servantNpTypes,
+                            availableSkills = skillCooldownTracker.availableSkills(state.stage * 10 + state.turn),
                         )
                         ?.let { parsedCommand ->
                             try {
-                                autoSkill.executeCommand(parsedCommand, 0, 0)
+                                autoSkill.executeCommand(
+                                    parsedCommand,
+                                    0,
+                                    0,
+                                    cooldownTurn = state.stage * 10 + state.turn,
+                                )
                             } catch (_: Exception) {
                                 // The AI command failed too — fall through to the normal error handling
                                 null
