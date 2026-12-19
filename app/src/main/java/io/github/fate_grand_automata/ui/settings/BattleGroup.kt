@@ -128,8 +128,8 @@ fun SettingsEntries.battleGroup(prefs: PrefsCore) {
 
     item {
         val gameServerRaw by prefs.gameServerRaw.remember()
-        val isBetterFgo = gameServerRaw == PrefsCore.GAME_SERVER_AUTO_DETECT ||
-            gameServerRaw.contains("BFGO")
+        val parsedServer = GameServers.values.find { it.serialize() == gameServerRaw }
+        val isBetterFgo = gameServerRaw == PrefsCore.GAME_SERVER_AUTO_DETECT || (parsedServer?.betterFgo == true)
 
         AnimatedVisibility(isBetterFgo) {
             prefs.tapDuringNpAnimation.SwitchPreference(

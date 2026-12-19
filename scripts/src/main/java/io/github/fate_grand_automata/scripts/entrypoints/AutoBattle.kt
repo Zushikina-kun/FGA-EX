@@ -445,8 +445,10 @@ class AutoBattle @Inject constructor(
      */
     private fun skipNp() {
         if (prefs.tapDuringNpAnimation) {
-            0.6.seconds.wait()
+            0.3.seconds.wait() // reduced from 0.6
             locations.battle.battleSafeMiddleOfScreenClick.click(10)
+        } else {
+            3.0.seconds.wait() // prevent busy-poll when tapping disabled
         }
     }
 
