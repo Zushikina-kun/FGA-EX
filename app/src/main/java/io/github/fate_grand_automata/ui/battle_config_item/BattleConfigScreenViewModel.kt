@@ -9,6 +9,7 @@ import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.fate_grand_automata.R
+import io.github.fate_grand_automata.learning.ConfigLearningService
 import io.github.fate_grand_automata.llm.AutoSkillPromptBuilder
 import io.github.fate_grand_automata.llm.LlmClient
 import io.github.fate_grand_automata.prefs.BattleConfigFile
@@ -27,6 +28,7 @@ import java.util.UUID
 class BattleConfigScreenViewModel @AssistedInject constructor(
     private val prefs: IPreferences,
     prefsCore: PrefsCore,
+    private val configLearningService: ConfigLearningService,
     @Assisted id: String,
 ) : ViewModel() {
     val battleConfig = prefs.forBattleConfig(id)
@@ -108,6 +110,10 @@ class BattleConfigScreenViewModel @AssistedInject constructor(
             prefs.llm.llmGeminiKey.isNotBlank() ||
             prefs.llm.llmGroqKey.isNotBlank() ||
             prefs.llm.llmCustomUrl.isNotBlank()
+
+    /** Number of runs recorded for this config; used for the AI learning badge. */
+    val aiRunsLearned: Int
+        get() = configLearningService.getRunCount(battleConfig.id)
 
     suspend fun generateSkillCommand(nlDescription: String): String = withContext(Dispatchers.IO) {
         val llmPrefs = prefs.llm

@@ -7,6 +7,7 @@ import io.github.fate_grand_automata.scripts.enums.GameServer
 import io.github.fate_grand_automata.scripts.enums.GameServers
 import io.github.fate_grand_automata.scripts.enums.MaterialEnum
 import io.github.fate_grand_automata.scripts.models.FieldSlot
+import io.github.fate_grand_automata.scripts.models.TurnRecord
 import io.github.fate_grand_automata.scripts.models.battle.BattleState
 import io.github.fate_grand_automata.scripts.modules.Battle
 import io.github.fate_grand_automata.scripts.modules.CEDropsTracker
@@ -145,6 +146,8 @@ class AutoBattle @Inject constructor(
         val currentWave: Int,
         val currentTurn: Int,
         val skillCommand: String,
+        val configId: String = "",
+        val turnRecords: List<TurnRecord> = emptyList(),
     )
 
     private fun makeExitState(): ExitState = ExitState(
@@ -167,6 +170,8 @@ class AutoBattle @Inject constructor(
         currentWave = state.stage,
         currentTurn = state.turn,
         skillCommand = prefs.selectedBattleConfig.skillCommand,
+        configId = prefs.selectedBattleConfig.id,
+        turnRecords = battle.turnRecords.toList(),
     )
 
     private fun loop(): Nothing {

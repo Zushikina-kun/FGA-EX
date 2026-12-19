@@ -4,7 +4,11 @@ import io.github.fate_grand_automata.scripts.ICardPicker
 import io.github.fate_grand_automata.scripts.models.ParsedCard
 import timber.log.Timber
 
-class AiCardPicker(private val llmClient: LlmClient, private val knowledgeBase: FgoKnowledgeBase) : ICardPicker {
+class AiCardPicker(
+    private val llmClient: LlmClient,
+    private val knowledgeBase: FgoKnowledgeBase,
+    private val learningContext: String? = null,
+) : ICardPicker {
     override fun pick(
         cards: List<ParsedCard>,
         npCards: Set<Int>,
@@ -29,11 +33,16 @@ class AiCardPicker(private val llmClient: LlmClient, private val knowledgeBase: 
         } else {
             "This is an early wave: prioritize Arts cards to build NP gauge."
         }
-        val userPrompt =
+        val userPromptBase =
             "Wave ${stage + 1} of $waveCount ($waveLabel), Turn ${turn + 1}. Cards: [$cardDescriptions]." +
                 " NP slots active: $npCards." +
                 " $waveHint" +
                 " Return a JSON array of exactly 3 card indices (0-4) to tap."
+        val userPrompt = if (!learningContext.isNullOrBlank()) {
+            "Learning context: $learningContext\n$userPromptBase"
+        } else {
+            userPromptBase
+        }
         val systemPrompt = knowledgeBase.buildCardPickerSystemPrompt()
         val response = llmClient.complete(systemPrompt, userPrompt, maxTokens = 32)
         // Parse JSON array: expect something like [0,1,2]

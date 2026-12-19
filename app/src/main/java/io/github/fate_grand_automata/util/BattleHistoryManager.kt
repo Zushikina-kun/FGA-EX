@@ -2,6 +2,7 @@ package io.github.fate_grand_automata.util
 
 import io.github.fate_grand_automata.scripts.entrypoints.AutoBattle
 import io.github.fate_grand_automata.scripts.enums.MaterialEnum
+import io.github.fate_grand_automata.scripts.models.TurnRecord
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
@@ -14,14 +15,27 @@ import javax.inject.Singleton
 import kotlin.time.Duration
 
 @Serializable
+data class TurnRecordEntry(
+    val wave: Int,
+    val turn: Int,
+    val skillsUsed: List<String> = emptyList(),
+    val npsFired: List<String> = emptyList(),
+    val cardsChosen: List<String> = emptyList(),
+    val cardAffinities: List<String> = emptyList(),
+    val completedCleanly: Boolean = true,
+)
+
+@Serializable
 data class BattleHistoryEntry(
     val configName: String,
+    val configId: String = "",
     val timestamp: String,
     val durationSeconds: Long,
     val exitReason: String,
     val wavesCleared: Int,
     val runsCompleted: Int,
     val drops: Map<String, Int> = emptyMap(),
+    val turnRecords: List<TurnRecordEntry> = emptyList(),
 )
 
 @Singleton
@@ -40,21 +54,35 @@ class BattleHistoryManager @Inject constructor(private val storageProvider: Stor
 
     fun record(
         configName: String,
+        configId: String,
         duration: Duration,
         reason: AutoBattle.ExitReason,
         wavesCleared: Int,
         runsCompleted: Int,
         materials: Map<MaterialEnum, Int>,
+        turnRecords: List<TurnRecord> = emptyList(),
     ) {
         try {
             val entry = BattleHistoryEntry(
                 configName = configName,
+                configId = configId,
                 timestamp = dateFormat.format(Date()),
                 durationSeconds = duration.inWholeSeconds,
                 exitReason = exitReasonName(reason),
                 wavesCleared = wavesCleared,
                 runsCompleted = runsCompleted,
                 drops = materials.entries.associate { (k, v) -> k.name to v },
+                turnRecords = turnRecords.map { r ->
+                    TurnRecordEntry(
+                        wave = r.wave,
+                        turn = r.turn,
+                        skillsUsed = r.skillsUsed,
+                        npsFired = r.npsFired,
+                        cardsChosen = r.cardsChosen,
+                        cardAffinities = r.cardAffinities,
+                        completedCleanly = r.completedCleanly,
+                    )
+                },
             )
             appendEntry(entry)
         } catch (e: Exception) {
@@ -122,6 +150,57 @@ class BattleHistoryManager @Inject constructor(private val storageProvider: Stor
         } catch (e: Exception) {
             Timber.w(e, "Failed to read battle history")
             emptyList()
+        }
+    }
+
+    /** Reads the last [n] entries for a given [configId]. */
+    fun readLastForConfig(configId: String, n: Int = 20): List<BattleHistoryEntry> {
+        return try {
+            val historyDir = storageProvider.findHistoryDir() ?: return emptyList()
+            val file = historyDir.findFile(HISTORY_FILE) ?: return emptyList()
+
+            val lines = storageProvider.resolver.openInputStream(file.uri)?.use { stream ->
+                stream.bufferedReader(Charsets.UTF_8).readLines()
+            } ?: return emptyList()
+
+            lines.asReversed()
+                .mapNotNull { line ->
+                    try {
+                        json.decodeFromString<BattleHistoryEntry>(line)
+                    } catch (_: SerializationException) {
+                        null
+                    } catch (_: IllegalArgumentException) {
+                        null
+                    }
+                }
+                .filter { it.configId == configId }
+                .take(n)
+        } catch (e: Exception) {
+            Timber.w(e, "Failed to read battle history for config $configId")
+            emptyList()
+        }
+    }
+
+    /** Count of recorded runs for a given [configId]. */
+    fun countForConfig(configId: String): Int {
+        return try {
+            val historyDir = storageProvider.findHistoryDir() ?: return 0
+            val file = historyDir.findFile(HISTORY_FILE) ?: return 0
+
+            val lines = storageProvider.resolver.openInputStream(file.uri)?.use { stream ->
+                stream.bufferedReader(Charsets.UTF_8).readLines()
+            } ?: return 0
+
+            lines.count { line ->
+                try {
+                    json.decodeFromString<BattleHistoryEntry>(line).configId == configId
+                } catch (_: Exception) {
+                    false
+                }
+            }
+        } catch (e: Exception) {
+            Timber.w(e, "Failed to count history for config $configId")
+            0
         }
     }
 }

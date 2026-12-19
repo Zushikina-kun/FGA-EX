@@ -4,7 +4,11 @@ import io.github.fate_grand_automata.scripts.IAiTurnPlanner
 import io.github.fate_grand_automata.scripts.models.AutoSkillCommand
 import timber.log.Timber
 
-class AiTurnPlanner(private val llmClient: LlmClient, private val knowledgeBase: FgoKnowledgeBase) : IAiTurnPlanner {
+class AiTurnPlanner(
+    private val llmClient: LlmClient,
+    private val knowledgeBase: FgoKnowledgeBase,
+    private val learningContext: String? = null,
+) : IAiTurnPlanner {
     override fun planTurn(
         stage: Int,
         turn: Int,
@@ -39,6 +43,10 @@ class AiTurnPlanner(private val llmClient: LlmClient, private val knowledgeBase:
         val wavePosition = "Wave ${stage + 1} of $waveCount"
         val waveLabel = if (isFinalWave) "FINAL WAVE ($wavePosition)" else wavePosition
         val userPrompt = buildString {
+            if (!learningContext.isNullOrBlank()) {
+                appendLine("Learning context: $learningContext")
+                appendLine()
+            }
             appendLine("$waveLabel, Turn ${turn + 1}.")
             appendLine("Deployed servants (field slot -> team slot): $deployedServants")
             appendLine("Deployed servant NP card types (team slot -> Buster/Arts/Quick): $npCardTypes")

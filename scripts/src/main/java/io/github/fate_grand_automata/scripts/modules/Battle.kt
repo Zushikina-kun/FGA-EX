@@ -11,6 +11,7 @@ import io.github.fate_grand_automata.scripts.models.AutoSkillCommand
 import io.github.fate_grand_automata.scripts.models.NPUsage
 import io.github.fate_grand_automata.scripts.models.ParsedCard
 import io.github.fate_grand_automata.scripts.models.Skill
+import io.github.fate_grand_automata.scripts.models.TurnRecord
 import io.github.fate_grand_automata.scripts.models.battle.BattleState
 import io.github.fate_grand_automata.scripts.prefs.IBattleConfig
 import io.github.lib_automata.ScriptAbortException
@@ -38,6 +39,12 @@ class Battle @Inject constructor(
     /** Consecutive turns the AI Auto Mode planner returned null; reset on the first success. */
     private var aiPlannerNullStreak = 0
 
+    /** Per-turn records accumulated during this run; reset each run in [resetState]. */
+    private val _turnRecords: MutableList<TurnRecord> = mutableListOf()
+
+    /** Immutable view of the turn records collected so far; consumed by BattleHistoryManager at run end. */
+    val turnRecords: List<TurnRecord> get() = _turnRecords
+
     private companion object {
         /** Streak length after which the planner-unavailable notify fires once per streak. */
         const val AI_PLANNER_NULL_NOTIFY_THRESHOLD = 3
@@ -60,6 +67,9 @@ class Battle @Inject constructor(
     fun resetState() {
         // Cooldown state belongs to a single battle run, not to the whole script session.
         skillCooldownTracker.reset()
+
+        // Clear per-turn records for the new run.
+        _turnRecords.clear()
 
         // Don't increment no. of runs if we're just clicking on quest again and again
         // This can happen due to lags introduced during some events
@@ -243,6 +253,31 @@ class Battle @Inject constructor(
         }
 
         card.clickCommandCards(cards, npUsage)
+
+        // Collect a TurnRecord for passive learning. Wrapped in try/catch so history
+        // collection can NEVER break a farming run.
+        try {
+            val skillsUsed: List<String> = when {
+                prefs.useAiAutoMode -> listOf("ai_auto")
+                else -> emptyList()
+            }
+            val npsFired: List<String> = npUsage.nps.map { it.toString() }
+            val cardsChosen: List<String> = cards.map { it.card.toString() }
+            val cardAffinities: List<String> = cards.map { it.affinity.name }
+            _turnRecords.add(
+                TurnRecord(
+                    wave = state.stage,
+                    turn = state.turn,
+                    skillsUsed = skillsUsed,
+                    npsFired = npsFired,
+                    cardsChosen = cardsChosen,
+                    cardAffinities = cardAffinities,
+                    completedCleanly = true,
+                ),
+            )
+        } catch (e: Exception) {
+            // History collection must never stop a run.
+        }
 
         0.3.seconds.wait()
     }

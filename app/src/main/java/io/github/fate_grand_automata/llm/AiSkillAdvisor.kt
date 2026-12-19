@@ -4,7 +4,11 @@ import io.github.fate_grand_automata.scripts.IAiSkillAdvisor
 import io.github.fate_grand_automata.scripts.models.AutoSkillCommand
 import timber.log.Timber
 
-class AiSkillAdvisor(private val llmClient: LlmClient, private val knowledgeBase: FgoKnowledgeBase) : IAiSkillAdvisor {
+class AiSkillAdvisor(
+    private val llmClient: LlmClient,
+    private val knowledgeBase: FgoKnowledgeBase,
+    private val learningContext: String? = null,
+) : IAiSkillAdvisor {
     override fun suggestFallback(
         stage: Int,
         turn: Int,
@@ -19,7 +23,7 @@ class AiSkillAdvisor(private val llmClient: LlmClient, private val knowledgeBase
         } else {
             ""
         }
-        val userPrompt = "Battle state: Wave ${stage + 1}, Turn ${turn + 1}, $deployedSlots servants on field. " +
+        val userPromptBase = "Battle state: Wave ${stage + 1}, Turn ${turn + 1}, $deployedSlots servants on field. " +
             npTypeContext +
             "Error: '$errorDescription'. " +
             "Generate a SINGLE-TURN AutoSkill command string to best recover and continue. " +
@@ -27,6 +31,11 @@ class AiSkillAdvisor(private val llmClient: LlmClient, private val knowledgeBase
             "Do NOT include wave or turn separators (no commas). " +
             " Available skill tokens this turn: $availableSkills. Skill letters outside this list are on cooldown; " +
             "NP tokens (4/5/6) and the command spell (o) are always usable. Only use tokens from this list."
+        val userPrompt = if (!learningContext.isNullOrBlank()) {
+            "Learning context: $learningContext\n$userPromptBase"
+        } else {
+            userPromptBase
+        }
         val response = llmClient.complete(systemPrompt, userPrompt, maxTokens = 64)
         val trimmed = response.trim()
         val parsed = AutoSkillCommand.parse(trimmed)

@@ -263,11 +263,13 @@ class ScriptManager @Inject constructor(
                 // Record this run to battle history (tolerant: failures are logged, not rethrown)
                 battleHistoryManager.record(
                     configName = preferences.selectedBattleConfig.name,
+                    configId = e.state.configId,
                     duration = e.state.totalTime,
                     reason = e.reason,
                     wavesCleared = e.state.currentWave,
                     runsCompleted = e.state.timesRan,
                     materials = e.state.materials,
+                    turnRecords = e.state.turnRecords,
                 )
 
                 showBattleExit(service, e)

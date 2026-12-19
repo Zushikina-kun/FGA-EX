@@ -6,6 +6,7 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import io.github.fate_grand_automata.accessibility.AccessibilityGestures
 import io.github.fate_grand_automata.imaging.TesseractOcrService
+import io.github.fate_grand_automata.learning.ConfigLearningService
 import io.github.fate_grand_automata.llm.AiCardPicker
 import io.github.fate_grand_automata.llm.AiSkillAdvisor
 import io.github.fate_grand_automata.llm.AiTurnPlanner
@@ -59,7 +60,11 @@ abstract class ScriptsModule {
 
         @ScriptScope
         @Provides
-        fun provideCardPicker(prefs: IPreferences, knowledgeBase: FgoKnowledgeBase): ICardPicker {
+        fun provideCardPicker(
+            prefs: IPreferences,
+            knowledgeBase: FgoKnowledgeBase,
+            configLearningService: ConfigLearningService,
+        ): ICardPicker {
             val llmPrefs = prefs.llm
             val hasKey = ScriptsModuleGating.hasLlmKey(
                 openRouterKey = llmPrefs.llmOpenRouterKey,
@@ -68,6 +73,7 @@ abstract class ScriptsModule {
                 customUrl = llmPrefs.llmCustomUrl,
             )
             return if (ScriptsModuleGating.shouldUseAiCardPicker(hasKey, prefs.selectedBattleConfig.useAiCardPicker)) {
+                val learningContext = configLearningService.getSummary(prefs.selectedBattleConfig.id)
                 AiCardPicker(
                     LlmClient(
                         openRouterKey = llmPrefs.llmOpenRouterKey,
@@ -78,6 +84,7 @@ abstract class ScriptsModule {
                         customKey = llmPrefs.llmCustomKey,
                     ),
                     knowledgeBase,
+                    learningContext = learningContext,
                 )
             } else {
                 object : ICardPicker {
@@ -96,7 +103,11 @@ abstract class ScriptsModule {
 
         @ScriptScope
         @Provides
-        fun provideAiSkillAdvisor(prefs: IPreferences, knowledgeBase: FgoKnowledgeBase): IAiSkillAdvisor {
+        fun provideAiSkillAdvisor(
+            prefs: IPreferences,
+            knowledgeBase: FgoKnowledgeBase,
+            configLearningService: ConfigLearningService,
+        ): IAiSkillAdvisor {
             val llmPrefs = prefs.llm
             val hasKey = ScriptsModuleGating.hasLlmKey(
                 openRouterKey = llmPrefs.llmOpenRouterKey,
@@ -105,6 +116,7 @@ abstract class ScriptsModule {
                 customUrl = llmPrefs.llmCustomUrl,
             )
             return if (ScriptsModuleGating.shouldUseAiSkillAdvisor(hasKey, prefs.useAiSkillFallback)) {
+                val learningContext = configLearningService.getSummary(prefs.selectedBattleConfig.id)
                 AiSkillAdvisor(
                     LlmClient(
                         openRouterKey = llmPrefs.llmOpenRouterKey,
@@ -115,6 +127,7 @@ abstract class ScriptsModule {
                         customKey = llmPrefs.llmCustomKey,
                     ),
                     knowledgeBase,
+                    learningContext = learningContext,
                 )
             } else {
                 object : IAiSkillAdvisor {
@@ -132,7 +145,11 @@ abstract class ScriptsModule {
 
         @ScriptScope
         @Provides
-        fun provideAiTurnPlannerHolder(prefs: IPreferences, knowledgeBase: FgoKnowledgeBase): AiTurnPlannerHolder {
+        fun provideAiTurnPlannerHolder(
+            prefs: IPreferences,
+            knowledgeBase: FgoKnowledgeBase,
+            configLearningService: ConfigLearningService,
+        ): AiTurnPlannerHolder {
             val llmPrefs = prefs.llm
             val hasKey = ScriptsModuleGating.hasLlmKey(
                 openRouterKey = llmPrefs.llmOpenRouterKey,
@@ -145,6 +162,7 @@ abstract class ScriptsModule {
                     prefs.useAiAutoMode,
                 )
             ) {
+                val learningContext = configLearningService.getSummary(prefs.selectedBattleConfig.id)
                 AiTurnPlanner(
                     LlmClient(
                         openRouterKey = llmPrefs.llmOpenRouterKey,
@@ -155,6 +173,7 @@ abstract class ScriptsModule {
                         customKey = llmPrefs.llmCustomKey,
                     ),
                     knowledgeBase,
+                    learningContext = learningContext,
                 )
             } else {
                 null

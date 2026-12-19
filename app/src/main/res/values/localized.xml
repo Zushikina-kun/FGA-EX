@@ -737,6 +737,9 @@ If your FGO version isn't recognized or runs inside an app cloner, select your s
     <string name="p_skip_battle_intro">Skip Battle Intro</string>
     <string name="p_skip_battle_intro_summary">Tap the screen to skip the raid/quest opening cutscene after selecting support. Saves 1–4 seconds per run on nodes with skippable intros.</string>
 
+    <!-- AI Passive Learning badge -->
+    <string name="ai_runs_learned">AI: %d runs learned</string>
+
     <!-- Start at Wave/Turn -->
     <string name="p_start_wave">Start Wave</string>
     <string name="p_start_turn">Start Turn</string>

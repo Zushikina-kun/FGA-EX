@@ -21,6 +21,7 @@ import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.FileDownload
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
@@ -308,6 +309,26 @@ private fun CommandCard(
                 title = stringResource(R.string.p_ai_card_picker),
                 summary = stringResource(R.string.p_ai_card_picker_summary),
             )
+
+            val aiRunsLearned = vm.aiRunsLearned
+            if (aiRunsLearned > 0) {
+                HorizontalDivider()
+
+                Row(
+                    modifier = Modifier
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                ) {
+                    AssistChip(
+                        onClick = {},
+                        label = {
+                            Text(
+                                stringResource(R.string.ai_runs_learned, aiRunsLearned),
+                                style = MaterialTheme.typography.labelMedium,
+                            )
+                        },
+                    )
+                }
+            }
         }
 
         HorizontalDivider()
