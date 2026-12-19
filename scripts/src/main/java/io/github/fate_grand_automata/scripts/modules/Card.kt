@@ -156,11 +156,11 @@ class Card @Inject constructor(
         val pickedCards = pickCards(cards, npUsage)
             .take(3)
 
-        // Number of NP slots (capped at 3 minus face cards before NP)
+        // Compute exact slot budget: 3 total = cardsBeforeNP + npSlotsUsed + faceCardsAfterNp
         val npSlotsUsed = allNps.size.coerceAtMost((3 - npUsage.cardsBeforeNP).coerceAtLeast(0))
-        // Face card slots remaining after cardsBeforeNP and NPs
         val faceCardsAfterNp = (3 - npUsage.cardsBeforeNP - npSlotsUsed).coerceAtLeast(0)
 
+        // 1. Face cards before NP
         if (npUsage.cardsBeforeNP > 0) {
             pickedCards
                 .take(npUsage.cardsBeforeNP)
@@ -168,6 +168,7 @@ class Card @Inject constructor(
                 .forEach { caster.use(it) }
         }
 
+        // 2. NPs
         if (allNps.isNotEmpty()) {
             allNps
                 .take(npSlotsUsed)
@@ -175,22 +176,32 @@ class Card @Inject constructor(
                 .forEach { caster.use(it) }
         }
 
-        // Remaining face cards after NP — ensure we always tap enough to complete the
-        // 3-card attack sequence even if AI picker or priority returned fewer cards.
-        val afterNpCards = pickedCards.drop(npUsage.cardsBeforeNP)
-        if (afterNpCards.isNotEmpty()) {
-            afterNpCards
-                .take(faceCardsAfterNp.coerceAtLeast(afterNpCards.size))
-                .also { messages.log(ScriptLog.ClickingCards(it)) }
-                .forEach { caster.use(it) }
-        } else if (faceCardsAfterNp > 0 && cards.isNotEmpty()) {
-            // Safety fallback: if pickedCards ran out but we still need face cards
-            // (e.g. AI picker returned fewer than expected), tap remaining available cards.
-            cards.map { it.card }
-                .filterNot { pickedCards.contains(it) }
-                .take(faceCardsAfterNp)
-                .also { messages.log(ScriptLog.ClickingCards(it)) }
-                .forEach { caster.use(it) }
+        // 3. Face cards after NP — EXACTLY faceCardsAfterNp slots, no more.
+        // Over-tapping (more than 3 total) leaves the game waiting for input that never comes.
+        if (faceCardsAfterNp > 0) {
+            val afterNpCards = pickedCards.drop(npUsage.cardsBeforeNP).take(faceCardsAfterNp)
+            if (afterNpCards.isNotEmpty()) {
+                afterNpCards
+                    .also { messages.log(ScriptLog.ClickingCards(it)) }
+                    .forEach { caster.use(it) }
+                // If pickCards returned fewer cards than needed, fill remaining slots
+                // from whatever other cards are available on screen.
+                val remaining = faceCardsAfterNp - afterNpCards.size
+                if (remaining > 0 && cards.isNotEmpty()) {
+                    val usedCards = afterNpCards.toSet()
+                    cards.map { it.card }
+                        .filter { it !in usedCards && it !in pickedCards.take(npUsage.cardsBeforeNP) }
+                        .take(remaining)
+                        .also { messages.log(ScriptLog.ClickingCards(it)) }
+                        .forEach { caster.use(it) }
+                }
+            } else if (cards.isNotEmpty()) {
+                // pickedCards was empty — tap any available cards
+                cards.map { it.card }
+                    .take(faceCardsAfterNp)
+                    .also { messages.log(ScriptLog.ClickingCards(it)) }
+                    .forEach { caster.use(it) }
+            }
         }
     }
 
