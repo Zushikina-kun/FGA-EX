@@ -125,6 +125,29 @@ private fun LazyListScope.battleExitContent(
         )
     }
 
+    // Show wave/turn position and remaining skill commands when paused
+    if (reason is AutoBattle.ExitReason.Paused && state.skillCommand.isNotBlank()) {
+        item {
+            val wave = (state.currentWave + 1).coerceAtLeast(1)
+            val turn = (state.currentTurn + 1).coerceAtLeast(1)
+            Text(
+                "Wave $wave · Turn $turn",
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.secondary,
+                modifier = Modifier.padding(horizontal = 16.dp),
+            )
+        }
+        item {
+            Text(
+                "Remaining commands: ${state.skillCommand}",
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier
+                    .padding(horizontal = 16.dp)
+                    .padding(bottom = 8.dp),
+            )
+        }
+    }
+
     item {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -402,6 +425,9 @@ fun PreviewBattleExitContent() {
                     minTurnsPerRun = 3,
                     maxTurnsPerRun = 4,
                     averageTurnsPerRun = 3.45678,
+                    currentWave = 0,
+                    currentTurn = 0,
+                    skillCommand = "",
                 ),
                 refillEnabled = true,
             )

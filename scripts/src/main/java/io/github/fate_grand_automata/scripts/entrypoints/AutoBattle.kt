@@ -142,6 +142,9 @@ class AutoBattle @Inject constructor(
         val minTurnsPerRun: Int,
         val maxTurnsPerRun: Int,
         val averageTurnsPerRun: Double,
+        val currentWave: Int,
+        val currentTurn: Int,
+        val skillCommand: String,
     )
 
     private fun makeExitState(): ExitState = ExitState(
@@ -161,6 +164,9 @@ class AutoBattle @Inject constructor(
         minTurnsPerRun = state.minTurnsPerRun,
         maxTurnsPerRun = state.maxTurnsPerRun,
         averageTurnsPerRun = state.averageTurnsPerRun,
+        currentWave = state.stage,
+        currentTurn = state.turn,
+        skillCommand = prefs.selectedBattleConfig.skillCommand,
     )
 
     private fun loop(): Nothing {
