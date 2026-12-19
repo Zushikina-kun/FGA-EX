@@ -684,9 +684,6 @@ If your FGO version isn't recognized or runs inside an app cloner, select your s
 
     <!-- LLM / AI settings -->
     <string name="p_llm_settings">AI / LLM</string>
-    <string name="p_llm_base_url">API Base URL (Legacy)</string>
-    <string name="p_llm_api_key">API Key (Legacy)</string>
-    <string name="p_llm_model_name">Model Name (Legacy)</string>
     <string name="p_llm_openrouter_key">OpenRouter API Key</string>
     <string name="p_llm_gemini_key">Gemini API Key</string>
     <string name="p_llm_groq_key">Groq API Key</string>

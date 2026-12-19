@@ -94,21 +94,16 @@ class PrefsCore @Inject constructor(maker: PrefMaker, @param:ApplicationContext 
     // OpenRouter free tier: https://openrouter.ai (no daily limit on :free models)
     // Gemini: https://aistudio.google.com (free tier, AQ. key format since May 2026)
     // Groq free tier: https://console.groq.com (1,000 req/day on most models)
-    val llmOpenRouterKey = maker.string(
-        "llm_openrouter_key",
-        default = "[REDACTED]",
-    )
-    val llmGeminiKey = maker.string("llm_gemini_key", default = "[REDACTED]")
-    val llmGroqKey = maker.string("llm_groq_key", default = "[REDACTED]")
+    // Keys default to empty — user must supply their own keys in Settings → AI / LLM.
+    // Never commit real credentials here; they will be scraped and revoked on a public repo.
+    val llmOpenRouterKey = maker.string("llm_openrouter_key", default = "")
+    val llmGeminiKey = maker.string("llm_gemini_key", default = "")
+    val llmGroqKey = maker.string("llm_groq_key", default = "")
 
     // Custom local LLM (Ollama / LM Studio / Jan)
     val llmCustomUrl = maker.string("llm_custom_url", default = "")
     val llmCustomModel = maker.string("llm_custom_model", default = "")
     val llmCustomKey = maker.string("llm_custom_key", default = "")
-
-    // Legacy single-provider prefs — kept for backwards compat, not used by new chain.
-    val llmBaseUrl = maker.string("llm_base_url", default = "https://openrouter.ai/api/v1/chat/completions")
-    val llmModelName = maker.string("llm_model_name", default = "nvidia/nemotron-3-ultra-550b-a55b:free")
 
     val playBtnLocation = maker.serialized(
         "play_btn_location",

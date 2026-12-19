@@ -124,8 +124,6 @@ class PreferencesImpl @Inject constructor(val prefs: PrefsCore, private val comp
         override val llmCustomUrl by prefs.llmCustomUrl
         override val llmCustomModel by prefs.llmCustomModel
         override val llmCustomKey by prefs.llmCustomKey
-        override val llmBaseUrl by prefs.llmBaseUrl
-        override val llmModelName by prefs.llmModelName
     }
 
     override var stopAfterThisRun by prefs.stopAfterThisRun

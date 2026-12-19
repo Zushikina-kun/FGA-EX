@@ -7,6 +7,7 @@ import dagger.hilt.InstallIn
 import io.github.fate_grand_automata.accessibility.AccessibilityGestures
 import io.github.fate_grand_automata.imaging.TesseractOcrService
 import io.github.fate_grand_automata.llm.AiCardPicker
+import io.github.fate_grand_automata.llm.FgoKnowledgeBase
 import io.github.fate_grand_automata.llm.LlmClient
 import io.github.fate_grand_automata.prefs.core.PrefsCore
 import io.github.fate_grand_automata.scripts.FgoAutomataApi
@@ -48,7 +49,7 @@ abstract class ScriptsModule {
 
         @ScriptScope
         @Provides
-        fun provideCardPicker(prefs: IPreferences): ICardPicker {
+        fun provideCardPicker(prefs: IPreferences, knowledgeBase: FgoKnowledgeBase): ICardPicker {
             val llmPrefs = prefs.llm
             val battleConfig = prefs.selectedBattleConfig
             val hasKey =
@@ -65,6 +66,7 @@ abstract class ScriptsModule {
                         customModel = llmPrefs.llmCustomModel,
                         customKey = llmPrefs.llmCustomKey,
                     ),
+                    knowledgeBase,
                 )
             } else {
                 object : ICardPicker {

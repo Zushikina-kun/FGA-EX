@@ -9,8 +9,4 @@ interface ILlmPreferences {
     val llmCustomUrl: String
     val llmCustomModel: String
     val llmCustomKey: String
-
-    /** Legacy single-URL pref — kept for backwards compatibility. */
-    val llmBaseUrl: String
-    val llmModelName: String
 }

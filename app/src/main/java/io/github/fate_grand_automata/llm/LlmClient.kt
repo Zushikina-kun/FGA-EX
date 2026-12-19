@@ -12,16 +12,25 @@ import java.util.concurrent.TimeUnit
 /**
  * OpenAI-compatible LLM client with a multi-provider auto-fallback chain.
  *
- * Priority order (best → fallback), mirroring SmartSpend's AppConfig chain:
- *   1. OpenRouter — Nemotron 3 Ultra 550B (free tier, best quality)
- *   2. OpenRouter — Llama 3.3 70B
- *   3. OpenRouter — Gemma 4 31B
- *   4. OpenRouter — Nemotron 3.5 Lightning (fastest)
- *   5. Groq — GPT-OSS 120B  (1,000 req/day)
- *   6. Groq — Qwen3.6 27B   (1,000 req/day)
- *   7. Groq — Qwen3.8 27B   (1,000 req/day)
- *   8. Groq — Compound      (250 req/day)
- *   9. Groq — Compound Mini (250 req/day)
+ * Priority order (best → fallback), mirroring SmartSpend's AppConfig chain.
+ * Model IDs verified against official provider docs and SmartSpend production config:
+ *
+ *  OpenRouter (free :free tier, no RPD cap on free models):
+ *   1. nvidia/nemotron-3-ultra-550b-a55b:free — 550B MoE, top free model
+ *   2. meta-llama/llama-3.3-70b-instruct:free — 70B, strong reasoning
+ *   3. google/gemma-4-31b-it:free             — 31B, reliable
+ *   4. nvidia/nemotron-3.5-lightning:free      — fastest free OR model
+ *
+ *  Gemini via Google AI Studio (OpenAI-compatible endpoint):
+ *   5. gemini-2.0-flash      — fastest Gemini 2.0
+ *   6. gemini-2.0-flash-lite — lightweight Gemini 2.0
+ *
+ *  Groq (verified model IDs from Groq public docs):
+ *   7. llama-3.3-70b-versatile — 1,000 RPD, best Groq model
+ *   8. qwen-qwq-32b            — 1,000 RPD
+ *   9. gemma2-9b-it            — 1,000 RPD
+ *  10. compound-beta           — 250 RPD, 70K TPM
+ *  11. compound-beta-mini      — 250 RPD, 70K TPM, fastest
  *
  * On HTTP 401/403/429 or a network timeout the client automatically
  * advances to the next provider and retries, up to [MAX_RETRIES] times total.
@@ -48,7 +57,8 @@ class LlmClient(
         private const val MAX_RETRIES = 12
 
         /** Full provider chain — each entry is (url, apiKey, modelName).
-         *  Priority mirrors SmartSpend AppConfig: OR best → Gemini → Groq. */
+         *  Priority: OR free models → Gemini (highest quota first) → Groq.
+         *  All model IDs verified against official docs and SmartSpend production. */
         private fun buildChain(
             orKey: String,
             geminiKey: String,
@@ -62,15 +72,15 @@ class LlmClient(
                 chain += Triple(OR_URL, orKey, "nvidia/nemotron-3.5-lightning:free")
             }
             if (geminiKey.isNotEmpty()) {
-                chain += Triple(GEMINI_URL, geminiKey, "gemini-3.5-flash")
-                chain += Triple(GEMINI_URL, geminiKey, "gemini-3.5-flash-lite")
+                chain += Triple(GEMINI_URL, geminiKey, "gemini-2.0-flash")
+                chain += Triple(GEMINI_URL, geminiKey, "gemini-2.0-flash-lite")
             }
             if (groqKey.isNotEmpty()) {
-                chain += Triple(GROQ_URL, groqKey, "openai/gpt-oss-120b")
-                chain += Triple(GROQ_URL, groqKey, "qwen/qwen3.6-27b")
-                chain += Triple(GROQ_URL, groqKey, "qwen/qwen3.8-27b")
-                chain += Triple(GROQ_URL, groqKey, "groq/compound")
-                chain += Triple(GROQ_URL, groqKey, "groq/compound-mini")
+                chain += Triple(GROQ_URL, groqKey, "llama-3.3-70b-versatile")
+                chain += Triple(GROQ_URL, groqKey, "qwen-qwq-32b")
+                chain += Triple(GROQ_URL, groqKey, "gemma2-9b-it")
+                chain += Triple(GROQ_URL, groqKey, "compound-beta")
+                chain += Triple(GROQ_URL, groqKey, "compound-beta-mini")
             }
             return chain
         }
