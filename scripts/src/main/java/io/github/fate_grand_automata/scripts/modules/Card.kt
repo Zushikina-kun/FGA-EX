@@ -65,12 +65,17 @@ class Card @Inject constructor(
             // AI card picker: attempt, fall back to existing priority on null or any error
             if (battleConfig.useAiCardPicker) {
                 try {
+                    // Same final-wave derivation the AI turn planner uses, so both AI prompt
+                    // paths agree on wave position for 2-wave and 4+-wave quests.
+                    val maxWaves = battleConfig.maxWaves
                     val aiPick = aiCardPicker.pick(
                         cards = cards,
                         npCards = emptySet(),
                         stage = state.stage,
                         turn = state.turn,
                         servantNpTypes = servantNpTypes(),
+                        isFinalWave = state.stage >= maxWaves - 1,
+                        waveCount = maxWaves,
                     )
                     if (aiPick != null && aiPick.size == 3 && aiPick.all { it in cards.indices }) {
                         return aiPick.map { cards[it].card }

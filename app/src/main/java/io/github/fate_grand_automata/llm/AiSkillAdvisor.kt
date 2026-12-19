@@ -25,7 +25,8 @@ class AiSkillAdvisor(private val llmClient: LlmClient, private val knowledgeBase
             "Generate a SINGLE-TURN AutoSkill command string to best recover and continue. " +
             "Output ONLY the command string (e.g. 'a1b2' or '0' for skip skills). " +
             "Do NOT include wave or turn separators (no commas). " +
-            " Available skills this turn: $availableSkills (others on cooldown). Only use tokens from this list."
+            " Available skill tokens this turn: $availableSkills. Skill letters outside this list are on cooldown; " +
+            "NP tokens (4/5/6) and the command spell (o) are always usable. Only use tokens from this list."
         val response = llmClient.complete(systemPrompt, userPrompt, maxTokens = 64)
         val trimmed = response.trim()
         val parsed = AutoSkillCommand.parse(trimmed)

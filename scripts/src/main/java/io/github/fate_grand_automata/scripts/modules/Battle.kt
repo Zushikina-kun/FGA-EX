@@ -6,11 +6,14 @@ import io.github.fate_grand_automata.scripts.IFgoAutomataApi
 import io.github.fate_grand_automata.scripts.Images
 import io.github.fate_grand_automata.scripts.ScriptNotify
 import io.github.fate_grand_automata.scripts.entrypoints.AutoBattle
+import io.github.fate_grand_automata.scripts.models.AutoSkillAction
+import io.github.fate_grand_automata.scripts.models.AutoSkillCommand
 import io.github.fate_grand_automata.scripts.models.NPUsage
 import io.github.fate_grand_automata.scripts.models.ParsedCard
 import io.github.fate_grand_automata.scripts.models.Skill
 import io.github.fate_grand_automata.scripts.models.battle.BattleState
 import io.github.fate_grand_automata.scripts.prefs.IBattleConfig
+import io.github.lib_automata.ScriptAbortException
 import io.github.lib_automata.dagger.ScriptScope
 import javax.inject.Inject
 import kotlin.time.Duration.Companion.seconds
@@ -32,6 +35,14 @@ class Battle @Inject constructor(
     private val aiTurnPlannerHolder: AiTurnPlannerHolder,
     private val skillCooldownTracker: SkillCooldownTracker,
 ) : IFgoAutomataApi by api {
+    /** Consecutive turns the AI Auto Mode planner returned null; reset on the first success. */
+    private var aiPlannerNullStreak = 0
+
+    private companion object {
+        /** Streak length after which the planner-unavailable notify fires once per streak. */
+        const val AI_PLANNER_NULL_NOTIFY_THRESHOLD = 3
+    }
+
     init {
         prefs.stopAfterThisRun = false
         state.markStartTime()
@@ -109,6 +120,12 @@ class Battle @Inject constructor(
             fieldSlot.name to servantTracker.getNpCardType(teamSlot).name
         }
 
+        // Monotonic per-run turn index and cooldown-gated token list for this turn. The token list
+        // includes the always-usable NP (4/5/6) and command-spell (o) tokens, so instructing the
+        // AI to only use tokens from this list never narrows the grammar the executor accepts.
+        val cooldownTurn = skillCooldownTracker.currentTurn
+        val availableTokens = skillCooldownTracker.availableTokens()
+
         val npUsage: NPUsage = if (prefs.useAiAutoMode && aiTurnPlannerHolder.planner != null) {
             // AI Auto Mode: LLM decides skills each turn without a pre-written script.
             // Slot keys use the stable .name labels ("A".."F") that match the AutoSkill grammar.
@@ -125,21 +142,41 @@ class Battle @Inject constructor(
                 npCardTypes = npTypes,
                 isFinalWave = isFinalWave,
                 waveCount = maxWaves,
+                availableSkills = availableTokens,
             )
             if (plannedCommand != null) {
+                // Planner succeeded — reset the null-streak counter.
+                aiPlannerNullStreak = 0
                 try {
                     autoSkill.executeCommand(
-                        plannedCommand,
+                        plannedCommand.withoutOnCooldownSkills(),
                         0,
                         0,
-                        cooldownTurn = state.stage * 10 + state.turn,
+                        cooldownTurn = cooldownTurn,
                     )
-                } catch (_: Exception) {
+                } catch (e: Exception) {
+                    // Stop/pause and battle-exit signals must still propagate — swallowing them
+                    // would keep the battle running after the user asked it to stop.
+                    if (e is ScriptAbortException || e is AutoBattle.BattleExitException) throw e
+
                     NPUsage.none
                 }
             } else {
-                // Planner returned null: skip skills, let card picker handle the turn.
-                NPUsage.none
+                // Planner returned null (every LLM provider failed or its output was unparseable):
+                // fall back to the configured AutoSkill command string for this turn, matching the
+                // IAiTurnPlanner contract, so a persistent outage cannot silently disable skills
+                // and NPs for the whole run.
+                aiPlannerNullStreak++
+                if (aiPlannerNullStreak == AI_PLANNER_NULL_NOTIFY_THRESHOLD) {
+                    messages.notify(ScriptNotify.AiPlannerUnavailable(aiPlannerNullStreak))
+                }
+                try {
+                    autoSkill.execute(state.stage, state.turn)
+                } catch (e: Exception) {
+                    if (e is ScriptAbortException || e is AutoBattle.BattleExitException) throw e
+
+                    NPUsage.none
+                }
             }
         } else {
             try {
@@ -156,18 +193,21 @@ class Battle @Inject constructor(
                             deployedSlots = servantTracker.deployed.size,
                             errorDescription = e.message ?: "unknown error",
                             servantNpTypes = servantNpTypes,
-                            availableSkills = skillCooldownTracker.availableSkills(state.stage * 10 + state.turn),
+                            availableSkills = availableTokens,
                         )
                         ?.let { parsedCommand ->
                             try {
                                 autoSkill.executeCommand(
-                                    parsedCommand,
+                                    parsedCommand.withoutOnCooldownSkills(),
                                     0,
                                     0,
-                                    cooldownTurn = state.stage * 10 + state.turn,
+                                    cooldownTurn = cooldownTurn,
                                 )
-                            } catch (_: Exception) {
-                                // The AI command failed too — fall through to the normal error handling
+                            } catch (e: Exception) {
+                                // The AI command failed too — fall through to the normal error handling,
+                                // but never swallow stop/pause or battle-exit signals.
+                                if (e is ScriptAbortException || e is AutoBattle.BattleExitException) throw e
+
                                 null
                             }
                         }
@@ -207,6 +247,30 @@ class Battle @Inject constructor(
         0.3.seconds.wait()
     }
 
+    /**
+     * Drops skill-cast actions whose token the tracker still reports on cooldown, so commands
+     * produced by the AI (turn planner or fallback advisor) never attempt casts the game would
+     * reject. A rejected attempt would otherwise also be recorded as a fresh use and freeze the
+     * token out of later suggestions. Non-skill actions (NP attacks, target changes, order
+     * change) pass through untouched, and the same instance is returned when nothing is filtered.
+     */
+    private fun AutoSkillCommand.withoutOnCooldownSkills(): AutoSkillCommand {
+        val turn = skillCooldownTracker.currentTurn
+        val actions = this[0, 0]
+        val filtered = actions.filterNot { action ->
+            when (action) {
+                is AutoSkillAction.ServantSkill ->
+                    !skillCooldownTracker.isAvailable(action.skill.autoSkillCode, turn)
+
+                is AutoSkillAction.MasterSkill ->
+                    !skillCooldownTracker.isAvailable(action.skill.autoSkillCode, turn)
+
+                else -> false
+            }
+        }
+        return if (filtered.size == actions.size) this else AutoSkillCommand.of(listOf(listOf(filtered)))
+    }
+
     private fun shouldShuffle(cards: List<ParsedCard>, npUsage: NPUsage): Boolean {
         // Not this wave
         if (state.stage != (battleConfig.shuffleCardsWave - 1)) {
@@ -229,12 +293,19 @@ class Battle @Inject constructor(
         locations.attack.backClick.click()
 
         caster.castMasterSkill(Skill.Master.C)
+        // The shuffle consumes master skill C: record the cast so the availability list that the
+        // AI prompt paths use stays accurate for the rest of the run.
+        skillCooldownTracker.recordSkillUsed(Skill.Master.C.autoSkillCode)
         state.shuffled = true
 
         return clickAttack()
     }
 
     private fun onTurnStarted() = useSameSnapIn {
+        // One monotonic index step per battle turn keeps cooldown math independent of how the
+        // stage/turn counters jump across wave boundaries.
+        skillCooldownTracker.nextTurn()
+
         stageTracker.checkCurrentStage()
 
         state.nextTurnWithOffset()

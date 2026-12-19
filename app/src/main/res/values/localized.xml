@@ -731,6 +731,7 @@ If your FGO version isn't recognized or runs inside an app cloner, select your s
     <!-- AI Auto Mode -->
     <string name="p_use_ai_auto_mode">AI Auto Mode</string>
     <string name="p_use_ai_auto_mode_summary">LLM decides which skills to use each turn. No AutoSkill script needed. Requires LLM keys. Both AI features can run simultaneously.</string>
+    <string name="ai_planner_unavailable">AI Auto Mode: the AI planner failed for %d turns in a row, so the configured AutoSkill script is being used instead. Check your LLM keys.</string>
 
     <!-- Skip Battle Intro -->
     <string name="p_skip_battle_intro">Skip Battle Intro</string>

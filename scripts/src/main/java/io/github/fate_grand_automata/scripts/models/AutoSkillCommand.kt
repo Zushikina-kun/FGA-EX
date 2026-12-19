@@ -20,6 +20,13 @@ class AutoSkillCommand private constructor(val stages: List<List<List<AutoSkillA
 
     companion object {
 
+        /**
+         * Builds a command from a pre-parsed stage/turn/action table. Callers that filter an
+         * existing command's actions (e.g. dropping on-cooldown skill casts) cannot reuse
+         * [parse], so they reconstruct a single-stage/single-turn command through this factory.
+         */
+        fun of(stages: List<List<List<AutoSkillAction>>>): AutoSkillCommand = AutoSkillCommand(stages)
+
         // Prepare the list of special targets
         private val specialTargetList = ServantTarget
             .list

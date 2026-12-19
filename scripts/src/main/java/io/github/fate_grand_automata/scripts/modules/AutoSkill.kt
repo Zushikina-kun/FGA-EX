@@ -26,15 +26,16 @@ class AutoSkill @Inject constructor(
     fun execute(stage: Int, turn: Int): NPUsage = executeCommand(skillCommand, stage, turn)
 
     /**
-     * Executes [command] at [stage]/[turn]. [cooldownTurn] carries the battle's global turn
-     * index (`state.stage * 10 + state.turn`) for cooldown tracking, because single-turn
-     * commands supplied by the AI are always addressed at [0, 0].
+     * Executes [command] at [stage]/[turn]. [cooldownTurn] carries the cooldown tracker's
+     * monotonic per-run turn index, because single-turn commands supplied by the AI are always
+     * addressed at [0, 0]. Defaults to the tracker's current turn so preset-driven runs
+     * (`execute`) attribute skills to the correct turn without extra plumbing.
      */
     fun executeCommand(
         command: AutoSkillCommand,
         stage: Int,
         turn: Int,
-        cooldownTurn: Int = stage * 10 + turn,
+        cooldownTurn: Int = skillCooldownTracker.currentTurn,
     ): NPUsage {
         val commandList = command[stage, turn]
         var npUsage = NPUsage.none

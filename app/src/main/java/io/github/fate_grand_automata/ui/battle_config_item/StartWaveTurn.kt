@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -32,6 +33,13 @@ fun StartWaveTurnGroup(config: BattleConfigCore, modifier: Modifier = Modifier) 
                 title = stringResource(R.string.p_start_wave_turn_group),
             )
 
+            Text(
+                text = stringResource(R.string.p_start_wave_turn_summary),
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier
+                    .padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
+            )
+
             Row(modifier = Modifier.fillMaxWidth()) {
                 // Stored 0-based, displayed 1-based (wave 1–3)
                 config.startWave.StepperPreference(
@@ -55,6 +63,13 @@ fun StartWaveTurnGroup(config: BattleConfigCore, modifier: Modifier = Modifier) 
                 title = stringResource(R.string.p_max_waves),
                 valueRange = 1..5,
                 valueRepresentation = { it.toString() },
+            )
+
+            Text(
+                text = stringResource(R.string.p_max_waves_summary),
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier
+                    .padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
             )
         }
     }

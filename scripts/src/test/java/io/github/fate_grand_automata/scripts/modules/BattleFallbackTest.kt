@@ -1,5 +1,10 @@
 package io.github.fate_grand_automata.scripts.modules
 
+import assertk.assertThat
+import assertk.assertions.containsAll
+import assertk.assertions.doesNotContain
+import assertk.assertions.isEqualTo
+import assertk.assertions.isTrue
 import io.github.fate_grand_automata.scripts.AiTurnPlannerHolder
 import io.github.fate_grand_automata.scripts.IAiSkillAdvisor
 import io.github.fate_grand_automata.scripts.IFgoAutomataApi
@@ -7,6 +12,7 @@ import io.github.fate_grand_automata.scripts.IImageLoader
 import io.github.fate_grand_automata.scripts.IScriptMessages
 import io.github.fate_grand_automata.scripts.ScriptNotify
 import io.github.fate_grand_automata.scripts.locations.Locations
+import io.github.fate_grand_automata.scripts.models.AutoSkillAction
 import io.github.fate_grand_automata.scripts.models.AutoSkillCommand
 import io.github.fate_grand_automata.scripts.models.NPUsage
 import io.github.fate_grand_automata.scripts.models.battle.BattleState
@@ -16,6 +22,7 @@ import io.mockk.Runs
 import io.mockk.every
 import io.mockk.just
 import io.mockk.mockk
+import io.mockk.slot
 import io.mockk.verify
 import kotlin.test.Test
 import kotlin.test.assertFailsWith
@@ -38,8 +45,8 @@ class BattleFallbackTest {
     private val autoChooseTarget = mockk<AutoChooseTarget>(relaxed = true)
     private val advisor = mockk<IAiSkillAdvisor>()
 
-    // Real tracker: cooldown state is plain and its availability list must match the
-    // interface default (all tokens unused) for the mockk verifications below.
+    // Real tracker: Battle must forward this instance's cooldown-filtered token list and its
+    // monotonic turn index into the advisor and executor calls (asserted by the forwarding test).
     private val skillCooldownTracker = SkillCooldownTracker()
 
     // No AI Auto Mode planner in fallback tests — holder contains null.
@@ -120,6 +127,67 @@ class BattleFallbackTest {
         battle.performBattle()
 
         verify { autoSkill.executeCommand(any(), 0, 0, any()) }
+        verify { card.clickCommandCards(any(), any()) }
+    }
+
+    @Test
+    fun `fallback forwards tracker-filtered tokens and the real turn index, and filters the command`() {
+        every { prefs.useAiSkillFallback } returns true
+        every { autoSkill.execute(any(), any()) } throws RuntimeException("boom")
+
+        // Force the lazy Battle construction first: its init calls resetState(), which resets the
+        // tracker, so the cooldown seeding below must happen after the battle exists.
+        battle
+
+        // 'a' was used on turn 0, so it stays on cooldown during the first battle turn.
+        skillCooldownTracker.recordSkillUsed('a', 0)
+
+        val availableSkillsSlot = slot<List<Char>>()
+        val commandSlot = slot<AutoSkillCommand>()
+        val cooldownTurnSlot = slot<Int>()
+        every {
+            advisor.suggestFallback(any(), any(), any(), any(), any(), capture(availableSkillsSlot))
+        } returns AutoSkillCommand.parse("a1b2")
+        every {
+            autoSkill.executeCommand(capture(commandSlot), 0, 0, capture(cooldownTurnSlot))
+        } returns NPUsage.none
+        expectNormalAttackFlow()
+
+        battle.performBattle()
+
+        // Verify with the captured token list: omitting the trailing parameters would make mockk
+        // compare them against the interface defaults (full token list), which no longer equals
+        // the cooldown-filtered list Battle forwards.
+        verify {
+            advisor.suggestFallback(
+                -1,
+                -1,
+                0,
+                "boom",
+                servantNpTypes = any(),
+                availableSkills = availableSkillsSlot.captured,
+            )
+        }
+
+        // The forwarded list excludes the on-cooldown skill letter but keeps the always-usable
+        // NP and command-spell tokens, so the "only use tokens from this list" instruction does
+        // not narrow the grammar.
+        assertThat(availableSkillsSlot.captured).doesNotContain('a')
+        assertThat(availableSkillsSlot.captured).containsAll('b', '4', '5', '6', 'o')
+
+        // The AI call site forwards the tracker's real monotonic turn index.
+        assertThat(cooldownTurnSlot.captured).isEqualTo(skillCooldownTracker.currentTurn)
+
+        // The executed command keeps the off-cooldown skill but drops the on-cooldown one.
+        val actions = commandSlot.captured[0, 0]
+
+        assertThat(
+            actions.none { it is AutoSkillAction.ServantSkill && it.skill.autoSkillCode == 'a' },
+        ).isTrue()
+        assertThat(
+            actions.any { it is AutoSkillAction.ServantSkill && it.skill.autoSkillCode == 'b' },
+        ).isTrue()
+
         verify { card.clickCommandCards(any(), any()) }
     }
 

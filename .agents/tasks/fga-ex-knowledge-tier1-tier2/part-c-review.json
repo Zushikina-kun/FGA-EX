@@ -1,0 +1,12 @@
+{
+  "verdict": "CHANGES_REQUESTED",
+  "findings": [
+    "Planner path bypasses cooldown gating — AI Auto Mode's planTurn receives no available-skills context and its returned command is executed unfiltered, so the primary AI path can still plan on-cooldown skills (contradicting the commit's 'AI only suggests available skills' claim). Thread the availability list into planTurn or filter the planned command's skill tokens in Battle.",
+    "Turn-index encoding over-reports availability across waves — stage * 10 + state.turn advances ten index steps per wave boundary while only one real turn passes, so a skill used early in a quickly-cleared wave appears available at the next wave's turn 0; waves longer than ten turns also produce colliding indices. Track a monotonic per-run turn counter instead of deriving it from stage/turn.",
+    "Blanket six-turn cooldown for every skill — TYPICAL_COOLDOWN_MAX = 6 is applied to all servant and master skills, withholding skills whose real cooldown is shorter and offering tokens whose real cooldown is longer. Prefer erring unavailable: raise the constant or track per-skill values when known.",
+    "Off-tracker skill casts — SkillSpam.spamSkills() casts servant skills via Caster and Battle.shuffleCards() casts master skill C, neither recording usage in the tracker, so the availability list over-reports after spam or a shuffle. Record those casts or gate spam off in AI Auto Mode.",
+    "Availability list silently narrows the fallback grammar — availableSkills contains only a-l while the recovery prompt says 'Only use tokens from this list', so the advisor can no longer emit NP tokens (4/5/6) or the command spell (o) that grammarSummary documents and AutoSkillCommand.parse accepts. Include those tokens in the list or scope the instruction to skill letters.",
+    "Battle-side forwarding untested — no test asserts that the fallback path passes skillCooldownTracker.availableSkills(...) into suggestFallback or that either AI call site passes the real turn index as cooldownTurn; the updated verifications use any() for those arguments. Add assertions capturing those argument values."
+  ],
+  "reviewDoc": "c:\\xampp\\htdocs\\FGA-EX\\.agents\\tasks\\fga-ex-knowledge-tier1-tier2\\part-c-review.md"
+}

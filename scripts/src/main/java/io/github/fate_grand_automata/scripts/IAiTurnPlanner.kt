@@ -6,8 +6,13 @@ interface IAiTurnPlanner {
     /**
      * Called at the start of each battle turn INSTEAD of AutoSkill.execute().
      * Returns an AutoSkillCommand for this turn's skills (may be empty/no-op).
-     * Returns null to fall back to the configured AutoSkill command string.
+     * Returns null when the LLM chain fails or its output cannot be parsed; [Battle] then
+     * falls back to the configured AutoSkill command string for that turn.
      * Must never throw.
+     *
+     * [availableSkills] lists the tokens usable this turn: cooldown-gated skill letters that are
+     * off cooldown plus the always-usable NP tokens (4/5/6) and command spell (o), so an
+     * "only use tokens from this list" instruction never narrows the grammar.
      */
     fun planTurn(
         stage: Int,
@@ -16,5 +21,6 @@ interface IAiTurnPlanner {
         npCardTypes: Map<String, String>, // TeamSlot.name -> CardTypeEnum name read by ServantTracker
         isFinalWave: Boolean,
         waveCount: Int,
+        availableSkills: List<Char> = ('a'..'i') + ('j'..'l') + listOf('4', '5', '6', 'o'),
     ): AutoSkillCommand?
 }

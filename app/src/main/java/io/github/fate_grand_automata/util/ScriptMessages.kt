@@ -162,6 +162,12 @@ class ScriptMessages @Inject constructor(
             )
         }
 
+        is ScriptNotify.AiPlannerUnavailable -> {
+            toast(
+                context.getString(R.string.ai_planner_unavailable, action.consecutiveTurns),
+            )
+        }
+
         is ScriptNotify.ManualRecoveryNeeded -> {
             runBlocking {
                 withContext(scope.coroutineContext) {

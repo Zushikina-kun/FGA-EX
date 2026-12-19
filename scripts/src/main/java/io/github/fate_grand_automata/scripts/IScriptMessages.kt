@@ -19,6 +19,9 @@ sealed class ScriptNotify {
     class BetweenRuns(val refills: Int, val runs: Int, val ceDrops: Int) : ScriptNotify()
     data object BondLevelUp : ScriptNotify()
     data class ManualRecoveryNeeded(val description: String) : ScriptNotify()
+
+    /** AI Auto Mode planner yielded null [consecutiveTurns] turns in a row — warn the user. */
+    class AiPlannerUnavailable(val consecutiveTurns: Int) : ScriptNotify()
 }
 
 sealed class ScriptLog {

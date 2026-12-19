@@ -87,6 +87,8 @@ abstract class ScriptsModule {
                         stage: Int,
                         turn: Int,
                         servantNpTypes: Map<String, String>,
+                        isFinalWave: Boolean,
+                        waveCount: Int,
                     ): List<Int>? = null
                 }
             }

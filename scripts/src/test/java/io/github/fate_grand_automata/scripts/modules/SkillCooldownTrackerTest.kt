@@ -3,6 +3,7 @@ package io.github.fate_grand_automata.scripts.modules
 import assertk.assertThat
 import assertk.assertions.containsAll
 import assertk.assertions.doesNotContain
+import assertk.assertions.isEqualTo
 import assertk.assertions.isFalse
 import assertk.assertions.isTrue
 import org.junit.jupiter.api.Test
@@ -53,5 +54,38 @@ class SkillCooldownTrackerTest {
         ('a'..'i').forEach { char ->
             assertThat(tracker.isAvailable(char, 0)).isTrue()
         }
+    }
+
+    @Test
+    fun `availableTokens keeps NP and command spell tokens while gating skill letters`() {
+        tracker.recordSkillUsed('a', 0)
+        tracker.recordSkillUsed('l', 0)
+        val tokens = tracker.availableTokens(0)
+        assertThat(tokens).doesNotContain('a')
+        assertThat(tokens).doesNotContain('l')
+        assertThat(tokens).containsAll('b', 'k', '4', '5', '6', 'o')
+    }
+
+    @Test
+    fun `availableTokens with nothing used is the full token list`() {
+        assertThat(tracker.availableTokens(0)).isEqualTo(SkillCooldownTracker.ALL_TOKENS)
+    }
+
+    @Test
+    fun `nextTurn advances monotonically and reset restarts the counter`() {
+        assertThat(tracker.currentTurn).isEqualTo(0)
+        assertThat(tracker.nextTurn()).isEqualTo(1)
+        assertThat(tracker.nextTurn()).isEqualTo(2)
+        assertThat(tracker.currentTurn).isEqualTo(2)
+        tracker.reset()
+        assertThat(tracker.currentTurn).isEqualTo(0)
+    }
+
+    @Test
+    fun `recordSkillUsed defaults to the current turn`() {
+        tracker.nextTurn()
+        tracker.recordSkillUsed('a')
+        assertThat(tracker.isAvailable('a', tracker.currentTurn)).isFalse()
+        assertThat(tracker.isAvailable('a', tracker.currentTurn + SkillCooldownTracker.TYPICAL_COOLDOWN_MAX)).isTrue()
     }
 }

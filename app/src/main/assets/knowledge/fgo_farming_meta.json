@@ -1,6 +1,6 @@
 {
   "_meta": {
-    "version": "2026-12-expanded",
+    "version": "2026-12-derived",
     "description": "FGO farming meta knowledge base for FGA-EX AI advisor. Covers top support and DPS servants, skill effects, NP details, team compositions, looping conditions, CE math, and strategy patterns. Used to give the LLM enough game knowledge to generate accurate AutoSkill command strings and make smart card decisions.",
     "sources": ["gamepress.gg", "game8.co", "gamewith.net", "allthings.how", "mmoculture.com", "kscopedia.net"]
   },
@@ -25,7 +25,7 @@
       "first_card_bonus": {
         "buster": "+50% damage bonus to that card only",
         "arts": "+100% NP gain to that card only",
-        "quick": "+20% critical star drop to that card only"
+        "quick": "+10% critical star drop to that card only"
       }
     },
     "class_advantage": {
@@ -1363,10 +1363,12 @@
     "wave_separator": {"#": "Next wave (must be surrounded by commas: ,#,)"},
     "multi_target": {"(xy)": "Use skill on multiple targets. e.g. a(123) = Servant A Skill 1 targeting servants 1, 2, and 3"},
     "example_commands": {
-      "double_castoria_dps_wave1": "a1d1,np5 (Castoria A S1→DPS, Castoria B S1→DPS, then DPS NP in slot B)",
-      "oberon_final_wave": "g1h1f1,np5 (Oberon S1→DPS, S2→DPS on final wave, DPS fires NP)",
-      "arash_w1_plug": "c1np4,x14 (charge Arash W1, fire NP4=slot A, order change A→D)",
-      "three_wave_full": "a1d1,np5,#,a2d2,np5,#,g1h1f1np5 (W1 batteries→NP, W2 batteries→NP, W3 Oberon+NP)"
+      "double_castoria_dps_wave1": "a1d1,5",
+      "oberon_final_wave": "g1h1,5",
+      "arash_w1_plug": "c1,4,x14",
+      "three_wave_full": "a1d1,5,#,a2d2,5,#,g1h1,5",
+      "order_change_then_continue": "x14,a1,5",
+      "no_op_skip": "0"
     }
   }
 }

@@ -8,6 +8,9 @@ interface ICardPicker {
      * back to the existing FaceCardPriority logic.
      * [servantNpTypes] maps team-slot names ("A".."F") to the servant's NP card type
      * ("Buster", "Arts", "Quick", "Unknown") for richer prompt context.
+     * [isFinalWave]/[waveCount] carry the same wave position the AI turn planner receives
+     * (derived from the battle config's wave count), so both AI components agree instead of
+     * the picker guessing finality from the stage index.
      * This is called from the script thread — implementations must be blocking.
      */
     fun pick(
@@ -16,5 +19,7 @@ interface ICardPicker {
         stage: Int,
         turn: Int,
         servantNpTypes: Map<String, String> = emptyMap(),
+        isFinalWave: Boolean = false,
+        waveCount: Int = 3,
     ): List<Int>?
 }

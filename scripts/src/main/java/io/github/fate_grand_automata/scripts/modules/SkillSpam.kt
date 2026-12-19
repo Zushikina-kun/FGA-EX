@@ -19,6 +19,7 @@ class SkillSpam @Inject constructor(
     private val state: BattleState,
     private val spamConfig: SpamConfigPerTeamSlot,
     private val caster: Caster,
+    private val skillCooldownTracker: SkillCooldownTracker,
 ) : IFgoAutomataApi by api {
     companion object {
         val skillSpamDelay = 0.25.seconds
@@ -46,6 +47,10 @@ class SkillSpam @Inject constructor(
                             val target = skillSpamConfig.determineTarget(servantSlot)
 
                             caster.castServantSkill(skill, target)
+
+                            // Spam casts sit outside AutoSkill.executeCommand, so record them
+                            // here to keep the cooldown availability list accurate.
+                            skillCooldownTracker.recordSkillUsed(skill.autoSkillCode)
                         }
                     }
                 }

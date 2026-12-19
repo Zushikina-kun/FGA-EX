@@ -12,6 +12,7 @@ class AiTurnPlanner(private val llmClient: LlmClient, private val knowledgeBase:
         npCardTypes: Map<String, String>,
         isFinalWave: Boolean,
         waveCount: Int,
+        availableSkills: List<Char>,
     ): AutoSkillCommand? = try {
         val systemPrompt = buildString {
             appendLine(knowledgeBase.farmingContextSummary)
@@ -41,6 +42,11 @@ class AiTurnPlanner(private val llmClient: LlmClient, private val knowledgeBase:
             appendLine("$waveLabel, Turn ${turn + 1}.")
             appendLine("Deployed servants (field slot -> team slot): $deployedServants")
             appendLine("Deployed servant NP card types (team slot -> Buster/Arts/Quick): $npCardTypes")
+            appendLine(
+                "Available skill tokens this turn: $availableSkills. " +
+                    "Skill letters outside this list are on cooldown; " +
+                    "NP tokens (4/5/6) and the command spell (o) are always usable. Only use tokens from this list.",
+            )
             appendLine("Decide which skills to use this turn for maximum farming efficiency.")
             if (isFinalWave) {
                 appendLine(
