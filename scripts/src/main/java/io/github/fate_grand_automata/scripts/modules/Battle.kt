@@ -107,11 +107,11 @@ class Battle @Inject constructor(
 
         val npUsage: NPUsage = if (prefs.useAiAutoMode && aiTurnPlannerHolder.planner != null) {
             // AI Auto Mode: LLM decides skills each turn without a pre-written script.
+            // Slot keys use the stable .name labels ("A".."F") that match the AutoSkill grammar.
             val deployedMap = servantTracker.deployed.entries
-                .associate { (slot, teamSlot) -> slot.toString() to teamSlot.toString() }
-            val npTypes = servantTracker.deployed.values
-                .associateWith { servantTracker.getNpCardType(it).name }
-                .mapKeys { (teamSlot, _) -> teamSlot.toString() }
+                .associate { (slot, teamSlot) -> slot.name to teamSlot.name }
+            val npTypes = servantTracker.deployed.entries
+                .associate { (_, teamSlot) -> teamSlot.name to servantTracker.getNpCardType(teamSlot).name }
             val maxWaves = battleConfig.maxWaves
             val isFinalWave = state.stage >= maxWaves - 1
             val plannedCommand = aiTurnPlannerHolder.planner.planTurn(

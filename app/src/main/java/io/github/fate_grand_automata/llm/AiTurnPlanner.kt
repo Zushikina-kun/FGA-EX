@@ -39,8 +39,8 @@ class AiTurnPlanner(private val llmClient: LlmClient, private val knowledgeBase:
         val waveLabel = if (isFinalWave) "FINAL WAVE ($wavePosition)" else wavePosition
         val userPrompt = buildString {
             appendLine("$waveLabel, Turn ${turn + 1}.")
-            appendLine("Deployed servants (field slot -> party slot): $deployedServants")
-            appendLine("Deployed servant NP card types (party slot -> Buster/Arts/Quick): $npCardTypes")
+            appendLine("Deployed servants (field slot -> team slot): $deployedServants")
+            appendLine("Deployed servant NP card types (team slot -> Buster/Arts/Quick): $npCardTypes")
             appendLine("Decide which skills to use this turn for maximum farming efficiency.")
             if (isFinalWave) {
                 appendLine(

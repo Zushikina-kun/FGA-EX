@@ -240,8 +240,8 @@ class AiTurnPlannerTest {
             planner.planTurn(
                 stage = 0,
                 turn = any(),
-                deployedServants = mapOf(FieldSlot.A.toString() to TeamSlot.A.toString()),
-                npCardTypes = mapOf(TeamSlot.A.toString() to CardTypeEnum.Arts.name),
+                deployedServants = mapOf(FieldSlot.A.name to TeamSlot.A.name),
+                npCardTypes = mapOf(TeamSlot.A.name to CardTypeEnum.Arts.name),
                 isFinalWave = true,
                 waveCount = 1,
             )
