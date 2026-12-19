@@ -10,9 +10,17 @@ class AiCardPicker(private val llmClient: LlmClient, private val knowledgeBase: 
             cards.mapIndexed { index, card ->
                 "$index: type=${card.type.name} affinity=${card.affinity.name} servant=${card.servant}"
             }.joinToString(", ")
+        val isFinalWaveHint = if (stage >=
+            2
+        ) {
+            "This is likely the final wave: prioritize Buster cards for maximum damage."
+        } else {
+            "This is an early wave: prioritize Arts cards to build NP gauge."
+        }
         val userPrompt =
             "Wave ${stage + 1}, Turn ${turn + 1}. Cards: [$cardDescriptions]." +
                 " NP slots active: $npCards." +
+                " $isFinalWaveHint" +
                 " Return a JSON array of exactly 3 card indices (0-4) to tap."
         val systemPrompt = knowledgeBase.buildCardPickerSystemPrompt()
         val response = llmClient.complete(systemPrompt, userPrompt, maxTokens = 32)

@@ -86,4 +86,26 @@ class ScriptsModuleGatingTest {
     fun `shouldUseAiCardPicker is false when both are false`() {
         assertFalse(ScriptsModuleGating.shouldUseAiCardPicker(hasKey = false, useAiCardPicker = false))
     }
+
+    // --- shouldUseAiTurnPlanner ---
+
+    @Test
+    fun `shouldUseAiTurnPlanner is false when no key`() {
+        assertFalse(ScriptsModuleGating.shouldUseAiTurnPlanner(hasKey = false, useAiAutoMode = true))
+    }
+
+    @Test
+    fun `shouldUseAiTurnPlanner is false when toggle is off`() {
+        assertFalse(ScriptsModuleGating.shouldUseAiTurnPlanner(hasKey = true, useAiAutoMode = false))
+    }
+
+    @Test
+    fun `shouldUseAiTurnPlanner is true when key present and toggle on`() {
+        assertTrue(ScriptsModuleGating.shouldUseAiTurnPlanner(hasKey = true, useAiAutoMode = true))
+    }
+
+    @Test
+    fun `shouldUseAiTurnPlanner is false when both are false`() {
+        assertFalse(ScriptsModuleGating.shouldUseAiTurnPlanner(hasKey = false, useAiAutoMode = false))
+    }
 }

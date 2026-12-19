@@ -728,6 +728,10 @@ If your FGO version isn't recognized or runs inside an app cloner, select your s
     <string name="p_ai_card_picker">AI Card Picker</string>
     <string name="p_ai_card_picker_summary">Use AI to select face cards each turn. Falls back to card priority if AI fails. Requires LLM to be configured.</string>
 
+    <!-- AI Auto Mode -->
+    <string name="p_use_ai_auto_mode">AI Auto Mode</string>
+    <string name="p_use_ai_auto_mode_summary">LLM decides which skills to use each turn. No AutoSkill script needed. Requires LLM keys. Both AI features can run simultaneously.</string>
+
     <!-- Skip Battle Intro -->
     <string name="p_skip_battle_intro">Skip Battle Intro</string>
     <string name="p_skip_battle_intro_summary">Tap the screen to skip the raid/quest opening cutscene after selecting support. Saves 1–4 seconds per run on nodes with skippable intros.</string>

@@ -31,6 +31,7 @@ class BattleConfigScreenViewModel @AssistedInject constructor(
 ) : ViewModel() {
     val battleConfig = prefs.forBattleConfig(id)
     val battleConfigCore = prefsCore.forBattleConfig(id)
+    val useAiAutoMode = prefsCore.useAiAutoMode
 
     @AssistedFactory
     interface Factory {

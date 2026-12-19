@@ -12,4 +12,6 @@ object ScriptsModuleGating {
     fun shouldUseAiSkillAdvisor(hasKey: Boolean, useAiSkillFallback: Boolean) = hasKey && useAiSkillFallback
 
     fun shouldUseAiCardPicker(hasKey: Boolean, useAiCardPicker: Boolean) = hasKey && useAiCardPicker
+
+    fun shouldUseAiTurnPlanner(hasKey: Boolean, useAiAutoMode: Boolean) = hasKey && useAiAutoMode
 }

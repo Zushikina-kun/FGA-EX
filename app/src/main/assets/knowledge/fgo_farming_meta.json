@@ -1,7 +1,7 @@
 {
   "_meta": {
-    "version": "2026-12",
-    "description": "FGO farming meta knowledge base for FGA-EX AI advisor. Covers top support and DPS servants, skill effects, NP details, team compositions, and looping conditions. Used to give the LLM enough game knowledge to generate accurate AutoSkill command strings and make smart card decisions.",
+    "version": "2026-12-expanded",
+    "description": "FGO farming meta knowledge base for FGA-EX AI advisor. Covers top support and DPS servants, skill effects, NP details, team compositions, looping conditions, CE math, and strategy patterns. Used to give the LLM enough game knowledge to generate accurate AutoSkill command strings and make smart card decisions.",
     "sources": ["gamepress.gg", "game8.co", "gamewith.net", "allthings.how", "mmoculture.com", "kscopedia.net"]
   },
 
@@ -80,6 +80,7 @@
       "farming_role": "Premier Arts looping support. Double Castoria gives DPS 60% NP per turn (30+30), enabling full Arts looping with minimal CE requirements.",
       "best_pairings": ["Space Ishtar", "Mélusine", "Mysterious Executor C.I.E.L.", "Arash (W1 clear)"],
       "loop_comp": "Double Castoria + AoE Arts DPS. DPS needs ~50% NP refund from NP hits to close the loop.",
+      "charge_provided": "30% single-target per battery skill (up to 60% combined per turn with both Castorias)",
       "fga_skill_tokens": {"A": "Castoria (slot A)", "skill1": "a", "skill2": "b", "skill3": "c"}
     },
 
@@ -110,6 +111,7 @@
       "farming_role": "Top Quick looping support. Double Skadi gives DPS 100% NP charge (50+50) per 2-turn window plus 100% Quick effectiveness up, enabling Quick NP looping.",
       "best_pairings": ["Achilles", "Atalante", "Dantes", "Kintoki Rider", "Musashi Berserker"],
       "loop_comp": "Double Skadi + Quick AoE DPS. DPS needs ~80% refund on a 3-enemy wave with Quick buffs active.",
+      "charge_provided": "50% single-target (S2)",
       "fga_skill_tokens": {"A": "Skadi (slot A)", "skill1": "a", "skill2": "b", "skill3": "c"}
     },
 
@@ -140,6 +142,7 @@
       "farming_role": "Top Buster looping support. Double Koyanskaya gives DPS 100% NP charge (50+50) plus sustained Buster buffs. Enables Buster NP looping on 3-wave nodes.",
       "best_pairings": ["Arjuna Alter", "Morgan", "Raikou", "Super Orion", "Himiko & Iyo"],
       "loop_comp": "Double Koyanskaya + Buster AoE DPS. 2-wave nodes are possible; 3-wave requires Buster DPS with self-charge.",
+      "charge_provided": "50% single-target (S1)",
       "fga_skill_tokens": {"A": "Koyanskaya (slot A)", "skill1": "a", "skill2": "b", "skill3": "c"}
     },
 
@@ -171,6 +174,7 @@
       "critical_warning": "Oberon NP applies party-wide skill seal and NP seal. ONLY use his NP on the FINAL wave of the node.",
       "best_pairings": ["Any DPS needing a nuke turn", "Koyanskaya (Buster loop W1-W2)", "Castoria (Arts DPS final push)"],
       "loop_comp": "Koyanskaya x2 + Oberon: W1 and W2 use Koyanskaya batteries, W3 uses Oberon double 70% battery for the final nuke.",
+      "charge_provided": "70% single-target (S1) + 70% single-target (S2) = 140% total on one ally per wave",
       "fga_skill_tokens": {"A": "Oberon (slot A)", "skill1": "a (70% battery)", "skill2": "b (70% battery)", "skill3": "c (Buster+NP up — final wave only)"}
     },
 
@@ -200,6 +204,7 @@
       },
       "farming_role": "Older Buster support. Largely superseded by Koyanskaya for looping but still strong for mixed comps with high HP nodes. NP provides passive star gen.",
       "best_pairings": ["Gilgamesh", "Herakles", "Vlad III", "Ozymandias"],
+      "charge_provided": "30% single-target (S1)",
       "fga_skill_tokens": {"A": "Merlin (slot A)", "skill1": "a", "skill2": "b", "skill3": "c"}
     },
 
@@ -229,7 +234,183 @@
       },
       "farming_role": "F2P-accessible universal support. Total 80% charge to one target (S2+S3) makes many DPS fire NP on Turn 1 with a 50% CE.",
       "best_pairings": ["Any AoE DPS", "Arash (W1 clear)"],
+      "charge_provided": "20% all (S1) + 30% single-target (S2) + 30% single-target (S3) = up to 80% on one ally",
       "fga_skill_tokens": {"A": "Waver (slot A)", "skill1": "a (20% all)", "skill2": "b (30% one)", "skill3": "c (30% one + atk)"}
+    },
+
+    "Reines_El_Melloi_II": {
+      "id": 320,
+      "class": "Rider",
+      "card_deck": "BBAAQ",
+      "np_type": "Buster AoE (upgraded; hits all three enemies even though base is ST)",
+      "np_name": "El-Melloi Stasis Lapse",
+      "np_effects": ["AoE Buster damage after Rank-Up", "Target NP gauge down", "Enemy attribute resistance down"],
+      "skills": {
+        "skill1_Volumen_Hydrargyrum": {
+          "effect": "Team Buster effectiveness up (3T) + team defense up (3T)",
+          "cooldown_max": 7,
+          "note": "Team Buster buff makes her a flex support in Buster comps. The defense up provides a small layer of survivability."
+        },
+        "skill2_El_Melloi_Philosophy": {
+          "effect": "30% NP charge to one ally + heal (500-1000 HP) + attack up (3T) to one ally",
+          "cooldown_max": 8,
+          "note": "Single-target battery. Combined with S3's 20% all, can give one ally 50% per turn."
+        },
+        "skill3_Scholarly_Acumen": {
+          "effect": "20% NP charge to all party members + Rider class enemy effectiveness down on one target (3T)",
+          "cooldown_max": 8,
+          "note": "Team-wide 20% battery is the standout. The Rider resistance debuff on target has niche uses."
+        }
+      },
+      "farming_role": "Flexible 3rd support in mixed Buster comps. S2 provides 30% to one ally and S3 provides 20% to everyone, making her a solid universal charger when neither Koyanskaya nor Castoria is accessible.",
+      "best_comps": ["Buster DPS + Koyanskaya + Reines", "Mixed comp needing both Buster buff and party charge"],
+      "charge_provided": "30% single-target (S2) + 20% all (S3)"
+    },
+
+    "Nero_Bride_Caster": {
+      "id": 105,
+      "class": "Caster",
+      "card_deck": "AAABB",
+      "np_type": "Arts AoE",
+      "np_name": "Fax Caelestis",
+      "np_effects": ["AoE Arts damage", "Defense down on enemies (3T)", "Attack up to party (1T)"],
+      "skills": {
+        "skill1_Love_Me_Do": {
+          "effect": "20% NP charge to one ally + heal (1000-2000 HP) + attack up (3T) to one ally",
+          "cooldown_max": 8,
+          "note": "Battery + heal combo. Only 20% charge, so DPS needs a 50% CE or additional sources to reach 100%."
+        },
+        "skill2_Trousseau": {
+          "effect": "NP effectiveness up (3T) to one ally + critical strength up (3T)",
+          "cooldown_max": 8,
+          "note": "NP damage multiplier. Good stacked with Arts NP DPS."
+        },
+        "skill3_Imperial_Privilege_EX": {
+          "effect": "Team Arts effectiveness up (3T) + removes one debuff from all allies",
+          "cooldown_max": 8,
+          "note": "Team Arts buff helps Arts looping. Debuff cleanse is a situational bonus."
+        }
+      },
+      "farming_role": "F2P-accessible Arts support obtained via story unlock or events. Weaker battery (20%) compared to Castoria (30%) but free and always available. Good for Arts DPS who already have a Waver or second Arts support.",
+      "best_comps": ["Arts DPS + Nero Bride + Waver (combined 50% charge = 100% with 50% CE)", "Arts DPS + Castoria + Nero Bride"],
+      "charge_provided": "20% single-target (S1)"
+    },
+
+    "Da_Vinci_Rider": {
+      "id": 253,
+      "class": "Rider",
+      "card_deck": "BBBAQ",
+      "np_type": "Buster AoE",
+      "np_name": "Uomo Universale",
+      "np_effects": ["AoE Buster damage", "Enemy defense down (3T)", "Critical star generation"],
+      "skills": {
+        "skill1_Pioneer_of_the_Stars": {
+          "effect": "50% NP charge to self + Buster effectiveness up (3T) to self",
+          "cooldown_max": 8,
+          "note": "Self-charge makes Da Vinci fairly self-sufficient. The Buster up stacks with other Buster supports."
+        },
+        "skill2_Shining_Great_Work": {
+          "effect": "30% NP charge to self + 20% NP charge to one ally",
+          "cooldown_max": 8,
+          "note": "Dual-charge skill. Gives self 30% and passes 20% to a designated ally. Useful in Buster comps needing a boost without using a full support slot."
+        },
+        "skill3_Golden_Rule_Arte": {
+          "effect": "Team Buster effectiveness up (1T, strong single-turn burst) + invincibility pierce to all",
+          "cooldown_max": 7,
+          "note": "Single-turn Buster nuke enabler. Pairs well with Koyanskaya's sustained Buster buff for a combined nuke turn."
+        }
+      },
+      "farming_role": "Self-sufficient Buster farmer who also supports allies. Pairs well with Koyanskaya; S2 provides 20% to one ally, letting a secondary DPS hit 100% faster. Can cover for an Oberon slot in some compositions.",
+      "best_comps": ["Da Vinci + Koyanskaya + Koyanskaya", "Da Vinci + Koyanskaya + secondary Buster DPS"],
+      "charge_provided": "20% single-target (S2 ally portion)"
+    },
+
+    "Tamamo_no_Mae_Caster": {
+      "id": 60,
+      "class": "Caster",
+      "card_deck": "AAAAB",
+      "np_type": "Arts AoE",
+      "np_name": "Eightfold Blessings of Amaterasu",
+      "np_effects": ["AoE Arts damage", "Team cooldown reduction (all skills reduced by 1 turn)", "Team HP recovery"],
+      "skills": {
+        "skill1_Fox_Wedding": {
+          "effect": "Team Arts effectiveness up (3T) + charm to one target enemy (1T)",
+          "cooldown_max": 7,
+          "note": "Team Arts buff. The charm is unreliable on bosses but useful on mobs. Core skill for sustained Arts damage."
+        },
+        "skill2_Morph": {
+          "effect": "Arts effectiveness up to one ally (3T, up to 50% at max) + heal to one ally",
+          "cooldown_max": 8,
+          "note": "Single-target Arts multiplier. Stack with Tamamo NP and S1 for high Arts damage on a focus DPS."
+        },
+        "skill3_Divine_Oracle": {
+          "effect": "30% NP gauge recovery to one ally + cooldown reduction (removes 1 turn from one skill of that ally)",
+          "cooldown_max": 9,
+          "note": "The 30% is not a direct charge but functions identically for looping math. The cooldown reduction is unique in the game — it can effectively let a support reuse a battery skill one turn earlier."
+        }
+      },
+      "farming_role": "Pre-Castoria Arts support and still strong for sustained long-fight Arts comps. S3's cooldown reduction on a skill is unique: it can let Castoria or Waver re-use their battery a turn sooner, partially compensating for Tamamo's lower raw output.",
+      "best_comps": ["Arts DPS + Tamamo + Castoria", "Arts DPS + Tamamo + Waver (classic pre-Castoria Arts team)"],
+      "charge_provided": "30% single-target gauge recovery (S3; functions as battery but classified as 'gauge recovery' in-game)"
+    },
+
+    "Helena_Blavatsky": {
+      "id": 139,
+      "class": "Caster",
+      "card_deck": "AAABB",
+      "np_type": "Buster AoE",
+      "np_name": "Sanat Kumara",
+      "np_effects": ["AoE Buster damage", "Attack down on enemies (3T)", "NP gain down on enemies (3T)"],
+      "skills": {
+        "skill1_Mahatma": {
+          "effect": "Team attack up (3T)",
+          "cooldown_max": 7,
+          "note": "Generic attack buff for the whole party. Useful but not unique."
+        },
+        "skill2_Pursuit_of_the_Unknown": {
+          "effect": "Team NP effectiveness up (1T) + critical star gather rate up (3T)",
+          "cooldown_max": 8,
+          "note": "Single-turn NP effectiveness. Use on the turn the DPS fires their NP for a damage boost."
+        },
+        "skill3_Omnimorphic_Wisdom": {
+          "effect": "30% NP charge to ALL party members",
+          "cooldown_max": 8,
+          "note": "Best F2P universal battery. Unlike Waver S1 (20% all), Helena S3 charges every party member 30%. This can push three servants from 70% to 100% simultaneously."
+        }
+      },
+      "farming_role": "Best F2P universal battery servant. S3 charging all three party members 30% each is unmatched for free players. Weaker than MLB supports in pure output but accessible to everyone and extremely flexible.",
+      "best_comps": ["Any tri-DPS low-HP node comp", "Bronze/silver node farming where full looping is not needed", "Supplementary support in Arash plug comps"],
+      "charge_provided": "30% all party members (S3)"
+    },
+
+    "Himiko_and_Iyo": {
+      "id": 390,
+      "class": "Pretender",
+      "secondary_class": "Ruler",
+      "card_deck": "BBBAQ",
+      "np_type": "Buster AoE",
+      "np_name": "Yamatai Divine Oracle",
+      "np_effects": ["AoE Buster damage (high base attack modifier)", "Enemy defense down (3T)", "Critical star generation"],
+      "skills": {
+        "skill1_Divine_Oracle_of_the_Sun": {
+          "effect": "50% NP charge to self + Buster effectiveness up (3T) to self",
+          "cooldown_max": 7,
+          "note": "Self-sufficient 50% charge makes them an easy looping DPS in Koyanskaya comps."
+        },
+        "skill2_Communion_of_Spirits": {
+          "effect": "Party NP charge (approximately 20-30% to all) + team Buster effectiveness up (1T)",
+          "cooldown_max": 8,
+          "note": "The dual role of party charger and self-DPS is their key differentiator. They can supply the whole party while also dealing high damage."
+        },
+        "skill3_Ancient_Land_Blessing": {
+          "effect": "Team Buster effectiveness up (3T) + team attack up (3T)",
+          "cooldown_max": 8,
+          "note": "Stacking Buster and attack buffs makes this good for nuke turns in combination with Koyanskaya."
+        }
+      },
+      "farming_role": "Buster AoE DPS that doubles as a party charger. Works well in Double Koyanskaya comp because they can refund some charge back to the party via S2, partially offsetting the Koyanskaya cooldown issue.",
+      "best_comps": ["Himiko + Koyanskaya + Koyanskaya", "Himiko + Koyanskaya + Oberon"],
+      "charge_provided": "20-30% all party members (S2 approximate)"
     }
   },
 
@@ -263,7 +444,7 @@
     },
 
     "Space_Ishtar_Spishtar": {
-      "id": 268,
+      "id": 267,
       "class": "Avenger",
       "np_type": "Arts/Quick/Buster (selectable) AoE",
       "np_name": "Airavata King Size",
@@ -325,11 +506,13 @@
       "np_name": "Triple Barrel Blue",
       "card_deck": "BBBAQ",
       "np_charge_self": "50% (combined skills)",
+      "self_charge": "30% (S1) + 20% (S3) = 50% total self-charge",
       "np_effects": ["AoE damage", "Card lock mechanic — locks face cards to chosen type"],
       "skills": {
         "skill1": {
           "effect": "30% NP charge + card lock (all face cards become Buster or Arts for 1T)",
-          "cooldown_max": 7
+          "cooldown_max": 7,
+          "note": "Card lock forces Brave Chains of chosen type. Extremely powerful for consistent damage burst."
         },
         "skill2": {
           "effect": "Team attack up + NP effectiveness up",
@@ -342,7 +525,8 @@
       },
       "farming_tier": "S+",
       "note": "Card lock forces Brave Chains of chosen type. Extremely powerful for consistent damage. Extra class (Avenger) hits neutrally vs most enemies.",
-      "ideal_comp": "CIEL + Koyanskaya + Oberon (Buster lock) OR CIEL + Castoria x2 (Arts lock)"
+      "ideal_comp": "CIEL + Koyanskaya + Oberon (Buster lock) OR CIEL + Castoria x2 (Arts lock)",
+      "best_comp": "Koyanskaya + Oberon (Buster) or Double Castoria (Arts)"
     },
 
     "Melusine": {
@@ -379,6 +563,7 @@
       "np_name": "Stella",
       "card_deck": "BBBAQ",
       "np_charge_self": "0% (needs external charge)",
+      "self_charge": "0% — entirely dependent on CE or external support",
       "np_effects": ["AoE Buster damage (MASSIVE)", "Arash dies after NP"],
       "skills": {
         "skill1_Revive": {
@@ -397,7 +582,397 @@
       "farming_tier": "S (W1 specialist)",
       "note": "Classic Wave 1 clearer. Dies after NP, allowing a 4th servant from backline. Usually needs 50% CE + Waver/Castoria battery to fire on Turn 1.",
       "ideal_comp": "Arash (W1) + main DPS + support x2 + backline DPS/support",
+      "best_comp": "Arash + Waver + any DPS + backline sub-DPS",
       "fga_note": "In FGA, Arash in slot A fires NP 4 (token: 4) then order-change brings in backline servant (token: x14 or similar)"
+    },
+
+    "Raikou_Berserker": {
+      "id": 190,
+      "class": "Berserker",
+      "np_type": "Buster AoE",
+      "np_name": "Vengeful Lightning of the Ox-King",
+      "card_deck": "BBBAQ",
+      "np_charge_self": "50% (S1)",
+      "self_charge": "50% via Skill 1",
+      "np_effects": ["AoE Buster damage", "Bonus vs Divine trait", "Bonus vs Undead trait", "Buff removal on enemies"],
+      "skills": {
+        "skill1_Mana_Burst_Lightning": {
+          "effect": "50% self NP charge + Buster effectiveness up (3T) to self",
+          "cooldown_max": 7,
+          "note": "50% self-charge makes Raikou highly self-sufficient in Koyanskaya comps."
+        },
+        "skill2_Eternal_Arms_Mastery": {
+          "effect": "Attack up (3T) + critical damage up (3T)",
+          "cooldown_max": 7
+        },
+        "skill3_Breast_Valley": {
+          "effect": "Team attack up + HP regen + charm immunity",
+          "cooldown_max": 8
+        }
+      },
+      "farming_tier": "A+",
+      "note": "High damage especially against Divine and Undead enemies. Many story and event nodes feature Divine enemies. 50% self-charge means only one Koyanskaya S1 needed to reach 100%.",
+      "best_comp": "Double Koyanskaya (or Koyanskaya + Oberon)",
+      "np_refund_estimate": "Low — Berserker-class has low NP gain"
+    },
+
+    "Dantes_Avenger": {
+      "id": 196,
+      "class": "Avenger",
+      "np_type": "Quick AoE",
+      "np_name": "Monte Cristo Mythologie",
+      "card_deck": "BBBAQ",
+      "np_charge_self": "50% (S2)",
+      "self_charge": "50% via Skill 2",
+      "np_effects": ["AoE Quick damage", "Bonus damage vs good attribute enemies", "High NP gain multiplier on Quick NP hits"],
+      "skills": {
+        "skill1_Determination_of_Steel": {
+          "effect": "Guts (1 time) + attack up + buff removal immunity",
+          "cooldown_max": 8
+        },
+        "skill2_Golden_Rule_Corrupted": {
+          "effect": "50% self NP charge + Quick effectiveness up (3T) to self",
+          "cooldown_max": 7,
+          "note": "50% self-charge + Quick up. Combined with both Skadis' S2, reaches 150% — fires immediately from 0% CE."
+        },
+        "skill3_Enfer_Château_dIf": {
+          "effect": "NP effectiveness up (1T) + invincibility pierce",
+          "cooldown_max": 7
+        }
+      },
+      "farming_tier": "A+",
+      "note": "High NP refund on Quick NP against 3 enemies. One of the most reliable Quick loopers in Double Skadi comp. Avenger class hits most enemies neutrally.",
+      "best_comp": "Double Skadi",
+      "np_refund_estimate": "High (~80-90% with Quick buffs) — excellent looper"
+    },
+
+    "Atalante_Archer": {
+      "id": 36,
+      "class": "Archer",
+      "np_type": "Quick AoE",
+      "np_name": "Phoebus Catastrophe",
+      "card_deck": "QQQAB",
+      "np_charge_self": "50% (S3)",
+      "self_charge": "50% via Skill 3",
+      "np_effects": ["AoE Quick damage", "Generates critical stars", "Enemy NP gauge down"],
+      "skills": {
+        "skill1_Aesthetics_of_the_Huntress": {
+          "effect": "Quick effectiveness up (3T) to one ally + attack up (3T)",
+          "cooldown_max": 7
+        },
+        "skill2_Marksmanship": {
+          "effect": "Sure hit + critical strength up (3T)",
+          "cooldown_max": 7
+        },
+        "skill3_Arrow_Rain": {
+          "effect": "50% self NP charge + Quick performance up (3T) to self",
+          "cooldown_max": 8,
+          "note": "50% charge + Quick buff. Identical structure to Dantes S2 but with slightly different Quick scaling."
+        }
+      },
+      "farming_tier": "A",
+      "note": "Reliable Quick AoE looper. QQQAB deck means high Quick NP gain and star generation, further boosting Skadi comps. Slightly lower raw damage than Dantes.",
+      "best_comp": "Double Skadi",
+      "np_refund_estimate": "High (~75-85% with Quick buffs on 3 enemies)"
+    },
+
+    "Achilles_Rider": {
+      "id": 189,
+      "class": "Rider",
+      "np_type": "Quick AoE",
+      "np_name": "Troias Tragoidia",
+      "card_deck": "BBBAQ",
+      "np_charge_self": "30% (S1)",
+      "self_charge": "30% via Skill 1",
+      "np_effects": ["AoE Quick damage", "Team invincibility pierce (1T)", "Buff removal on enemies"],
+      "skills": {
+        "skill1_Dromeus_Cometes": {
+          "effect": "30% self NP charge + attack up (3T) + invincibility pierce (3T)",
+          "cooldown_max": 8,
+          "note": "30% charge. Needs both Skadi S2 to reach 130% total. Invincibility pierce ensures NP always connects."
+        },
+        "skill2_Andreis_Semele": {
+          "effect": "Team attack up (3T) + team defense up (3T)",
+          "cooldown_max": 8
+        },
+        "skill3_Swift_as_the_Wind": {
+          "effect": "NP effectiveness up (1T) + Quick effectiveness up (3T) to self",
+          "cooldown_max": 8
+        }
+      },
+      "farming_tier": "A",
+      "note": "Rider class gets bonus NP gauge from Rider-class base NP gain multiplier. Achilles S1 provides only 30% self-charge, so relies on both Skadi S2 for looping. Invincibility pierce on S1 is a useful niche.",
+      "best_comp": "Double Skadi",
+      "np_refund_estimate": "Moderate-high (~65-75% with Quick buffs)"
+    },
+
+    "Kintoki_Rider": {
+      "id": 160,
+      "class": "Rider",
+      "np_type": "Quick AoE",
+      "np_name": "Golden Spark",
+      "card_deck": "BBBAQ",
+      "np_charge_self": "30% (S1) + Quick buffs",
+      "self_charge": "30% via Skill 1",
+      "np_effects": ["AoE Quick damage", "High multiplier vs Demonic trait", "Critical star generation"],
+      "skills": {
+        "skill1_Natural_Body_Golden": {
+          "effect": "30% self NP charge + Quick effectiveness up (3T) to self",
+          "cooldown_max": 7,
+          "note": "30% charge + Quick up. Combined with both Skadi S2 gives 130% total."
+        },
+        "skill2_Golden_Rule_Golden": {
+          "effect": "NP gain up (3T) + critical star gen up (3T)",
+          "cooldown_max": 8
+        },
+        "skill3_Monstrous_Strength": {
+          "effect": "Attack up (3T, strong multiplier) + enemy defense down (3T)",
+          "cooldown_max": 7
+        }
+      },
+      "farming_tier": "A",
+      "note": "Similar structure to Achilles in Double Skadi. Strong vs Demonic enemies (many event bosses are Demonic). Lower floor than Dantes/Atalante for general content.",
+      "best_comp": "Double Skadi",
+      "np_refund_estimate": "Moderate (~65-75% with Quick buffs)"
+    },
+
+    "Super_Orion": {
+      "id": 197,
+      "class": "Archer",
+      "np_type": "Buster AoE",
+      "np_name": "Orion Hóros",
+      "card_deck": "BBBAQ",
+      "np_charge_self": "50% (S2)",
+      "self_charge": "50% via Skill 2",
+      "np_effects": ["AoE Buster damage (very high base attack modifier)", "Bonus vs Divine trait", "Defense down on enemies (3T)"],
+      "skills": {
+        "skill1_Artemis_Partnership": {
+          "effect": "Invincibility (1T) + attack up (3T) + critical damage up (3T)",
+          "cooldown_max": 8
+        },
+        "skill2_Okeanos_Hunt": {
+          "effect": "50% self NP charge + Buster effectiveness up (3T) to self",
+          "cooldown_max": 7,
+          "note": "50% charge makes Super Orion highly compatible with single Koyanskaya setups."
+        },
+        "skill3_Consort_of_the_Goddess": {
+          "effect": "NP effectiveness up (1T, very high multiplier) + enemy defense down (3T)",
+          "cooldown_max": 8,
+          "note": "One-turn NP effectiveness can reach very high multipliers (up to ~100% NP dmg up). Stacks with Koyanskaya/Oberon for single-turn massive damage."
+        }
+      },
+      "farming_tier": "S",
+      "note": "One of the highest single-turn damage outputs in the game when S3 is active. 50% self-charge works seamlessly with Koyanskaya. Very high damage vs Divine enemies.",
+      "best_comp": "Double Koyanskaya (or Koyanskaya + Oberon for maximum nuke)",
+      "np_refund_estimate": "Low — Archer NP gain is average"
+    },
+
+    "Artoria_Archer": {
+      "id": 325,
+      "class": "Archer",
+      "np_type": "Buster AoE",
+      "np_name": "Excalibur Viviane",
+      "card_deck": "BBBAQ",
+      "np_charge_self": "30% (S1)",
+      "self_charge": "30% via Skill 1",
+      "np_effects": ["AoE Buster damage", "High damage vs all", "Defense down on enemies"],
+      "skills": {
+        "skill1_Mana_Burst_Light": {
+          "effect": "30% self NP charge + Buster effectiveness up (3T) to self",
+          "cooldown_max": 7,
+          "note": "30% charge. Needs 70% from supports (e.g., one Koyanskaya S1 50% + 20% from elsewhere)."
+        },
+        "skill2_Intuition_EX": {
+          "effect": "15 critical stars + critical damage up (3T)",
+          "cooldown_max": 7
+        },
+        "skill3_Aura_Restoration": {
+          "effect": "Team Buster up (1T) + invincibility (1T) to self",
+          "cooldown_max": 8
+        }
+      },
+      "farming_tier": "B+",
+      "note": "Reliable Buster AoE looper. 30% self-charge needs strong support, but good raw damage in Koyanskaya comps.",
+      "best_comp": "Double Koyanskaya or Koyanskaya + Oberon",
+      "np_refund_estimate": "Low — standard Buster NP with no special refund mechanic"
+    },
+
+    "Artoria_Archer_Summer": {
+      "id": 326,
+      "class": "Archer",
+      "np_type": "Buster AoE",
+      "np_name": "Excalibur Viviane (Summer alt)",
+      "card_deck": "BBBAQ",
+      "np_charge_self": "30% (S1)",
+      "self_charge": "30% via Skill 1",
+      "np_effects": ["AoE Buster damage", "Summer variant with same general damage profile as the original Artoria Archer"],
+      "skills": {
+        "skill1": {
+          "effect": "30% self NP charge + Buster up (3T) to self",
+          "cooldown_max": 7
+        },
+        "skill2": {
+          "effect": "Attack up + critical damage up (3T)",
+          "cooldown_max": 7
+        },
+        "skill3": {
+          "effect": "Team Buster up + defensive buff",
+          "cooldown_max": 8
+        }
+      },
+      "farming_tier": "B+",
+      "note": "Summer variant of Artoria Archer with the same looping structure. Identical comp requirements. Slight differences in trait bonuses but effectively interchangeable for farming purposes.",
+      "best_comp": "Double Koyanskaya or Koyanskaya + Oberon",
+      "np_refund_estimate": "Low — standard Buster NP"
+    },
+
+    "Artoria_Lancer_Alter": {
+      "id": 221,
+      "class": "Lancer",
+      "np_type": "Buster AoE",
+      "np_name": "Vortigern",
+      "card_deck": "BBBAQ",
+      "np_charge_self": "30% (S1)",
+      "self_charge": "30% via Skill 1",
+      "np_effects": ["AoE Buster damage", "High damage multiplier (Lancer class bonus)", "Defense down on enemies"],
+      "skills": {
+        "skill1_Mana_Burst_Dark": {
+          "effect": "30% self NP charge + Buster effectiveness up (3T) to self",
+          "cooldown_max": 7
+        },
+        "skill2_Battle_Continuation_A": {
+          "effect": "Guts (1 time) + attack up (3T)",
+          "cooldown_max": 8
+        },
+        "skill3_Charisma_of_Might": {
+          "effect": "Team attack up (3T) + team Buster up (1T)",
+          "cooldown_max": 8
+        }
+      },
+      "farming_tier": "B+",
+      "note": "Lancer class gets high damage vs Archer enemies. Good in Buster comps, 30% self-charge works with Koyanskaya.",
+      "best_comp": "Buster comp with Koyanskaya or Merlin",
+      "np_refund_estimate": "Low — standard Buster NP"
+    },
+
+    "Francis_Drake_Rider": {
+      "id": 59,
+      "class": "Rider",
+      "np_type": "Buster AoE",
+      "np_name": "Golden Wild Hunt",
+      "card_deck": "BBBAQ",
+      "np_charge_self": "0% direct, but generates critical stars",
+      "self_charge": "0% — relies on external support",
+      "np_effects": ["AoE Buster damage", "Critical star generation (high)", "Party NP gain up (1T)"],
+      "skills": {
+        "skill1_Pioneer_of_the_Stars_Drake": {
+          "effect": "Attack up (3T) + critical damage up (3T)",
+          "cooldown_max": 8
+        },
+        "skill2_Voyager_of_the_Storm": {
+          "effect": "NP gain up (3T) to self + team attack up (3T)",
+          "cooldown_max": 8
+        },
+        "skill3_Golden_Rule_Golden_Drake": {
+          "effect": "20% NP charge to all party members + HP recovery to party",
+          "cooldown_max": 8,
+          "note": "20% party charge plus heal. Combined with other supports, Drake can enable multiple servants to loop simultaneously."
+        }
+      },
+      "farming_tier": "B",
+      "note": "Older but still functional Rider farmer. S3 provides 20% party charge, making her a flexible addition in comps needing team-wide charging. High crit star generation adds value in longer fights.",
+      "best_comp": "Flexible; works with Waver or Merlin in Buster comps",
+      "np_refund_estimate": "Moderate (Rider class gets bonus NP gain)"
+    },
+
+    "Saber_Alter": {
+      "id": 59,
+      "class": "Saber",
+      "np_type": "Buster AoE / ST (varies by NP level and comp setup)",
+      "np_name": "Excalibur Morgan",
+      "card_deck": "BBBAQ",
+      "np_charge_self": "0% — self-sufficient in damage but needs external charge",
+      "self_charge": "0% direct — relies on skills for indirect generation",
+      "np_effects": ["Very high Buster AoE or ST damage", "Defense ignore", "High single-turn damage output"],
+      "skills": {
+        "skill1_Mana_Burst_Dark_Saber": {
+          "effect": "Buster effectiveness up (1T, very high multiplier) to self",
+          "cooldown_max": 7,
+          "note": "Single-turn Buster nuke enabler. Use on the same turn as NP for maximum damage."
+        },
+        "skill2_Intuition_Saber": {
+          "effect": "15 critical stars",
+          "cooldown_max": 7
+        },
+        "skill3_Charisma_B": {
+          "effect": "Team attack up (3T)",
+          "cooldown_max": 8
+        }
+      },
+      "farming_tier": "B+",
+      "note": "One of the original high-damage Buster servants. Needs external charge (Waver/Merlin/Koyanskaya). Still strong for general Buster farming.",
+      "best_comp": "Buster comp with Koyanskaya + Oberon or Merlin + Waver",
+      "np_refund_estimate": "Low — Buster NP gives no NP gain"
+    },
+
+    "Vlad_III_Lancer": {
+      "id": 76,
+      "class": "Lancer",
+      "np_type": "Buster AoE",
+      "np_name": "Kazikli Bey (Lancer)",
+      "card_deck": "BBAAQ",
+      "np_charge_self": "0% direct",
+      "self_charge": "0% — relies on external support",
+      "np_effects": ["AoE Buster damage", "Bonus vs Human attribute", "High base attack multiplier for Lancer"],
+      "skills": {
+        "skill1_Bloodsucker": {
+          "effect": "HP drain from one enemy + self HP recovery",
+          "cooldown_max": 7
+        },
+        "skill2_Military_Tactics": {
+          "effect": "Team NP effectiveness up (1T) + attack up (3T)",
+          "cooldown_max": 8
+        },
+        "skill3_Iron_Maiden_Lancer": {
+          "effect": "Enemy defense down (3T) + self NP gain up (3T)",
+          "cooldown_max": 8
+        }
+      },
+      "farming_tier": "B",
+      "note": "Older Lancer DPS with high damage vs Human attribute using Merlin support. Largely superseded by Morgan in modern Buster comps but accessible as a 4-star servant.",
+      "best_comp": "Merlin + Waver or Merlin + Koyanskaya",
+      "np_refund_estimate": "Low"
+    },
+
+    "Nitocris_Caster": {
+      "id": 174,
+      "class": "Caster",
+      "np_type": "Buster AoE",
+      "np_name": "Anpu Neb Ta Djeser",
+      "card_deck": "BBBAQ",
+      "np_charge_self": "30% (S1) + passive NP gain",
+      "self_charge": "30% via Skill 1",
+      "np_effects": ["AoE Buster damage", "High instant-kill chance on undead/low-resistance enemies", "Bonus vs Undead trait"],
+      "skills": {
+        "skill1_Egyptian_Magecraft": {
+          "effect": "30% self NP charge + NP effectiveness up (3T)",
+          "cooldown_max": 7,
+          "note": "30% charge. With a 50% CE and Waver S2+S3 or Helena S3, fires T1."
+        },
+        "skill2_Affection_of_Osiris": {
+          "effect": "Death rate up to target + HP recovery to self",
+          "cooldown_max": 8,
+          "note": "Stacks with NP instant-kill effect. Best used on enemies with existing Death susceptibility."
+        },
+        "skill3_High_Servant_EX": {
+          "effect": "Team attack up (3T) + team critical star gather up (3T)",
+          "cooldown_max": 8
+        }
+      },
+      "farming_tier": "A (B on death-immune nodes)",
+      "note": "Unique farming niche: on nodes with Death-susceptible enemies, Nitocris's NP instant-kills all enemies skipping normal HP damage entirely. Extremely powerful on specific low-HP farming nodes. Near useless on death-immune bosses.",
+      "best_comp": "Helena (S3 battery) + Waver + Nitocris on Death-susceptible nodes",
+      "np_refund_estimate": "Moderate — kills via Death proc, so refund is irrelevant on nodes where Death works"
     }
   },
 
@@ -442,6 +1017,214 @@
     }
   },
 
+  "farming_ces": {
+    "Kaleidoscope_MLB": {
+      "starting_np": 100,
+      "other_effects": "No passive buffs",
+      "note": "Fires NP on Turn 1 with zero external charge needed. The gold standard for farming CEs. Only one per roster (MLB requires 5 copies)."
+    },
+    "Kaleidoscope_non_MLB": {
+      "starting_np": 80,
+      "other_effects": "No passive buffs",
+      "note": "Needs 20% from any single support skill to reach 100%. Almost as good as MLB for servants with a 20%+ battery."
+    },
+    "Imaginary_Element_MLB": {
+      "starting_np": 60,
+      "other_effects": "No passive buffs",
+      "note": "Needs 40% from supports. Reachable with Castoria S1+S2 (60%), Waver S2+S3 (60%), or Helena S3 (30%) + another source. Good MLB target for F2P."
+    },
+    "Imaginary_Element_non_MLB": {
+      "starting_np": 50,
+      "other_effects": "No passive buffs",
+      "note": "Needs 50% from supports. Reachable with one Koyanskaya S1 (50%), both Waver ST skills (60%), or Castoria single battery (30%) + another 20%."
+    },
+    "Heavens_Feel_MLB": {
+      "starting_np": 60,
+      "other_effects": "Passive Buster effectiveness up (~10%) while MLB-equipped",
+      "note": "60% NP + passive Buster up. Good for Buster DPS who want a small damage passive and can be charged to 100% easily with one support."
+    },
+    "Golden_Sumo_MLB": {
+      "starting_np": 50,
+      "other_effects": "Attack up (self) + team-wide attack buff passive when equipped on a servant in the party (not just the equipped servant)",
+      "note": "50% NP with an attack buff that applies to the full team. Best-in-slot for some farming setups where the team-wide attack bonus outweighs a higher starting NP."
+    },
+    "Another_Ending_MLB": {
+      "starting_np": 50,
+      "other_effects": "Arts performance up + Quick performance up",
+      "note": "50% NP + Arts and Quick buffs. Best MLB NP CE for Arts or Quick loopers that do not need Kaleidoscope. Stacks excellently with Castoria (Arts) or Skadi (Quick) buffs."
+    },
+    "Aerial_Drive_MLB": {
+      "starting_np": 50,
+      "other_effects": "Buster performance up",
+      "note": "50% NP + Buster up passive. Good for Buster DPS in Koyanskaya comps. The Buster passive stacks with Koyanskaya's Buster buffs for extra damage."
+    },
+    "Bond_CE_servant_specific": {
+      "starting_np": 0,
+      "other_effects": "+20% to +100% Bond gain per battle (varies by CE)",
+      "note": "Zero starting NP. Used when farming for Bond Points rather than QP/mats. Severely hampers looping since the DPS has no starting charge. Only viable if the DPS has a 100% self-charge (e.g., Arash with external support or servants with 50% CE elsewhere in the team)."
+    },
+    "Event_CEs": {
+      "starting_np": 50,
+      "other_effects": "Event bonus damage or drop rate on specific enemies during the event",
+      "note": "Typically 50% starting NP with event-specific bonuses. Apply the same charge math as Imaginary Element non-MLB (needs 50% from supports). During an event, using the event CE is mandatory for farming efficiency because of the drop bonus."
+    },
+    "Formal_Craft_MLB": {
+      "starting_np": 0,
+      "other_effects": "Arts performance up (50% MLB)",
+      "note": "Zero starting NP, only an Arts buff. Used in Arts chains to maximize NP gain per Arts card, not as a looping enabler. Only equip when you have other sources of starting NP or when the Arts buff outweighs the lost starting charge."
+    }
+  },
+
+  "charge_math": {
+    "description": "NP firing threshold is 100%. Servants that exceed 100% can fire immediately. 200% enables a theoretical double NP in one turn (NP2 setups, rarely needed in farming). The table below shows CE starting NP% plus common support battery combos and whether the total clears 100% or 200%.",
+    "reference_batteries": {
+      "Double_Castoria": "30% + 30% = 60% per turn from two Castoria batteries",
+      "Double_Koyanskaya": "50% + 50% = 100% per turn from two Koyanskaya S1",
+      "Koyan_plus_Castoria": "50% (Koyan S1) + 30% (Castoria S1) = 80%",
+      "Koyan_plus_Oberon": "50% (Koyan S1) + 70% (Oberon S1) = 120% from just two skills; add Oberon S2 for 140% + 50% = 190% on the DPS",
+      "Single_Waver": "30% (S2) + 30% (S3) = 60% from one Waver, or 20% (S1) for party-wide",
+      "Helena_All": "30% to all party members (S3)",
+      "Single_Castoria": "30% single-target (S1 or S2)",
+      "Single_Koyanskaya": "50% single-target (S1)"
+    },
+    "combinations": [
+      {
+        "ce_start": 0,
+        "battery": "Double Castoria (60%)",
+        "total": 60,
+        "fires_t1": false,
+        "note": "Cannot fire T1. Needs one more charge source or face card NP gain."
+      },
+      {
+        "ce_start": 0,
+        "battery": "Double Koyanskaya (100%)",
+        "total": 100,
+        "fires_t1": true,
+        "note": "Exactly 100%. Fires T1. Standard Double Koyan comp with no CE requirement."
+      },
+      {
+        "ce_start": 0,
+        "battery": "Koyan + Oberon S1+S2 (140%)",
+        "total": 140,
+        "fires_t1": true,
+        "note": "140% total. Fires T1 with 40% overflow (wasted). Use only on final wave due to Oberon NP debuff risk."
+      },
+      {
+        "ce_start": 0,
+        "battery": "Single Waver (60%)",
+        "total": 60,
+        "fires_t1": false,
+        "note": "Cannot fire T1."
+      },
+      {
+        "ce_start": 50,
+        "battery": "Double Castoria (60%)",
+        "total": 110,
+        "fires_t1": true,
+        "note": "Standard Arts loop setup. 50% CE (Imaginary Element non-MLB) + both Castoria batteries = 110%. Fires T1."
+      },
+      {
+        "ce_start": 50,
+        "battery": "Double Koyanskaya (100%)",
+        "total": 150,
+        "fires_t1": true,
+        "note": "50% overflow, fires T1. Some of the extra charge is wasted unless a second DPS is also being charged."
+      },
+      {
+        "ce_start": 50,
+        "battery": "Koyan + Castoria (80%)",
+        "total": 130,
+        "fires_t1": true,
+        "note": "130% total. Fires T1 with 30% overflow."
+      },
+      {
+        "ce_start": 50,
+        "battery": "Single Waver (60%)",
+        "total": 110,
+        "fires_t1": true,
+        "note": "Classic F2P T1 combo. 50% CE + Waver S2 (30%) + Waver S3 (30%) = 110%."
+      },
+      {
+        "ce_start": 50,
+        "battery": "Helena all (30%)",
+        "total": 80,
+        "fires_t1": false,
+        "note": "Cannot fire T1 alone. Needs 20% more from another skill or NP gain from face cards."
+      },
+      {
+        "ce_start": 50,
+        "battery": "Single Koyanskaya (50%)",
+        "total": 100,
+        "fires_t1": true,
+        "note": "Exactly 100%. Fires T1. One Koyanskaya S1 + 50% CE is the simplest Buster loop trigger."
+      },
+      {
+        "ce_start": 60,
+        "battery": "Double Castoria (60%)",
+        "total": 120,
+        "fires_t1": true,
+        "note": "120% total. Fires T1. Imaginary Element MLB is often the target for F2P players."
+      },
+      {
+        "ce_start": 60,
+        "battery": "Single Castoria (30%)",
+        "total": 90,
+        "fires_t1": false,
+        "note": "90% total. Cannot fire T1. Needs 10% more — achievable via one Arts card or small NP gain."
+      },
+      {
+        "ce_start": 60,
+        "battery": "Single Koyanskaya (50%)",
+        "total": 110,
+        "fires_t1": true,
+        "note": "60% CE + one Koyanskaya S1 = 110%. Fires T1."
+      },
+      {
+        "ce_start": 80,
+        "battery": "Single Castoria (30%)",
+        "total": 110,
+        "fires_t1": true,
+        "note": "80% CE (Kaleidoscope non-MLB) + one Castoria skill = 110%. Very accessible T1 fire."
+      },
+      {
+        "ce_start": 80,
+        "battery": "Helena all (30%)",
+        "total": 110,
+        "fires_t1": true,
+        "note": "80% CE + Helena S3 = 110%. Helena covers the full team this way."
+      },
+      {
+        "ce_start": 80,
+        "battery": "Single Koyanskaya (50%)",
+        "total": 130,
+        "fires_t1": true,
+        "note": "130% total. Fires T1 with 30% overflow."
+      },
+      {
+        "ce_start": 100,
+        "battery": "None needed",
+        "total": 100,
+        "fires_t1": true,
+        "note": "MLB Kaleidoscope. Fires T1 with zero external support. Frees up all support skill slots for buffs."
+      },
+      {
+        "ce_start": 100,
+        "battery": "Double Castoria (60%)",
+        "total": 160,
+        "fires_t1": true,
+        "note": "160% — fires T1, 60% overflow. No NP2 unless a second DPS also equipped with 100% CE is in the party."
+      },
+      {
+        "ce_start": 100,
+        "battery": "Double Koyanskaya (100%)",
+        "total": 200,
+        "fires_t1": true,
+        "np2_possible": true,
+        "note": "200% total. Theoretically allows NP twice in one turn (NP1 from overflow into NP2). Extremely rare setup, only viable with MLB Kaleidoscope."
+      }
+    ]
+  },
+
   "strategy_patterns": {
     "three_turn_clear": {
       "goal": "Clear all 3 waves in exactly 3 turns (one NP per wave).",
@@ -452,6 +1235,7 @@
       },
       "fga_note": "In FGA AutoSkill: wave separator is # , turn separator is comma. Each wave should end with the DPS NP (tokens 4/5/6 depending on slot)."
     },
+
     "np_charge_math": {
       "description": "Common charge combinations for a DPS starting at 0% NP:",
       "examples": [
@@ -462,6 +1246,97 @@
         "0% CE + Koyanskaya S1 (50%) + Koyanskaya S1 (50%) = 100% → fires T1 with double Koyan"
       ]
     },
+
+    "nitocris_instant_kill_node_strategy": {
+      "description": "Nitocris's NP has a high Death proc chance, allowing her to skip HP-based damage entirely on eligible enemies. This is a unique farming shortcut on specific node types.",
+      "eligible_node_types": [
+        "Low-level farming nodes (lvl 70 or below) where enemy Death resistance is minimal",
+        "Undead-type enemies (skeletons, zombies, cursed spirits) that have high baseline Death susceptibility",
+        "Event nodes explicitly listing enemies without Death immunity",
+        "Bronze/Silver mat farming nodes in the first chapter maps where enemy HP is low and classes are generic"
+      ],
+      "strategy": "Equip Nitocris with a 50% CE. Use Helena S3 (30% all) + Waver S2 (30% single) to reach 110% on T1. Fire NP — the Death proc bypasses HP entirely, clearing the wave instantly regardless of enemy HP total.",
+      "skill_rotation": "Helena S3 → Waver S2/S3 → Nitocris NP on T1. If instant-kill succeeds, repeat on W2 (Waver/Helena S1 for recharge). W3 may resist Death on bosses — have a backup face card chain ready.",
+      "limitations": [
+        "Bosses and named enemies almost always have Death immunity — Nitocris's NP does chip damage only",
+        "Enemies above level 90 often have higher Death resist",
+        "Foreigner-class enemies are extremely Death resistant",
+        "The Death proc is probabilistic — even at high rates (~80-90%), it can fail"
+      ],
+      "best_nodes": "Doors (blue doors on daily quests), low-HP event currency farming nodes, Nursery Rhyme-type Caster mob nodes"
+    },
+
+    "six_slot_composition_arash_chen_gong": {
+      "description": "Using the 6-servant roster (3 frontline + 3 backline) to maximize farming efficiency by fielding a disposable Wave 1 clearer and a field-resetter.",
+      "arash_plug": {
+        "how_it_works": "Place Arash in Slot A (frontline). After his Stella NP kills Wave 1, Arash dies from his own skill effect. The Plugsuit Command Spell (or mystic code order change) brings in Backline Slot D as a replacement. The team now effectively has 4 active servants for W2 and W3.",
+        "setup": "Arash (Slot A) + Main DPS (Slot B) + Support 1 (Slot C) + Backline A (Slot D) + Backline B (Slot E) + Backline C (Slot F)",
+        "ce_on_arash": "Equip Arash with Kaleidoscope non-MLB (80%) or any 50% NP CE plus a battery from Support 1 to reach 100% on T1.",
+        "fga_token": "np4 fires Arash NP (Slot A = token 4). After death, x14 activates order change swapping Slot A with Slot D."
+      },
+      "chen_gong_field_reset": {
+        "how_it_works": "Chen Gong's NP kills all three frontline servants (friendly fire) and replaces them with the full backline, effectively resetting the field composition mid-node.",
+        "use_case": "W1 is handled by the original frontline. Chen Gong fires NP at the end of W1 or start of W2, wiping the frontline and bringing in a fresh trio optimized for W2/W3.",
+        "caution": "Chen Gong kills your own servants. All buffs and gauge progress on the wiped servants is lost. Plan backline loadout to be fully self-sufficient from 0% NP.",
+        "best_pairing": "Chen Gong in frontline Slot C + Backline carrying Kaleidoscope or 100% CE + Oberon + main DPS"
+      },
+      "general_tips": [
+        "Equip bond CEs on backline servants that will not need to fire an NP — they spend most of the battle in the backline accumulating passive bond.",
+        "Support servants with long cooldowns (e.g., Oberon S1 and S2) can be held back and used fresh on W3 after coming in from the backline.",
+        "If the backline includes a second copy of a support, their skills reset to full cooldown when they enter, effectively giving extra battery charges mid-node."
+      ]
+    },
+
+    "two_wave_vs_three_wave_nodes": {
+      "description": "Nodes alternate between 2-wave and 3-wave layouts. This changes skill rotation, CE requirements, and which supports to bring.",
+      "two_wave_differences": [
+        "Only two NPs are needed total, not three. This means loopers only need to loop once instead of twice.",
+        "Support skills with long cooldowns (8+ turns) can be used on W1 and may have recharged before a hypothetical W3 that does not exist.",
+        "Oberon should be used on W2 (the final wave) rather than W3. His NP debuffs only matter at the end of the node, so using him on W2 is correct in 2-wave nodes.",
+        "2-wave nodes are easier for Koyanskaya comps because the cooldown bottleneck (S1 not recharged for W2) does not apply — W1 uses both Koyan S1, and W2 is the final wave where Oberon takes over.",
+        "CE requirements are more lenient: a DPS with 0% starting NP can still fire T2 on W2 if supports hold their batteries for the second wave."
+      ],
+      "oberon_timing_rule": "In 3-wave nodes, use Oberon's S1+S2 on W3. In 2-wave nodes, use them on W2. Never fire Oberon's NP if he has remaining battery skills available — his NP's debuffs will prevent skill use and are wasteful."
+    },
+
+    "bronze_silver_low_hp_farming": {
+      "description": "Nodes with Bronze or Silver enemies (typically Daily Quests, low-chapter free quests, or some event currency nodes) have very low enemy HP, often 10,000-50,000 per enemy. These do not require a full 3-turn looping setup.",
+      "strategy": [
+        "A DPS with a 50% CE and Helena S3 (30% all) reaches 80% — fire one Arts or Quick face card to gain the remaining ~20% NP, then NP on Turn 1 or 2.",
+        "Face card chains are often sufficient to clear waves without NP on low-HP nodes.",
+        "Nitocris's instant-kill NP is extremely reliable here — enemy Death resist is minimal.",
+        "Helena S3 (30% all) charges three servants simultaneously, letting multiple DPS reach threshold on the same turn."
+      ],
+      "recommended_servants": ["Nitocris (instant kill)", "Helena (universal battery)", "Any AoE DPS with 50% CE", "Arash (W1 clear then backline swap)"],
+      "note": "Do not over-engineer a full Koyanskaya/Castoria comp for bronze/silver nodes. Helena + any DPS is sufficient and wastes fewer rare resources."
+    },
+
+    "quick_loop_conditions": {
+      "description": "Double Skadi Quick looping requires specific conditions to reliably chain NP each wave without additional support.",
+      "conditions": [
+        "The Quick DPS needs approximately 50% NP refund from their Quick NP hitting 3 enemies to close the loop in Double Skadi (after Skadi provides 50% per turn via S2).",
+        "Dantes and Atalante are the most reliable Quick loopers meeting this threshold.",
+        "Achilles and Kintoki Rider are marginally below the threshold and may fail on unfavorable class matchups or low-HP overkill.",
+        "Enemies must be killable via overkill on most hits — overkill NP gain multiplier is critical for reaching the 50% refund target.",
+        "Class matters: Caster-class enemies give the highest refund (1.0x base NP gain), while Berserker and Saber give lower refund. Quick looping on Saber-class-heavy nodes is harder.",
+        "Quick NP gain is calculated per hit: more hits on the NP means more chances for overkill NP gain. Check the NP's hit count — Dantes NP has favorable hit distribution."
+      ],
+      "failure_modes": [
+        "Single enemy in a wave (boss wave) gives far less total refund than 3 enemies — plan to use a support battery that wave.",
+        "Enemies with high HP that survive overkill threshold reduce refund significantly.",
+        "On off-class nodes, Quick buffs from Skadi may not fully compensate for the lower base NP gain."
+      ]
+    },
+
+    "buster_loop_conditions": {
+      "description": "Buster looping is harder than Arts or Quick looping because Buster cards give zero NP gain. All NP regeneration must come from support batteries.",
+      "double_koyanskaya_limitation": "Double Koyanskaya provides 100% battery on W1 (both S1 used). On W2, both Koyanskaya S1 are on cooldown (6 turns). The DPS cannot loop W2 unless they have enough self-charge (50%+ self) or another battery source fills the gap.",
+      "koyan_oberon_solution": "Replace W2 with the DPS's self-charge (if 50%+) and use Oberon's S1+S2 (140%) on W3. This is the standard 3-wave Buster solution: W1 = Koyan x2 (100%), W2 = DPS self-charge (50%) + Koyan S2/S3 (non-primary batteries), W3 = Oberon S1+S2 (140%).",
+      "three_wave_math_example": "Arjuna Alter (30% self) + 50% CE = 80% at start. W1: add Koyan x2 (100%) for 180%. W2: add remaining Koyan skills (S2 team Buster, S3 self-charge 30%) + DPS S2 (30%) = may reach 60-80% refund from face cards. W3: Oberon S1 (70%) + S2 (70%) = 140% tops any deficit.",
+      "servants_that_loop_in_buster": ["Arjuna Alter (30% self + Koyan x2)", "Morgan (50% self)", "Himiko & Iyo (50% self + party charge)", "CIEL (50% self via S1+S3)"],
+      "note": "Without Oberon, 3-wave Buster looping is unreliable unless the DPS has 50%+ self-charge AND the node has favorable refund conditions via face card NP gain."
+    },
+
     "anomaly_responses": {
       "np_failed_to_fire": "Check if NP gauge was not full. May need additional charge skill or face card NP gain before NP.",
       "wrong_wave_count": "Some nodes have 2 waves not 3. Adjust command string — use single # separator.",

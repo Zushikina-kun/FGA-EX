@@ -66,6 +66,8 @@ interface IPreferences {
 
     val useAiSkillFallback: Boolean
 
+    val useAiAutoMode: Boolean
+
     val llm: ILlmPreferences
 
     val servant: IServantEnhancementPreferences

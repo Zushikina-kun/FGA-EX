@@ -1,0 +1,70 @@
+package io.github.fate_grand_automata.llm
+
+import io.github.fate_grand_automata.scripts.IAiTurnPlanner
+import io.github.fate_grand_automata.scripts.models.AutoSkillCommand
+import timber.log.Timber
+
+class AiTurnPlanner(private val llmClient: LlmClient, private val knowledgeBase: FgoKnowledgeBase) : IAiTurnPlanner {
+    override fun planTurn(
+        stage: Int,
+        turn: Int,
+        deployedServants: Map<String, String>,
+        isFinalWave: Boolean,
+        waveCount: Int,
+    ): AutoSkillCommand? = try {
+        val systemPrompt = buildString {
+            appendLine(knowledgeBase.farmingContextSummary)
+            appendLine()
+            appendLine(knowledgeBase.grammarSummary)
+            appendLine()
+            appendLine(knowledgeBase.adaptiveRecoveryContext)
+            appendLine()
+            appendLine("=== FULL AUTO MODE INSTRUCTIONS ===")
+            appendLine("You are running in FULL AUTO MODE. No pre-written script exists.")
+            appendLine("Each turn you decide which skills to use based on wave position and deployed servants.")
+            appendLine(
+                "Wave strategy: early waves = build NP gauge (prefer using battery skills efficiently); final wave = use ALL available batteries and fire all NPs.",
+            )
+            appendLine("NEVER fire Oberon NP except on the FINAL wave — it seals the whole party's skills and NPs.")
+            appendLine(
+                "NEVER use Oberon S1 or S2 except on the FINAL wave — they are wasted if the party is sealed before firing NP.",
+            )
+            appendLine(
+                "Output ONLY a single-turn AutoSkill command string. No explanation. No wave separators (no '#'). No commas between turns. Just the command for THIS turn.",
+            )
+            appendLine("If no skills should be used this turn, output exactly: 0")
+        }
+        val waveLabel = if (isFinalWave) "FINAL WAVE" else "Wave ${stage + 1} of $waveCount"
+        val userPrompt = buildString {
+            appendLine("$waveLabel, Turn ${turn + 1}.")
+            appendLine("Deployed servants: $deployedServants")
+            appendLine("Decide which skills to use this turn for maximum farming efficiency.")
+            if (isFinalWave) {
+                appendLine(
+                    "This is the FINAL wave: use all available batteries. If Oberon is in slot C (g/h/i skills), use g1 and h1 now. Fire all NPs.",
+                )
+            } else {
+                appendLine(
+                    "This is an early wave: use NP battery skills to charge the DPS. Avoid using Oberon skills. Output the command string or '0' to skip skills.",
+                )
+            }
+        }
+        val response = llmClient.complete(systemPrompt, userPrompt, maxTokens = 128)
+        val trimmed = response.trim()
+        val parsed = AutoSkillCommand.parse(trimmed)
+        // Reject parsed commands that resolve to empty at [0,0] — the LLM returned a no-op
+        // that is indistinguishable from a deliberate skip; return null to fall back.
+        if (parsed[0, 0].isEmpty() && trimmed != "0") {
+            Timber.w(
+                "AiTurnPlanner: LLM returned empty action list at [0,0] for non-zero response '%s', returning null",
+                trimmed,
+            )
+            null
+        } else {
+            parsed
+        }
+    } catch (e: Exception) {
+        Timber.e(e, "AiTurnPlanner.planTurn failed")
+        null
+    }
+}

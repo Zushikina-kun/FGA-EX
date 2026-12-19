@@ -224,6 +224,14 @@ class FgoKnowledgeBase @Inject constructor(@ApplicationContext private val conte
         appendLine("- If a servant has Weak affinity cards: always include those")
         appendLine("- When unsure: Arts > Buster > Quick for general farming efficiency")
         appendLine()
-        appendLine("OUTPUT: Respond with ONLY a JSON array of exactly 3 indices, e.g.: [0,2,4]")
+        appendLine("WAVE POSITION GUIDANCE:")
+        appendLine(
+            "- Early waves (not final): prioritize Arts cards to build NP gauge for the DPS. Quick also acceptable.",
+        )
+        appendLine("- Final wave: prioritize Buster cards for maximum damage. Include overkill hits.")
+        appendLine("- NEVER fire Oberon NP except on the final wave.")
+        appendLine()
+        appendLine("OUTPUT FORMAT: Respond with ONLY a JSON array of exactly 3 indices, e.g.: [0,2,4]")
+        appendLine("Do NOT include any explanation text, commentary, or additional content.")
     }
 }

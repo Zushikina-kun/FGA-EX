@@ -308,6 +308,13 @@ private fun CommandCard(
                 title = stringResource(R.string.p_ai_card_picker),
                 summary = stringResource(R.string.p_ai_card_picker_summary),
             )
+
+            HorizontalDivider()
+
+            vm.useAiAutoMode.SwitchPreference(
+                title = stringResource(R.string.p_use_ai_auto_mode),
+                summary = stringResource(R.string.p_use_ai_auto_mode_summary),
+            )
         }
 
         HorizontalDivider()

@@ -123,6 +123,8 @@ class PreferencesImpl @Inject constructor(val prefs: PrefsCore, private val comp
 
     override val useAiSkillFallback: Boolean get() = prefs.useAiSkillFallback.get()
 
+    override val useAiAutoMode: Boolean get() = prefs.useAiAutoMode.get()
+
     override val llm = object : ILlmPreferences {
         override val llmOpenRouterKey by prefs.llmOpenRouterKey
         override val llmGeminiKey by prefs.llmGeminiKey

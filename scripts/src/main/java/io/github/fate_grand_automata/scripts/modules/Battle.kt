@@ -1,5 +1,6 @@
 package io.github.fate_grand_automata.scripts.modules
 
+import io.github.fate_grand_automata.scripts.AiTurnPlannerHolder
 import io.github.fate_grand_automata.scripts.IAiSkillAdvisor
 import io.github.fate_grand_automata.scripts.IFgoAutomataApi
 import io.github.fate_grand_automata.scripts.Images
@@ -28,6 +29,7 @@ class Battle @Inject constructor(
     private val stageTracker: StageTracker,
     private val autoChooseTarget: AutoChooseTarget,
     private val aiSkillAdvisor: IAiSkillAdvisor,
+    private val aiTurnPlannerHolder: AiTurnPlannerHolder,
 ) : IFgoAutomataApi by api {
     init {
         prefs.stopAfterThisRun = false
@@ -97,45 +99,70 @@ class Battle @Inject constructor(
 
         servantTracker.beginTurn()
 
-        val npUsage: NPUsage = try {
-            autoSkill.execute(state.stage, state.turn)
-        } catch (e: Exception) {
-            // A fresh single-turn command string from the advisor is parsed and executed for
-            // this turn, then the turn continues with the normal attack flow below. "0" parses
-            // to a skill-less no-op turn, so it needs no special case.
-            val fallbackNpUsage = if (prefs.useAiSkillFallback) {
-                aiSkillAdvisor
-                    .suggestFallback(
-                        stage = state.stage,
-                        turn = state.turn,
-                        deployedSlots = servantTracker.deployed.size,
-                        errorDescription = e.message ?: "unknown error",
-                    )
-                    ?.let { parsedCommand ->
-                        try {
-                            autoSkill.executeCommand(parsedCommand, 0, 0)
-                        } catch (_: Exception) {
-                            // The AI command failed too — fall through to the normal error handling
-                            null
-                        }
-                    }
+        val npUsage: NPUsage = if (prefs.useAiAutoMode && aiTurnPlannerHolder.planner != null) {
+            // AI Auto Mode: LLM decides skills each turn without a pre-written script.
+            val deployedMap = servantTracker.deployed.entries
+                .associate { (slot, teamSlot) -> slot.toString() to teamSlot.toString() }
+            val maxWaves = battleConfig.maxWaves
+            val isFinalWave = state.stage >= maxWaves - 1
+            val plannedCommand = aiTurnPlannerHolder.planner.planTurn(
+                stage = state.stage,
+                turn = state.turn,
+                deployedServants = deployedMap,
+                isFinalWave = isFinalWave,
+                waveCount = maxWaves,
+            )
+            if (plannedCommand != null) {
+                try {
+                    autoSkill.executeCommand(plannedCommand, 0, 0)
+                } catch (_: Exception) {
+                    NPUsage.none
+                }
             } else {
-                null
+                // Planner returned null: skip skills, let card picker handle the turn.
+                NPUsage.none
             }
-
-            if (fallbackNpUsage == null) {
-                if (prefs.manualRecoveryOnScriptFailure) {
-                    messages.notify(
-                        ScriptNotify.ManualRecoveryNeeded(
-                            "Unexpected battle state detected. Please recover manually.",
-                        ),
-                    )
+        } else {
+            try {
+                autoSkill.execute(state.stage, state.turn)
+            } catch (e: Exception) {
+                // A fresh single-turn command string from the advisor is parsed and executed for
+                // this turn, then the turn continues with the normal attack flow below. "0" parses
+                // to a skill-less no-op turn, so it needs no special case.
+                val fallbackNpUsage = if (prefs.useAiSkillFallback) {
+                    aiSkillAdvisor
+                        .suggestFallback(
+                            stage = state.stage,
+                            turn = state.turn,
+                            deployedSlots = servantTracker.deployed.size,
+                            errorDescription = e.message ?: "unknown error",
+                        )
+                        ?.let { parsedCommand ->
+                            try {
+                                autoSkill.executeCommand(parsedCommand, 0, 0)
+                            } catch (_: Exception) {
+                                // The AI command failed too — fall through to the normal error handling
+                                null
+                            }
+                        }
+                } else {
+                    null
                 }
 
-                throw e
-            }
+                if (fallbackNpUsage == null) {
+                    if (prefs.manualRecoveryOnScriptFailure) {
+                        messages.notify(
+                            ScriptNotify.ManualRecoveryNeeded(
+                                "Unexpected battle state detected. Please recover manually.",
+                            ),
+                        )
+                    }
 
-            fallbackNpUsage
+                    throw e
+                }
+
+                fallbackNpUsage
+            }
         }
         skillSpam.spamSkills()
 

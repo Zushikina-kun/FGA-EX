@@ -48,6 +48,8 @@ internal class BattleConfig(override val id: String, prefsCore: PrefsCore) : IBa
 
     override val useAiCardPicker by prefs.useAiCardPicker
 
+    override val maxWaves by prefs.maxWaves
+
     override val skipBattleIntro by prefs.skipBattleIntro
 
     override val startWave by prefs.startWave

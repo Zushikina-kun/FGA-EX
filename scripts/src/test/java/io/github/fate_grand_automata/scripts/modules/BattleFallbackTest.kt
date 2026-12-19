@@ -1,5 +1,6 @@
 package io.github.fate_grand_automata.scripts.modules
 
+import io.github.fate_grand_automata.scripts.AiTurnPlannerHolder
 import io.github.fate_grand_automata.scripts.IAiSkillAdvisor
 import io.github.fate_grand_automata.scripts.IFgoAutomataApi
 import io.github.fate_grand_automata.scripts.IImageLoader
@@ -37,6 +38,9 @@ class BattleFallbackTest {
     private val autoChooseTarget = mockk<AutoChooseTarget>(relaxed = true)
     private val advisor = mockk<IAiSkillAdvisor>()
 
+    // No AI Auto Mode planner in fallback tests — holder contains null.
+    private val noAiTurnPlanner = AiTurnPlannerHolder(null)
+
     private val battle by lazy {
         every { api.prefs } returns prefs
         every { api.messages } returns messages
@@ -62,6 +66,7 @@ class BattleFallbackTest {
             stageTracker,
             autoChooseTarget,
             advisor,
+            noAiTurnPlanner,
         )
     }
 

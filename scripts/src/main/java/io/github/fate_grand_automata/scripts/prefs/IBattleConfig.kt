@@ -40,6 +40,8 @@ interface IBattleConfig {
 
     val useAiCardPicker: Boolean
 
+    val maxWaves: Int
+
     val skipBattleIntro: Boolean
 
     val startWave: Int
