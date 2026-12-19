@@ -171,6 +171,14 @@ NOTE: You might have to use 'Show Internal Storage' in your device's file picker
     <string name="p_enable_withdraw_summary">"When all your Servants are defeated, withdraw and keep farming instead of stopping"</string>
     <string name="p_stop_on_first_clear_rewards_summary">"Stop on the rewards for clearing a quest the first time, like Saint Quartz or Mana Prisms"</string>
     <string name="support_menu_extract_default_support_images_summary">"Copy the support images that come with FGA into the folder again"</string>
+    <string name="p_download_support_images">"Download Support Images"</string>
+    <string name="p_download_support_images_summary">"Download servant/CE images from a manifest URL into the support images folder"</string>
+    <string name="p_download_support_images_url_label">"Support Image Manifest URL"</string>
+    <string name="p_download_support_images_url_hint">"https://example.com/support-manifest.json"</string>
+    <string name="p_download_support_images_progress">"Downloading support images: %1$s"</string>
+    <string name="p_download_support_images_success">"Downloaded %1$d image(s)"</string>
+    <string name="p_download_support_images_partial">"Downloaded %1$d image(s), %2$d failed"</string>
+    <string name="p_download_support_images_error">"Download failed: %1$s"</string>
     <string name="p_app_language_summary">"Only changes FGA's own screens, not the game server"</string>
     <string name="p_fine_tune_summary">"Timing, swipe and image matching settings"</string>
     <string name="p_auto_start_service_summary">"Start the service when you open FGA"</string>

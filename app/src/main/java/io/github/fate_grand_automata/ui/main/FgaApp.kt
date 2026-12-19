@@ -210,6 +210,7 @@ private fun FgaNavDisplay(
             entry<Route.Settings>(metadata = tabTransitions) {
                 SettingsScreen(
                     vm = hiltViewModel(),
+                    downloadVm = hiltViewModel(),
                     navigateToFineTune = { backStack.add(Route.FineTune) },
                 )
             }

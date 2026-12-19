@@ -30,24 +30,35 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.fate_grand_automata.R
 import io.github.fate_grand_automata.ui.Tabbed
+import io.github.fate_grand_automata.ui.pref_support.DownloadSupportImagesViewModel
 import io.github.fate_grand_automata.util.OpenDocTreePersistable
 import kotlinx.coroutines.launch
 
 @Composable
-fun SettingsScreen(vm: SettingsViewModel = viewModel(), navigateToFineTune: () -> Unit) {
+fun SettingsScreen(
+    vm: SettingsViewModel = viewModel(),
+    downloadVm: DownloadSupportImagesViewModel = viewModel(),
+    navigateToFineTune: () -> Unit,
+) {
     val pickDirectory = rememberLauncherForActivityResult(OpenDocTreePersistable()) {
         vm.pickedDirectory(it)
     }
 
     SettingsContent(
         vm = vm,
+        downloadVm = downloadVm,
         goToFineTune = navigateToFineTune,
         pickDirectory = { pickDirectory.launch(Uri.EMPTY) },
     )
 }
 
 @Composable
-private fun SettingsContent(vm: SettingsViewModel, goToFineTune: () -> Unit, pickDirectory: () -> Unit) {
+private fun SettingsContent(
+    vm: SettingsViewModel,
+    downloadVm: DownloadSupportImagesViewModel,
+    goToFineTune: () -> Unit,
+    pickDirectory: () -> Unit,
+) {
     Column(
         modifier = Modifier.fillMaxSize(),
     ) {
@@ -68,7 +79,7 @@ private fun SettingsContent(vm: SettingsViewModel, goToFineTune: () -> Unit, pic
                         .apply {
                             when (it) {
                                 SettingsTab.Battle -> battleGroup(vm.prefsCore)
-                                SettingsTab.Storage -> storageGroup(vm, onPickDirectory = pickDirectory)
+                                SettingsTab.Storage -> storageGroup(vm, downloadVm, onPickDirectory = pickDirectory)
                                 SettingsTab.Advanced -> advancedGroup(vm.prefsCore, goToFineTune = goToFineTune)
                                 SettingsTab.Llm -> llmGroup(vm.prefsCore)
                                 SettingsTab.History -> historyGroup(vm)
