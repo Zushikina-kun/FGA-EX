@@ -17,6 +17,7 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
+import io.github.fate_grand_automata.BuildConfig
 import io.github.fate_grand_automata.prefs.core.PrefMaker
 import io.github.fate_grand_automata.scripts.prefs.IPreferences
 import javax.inject.Singleton
@@ -60,10 +61,23 @@ class AppProvidesModule {
 
     @Singleton
     @Provides
-    fun providePrefMaker(@ApplicationContext context: Context) = PrefMaker(
-        context.getSharedPreferences(
+    fun providePrefMaker(@ApplicationContext context: Context): PrefMaker {
+        val sharedPrefs = context.getSharedPreferences(
             "${context.packageName}_preferences",
             Context.MODE_PRIVATE,
-        ),
-    )
+        )
+        // Seed LLM keys from BuildConfig on first install (when pref is blank).
+        // Keys are baked in at build time from local.properties / GitHub secrets.
+        // Users can override them any time in Settings → AI / LLM.
+        mapOf(
+            "llm_openrouter_key" to BuildConfig.LLM_OPENROUTER_KEY,
+            "llm_gemini_key" to BuildConfig.LLM_GEMINI_KEY,
+            "llm_groq_key" to BuildConfig.LLM_GROQ_KEY,
+        ).forEach { (key, buildValue) ->
+            if (buildValue.isNotEmpty() && sharedPrefs.getString(key, "").isNullOrEmpty()) {
+                sharedPrefs.edit().putString(key, buildValue).apply()
+            }
+        }
+        return PrefMaker(sharedPrefs)
+    }
 }

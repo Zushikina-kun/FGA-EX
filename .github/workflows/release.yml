@@ -1,0 +1,94 @@
+name: FGA-EX Release Build
+
+on:
+  push:
+    tags:
+      - 'v*-ex*'
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  JAVA_VERSION: 21
+  JAVA_DISTRO: 'temurin'
+  VERSION_CODE: '${{ github.run_number }}'
+  GRADLE_OPTS: '-Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=1g -XX:+UseParallelGC"'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - name: Set up JDK ${{ env.JAVA_VERSION }}
+        uses: actions/setup-java@v6.3.0
+        with:
+          java-version: ${{ env.JAVA_VERSION }}
+          distribution: ${{ env.JAVA_DISTRO }}
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6.4.1
+
+      - name: Determine Version Name
+        shell: bash
+        run: |
+          if [[ "${{ github.ref }}" == refs/tags/* ]]; then
+            VERSION_NAME="${{ github.ref_name }}"
+          else
+            VERSION_NAME="dev-${{ github.run_number }}"
+          fi
+          echo "FGA_VERSION_CODE=${{ env.VERSION_CODE }}" >> ${GITHUB_ENV}
+          echo "FGA_VERSION_NAME=${VERSION_NAME}" >> ${GITHUB_ENV}
+
+      - name: Run unit tests
+        run: ./gradlew :scripts:test
+
+      - name: Build CI APK (debug-signed, no Play Store secrets needed)
+        run: ./gradlew assembleCi --parallel
+        env:
+          FGA_EX_LLM_OPENROUTER_KEY: ${{ secrets.FGA_EX_LLM_OPENROUTER_KEY }}
+          FGA_EX_LLM_GEMINI_KEY: ${{ secrets.FGA_EX_LLM_GEMINI_KEY }}
+          FGA_EX_LLM_GROQ_KEY: ${{ secrets.FGA_EX_LLM_GROQ_KEY }}
+
+      - name: Rename APK
+        run: |
+          mv app/build/outputs/apk/ci/app-ci.apk \
+             app/build/outputs/apk/ci/FGA-EX-${{ env.FGA_VERSION_NAME }}.apk
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: FGA-EX-${{ env.FGA_VERSION_NAME }}
+          path: app/build/outputs/apk/ci/FGA-EX-${{ env.FGA_VERSION_NAME }}.apk
+
+      - name: Create GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v3.0.4
+        with:
+          name: FGA-EX ${{ env.FGA_VERSION_NAME }}
+          body: |
+            ## FGA-EX ${{ env.FGA_VERSION_NAME }}
+
+            Enhanced fork of [Fate/Grand Automata](https://github.com/Fate-Grand-Automata/FGA) with AI/LLM automation assistance.
+
+            ### Install
+            > **Android 14+:** Use [APKMirror Installer](https://play.google.com/store/apps/details?id=com.apkmirror.helper.prod) to enable Accessibility after install.
+            > **Android 7–13:** Install normally, enable Accessibility in Settings.
+
+            ### First-time setup
+            1. Install the APK
+            2. Open FGA-EX → Settings → **AI / LLM**
+            3. Enter your API keys (OpenRouter, Gemini, or Groq — any one is enough)
+            4. Keys are free: [OpenRouter](https://openrouter.ai) · [Groq](https://console.groq.com) · [Gemini](https://aistudio.google.com)
+
+            ### What's new vs upstream FGA
+            See [CHANGELOG-EX.md](https://github.com/${{ github.repository }}/blob/master/CHANGELOG-EX.md) and [docs/COMPARISON.md](https://github.com/${{ github.repository }}/blob/master/docs/COMPARISON.md).
+
+            ### Auto-updates via Obtainium
+            Add `https://github.com/${{ github.repository }}` to [Obtainium](https://github.com/ImranR98/Obtainium) for automatic update notifications.
+          files: app/build/outputs/apk/ci/FGA-EX-${{ env.FGA_VERSION_NAME }}.apk
+          generate_release_notes: false

@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     id("kotlin-parcelize")
@@ -35,6 +37,36 @@ android {
         targetSdk = 36
         versionCode = System.getenv("FGA_VERSION_CODE")?.toInt() ?: 1
         versionName = System.getenv("FGA_VERSION_NAME") ?: System.getenv("FGA_VERSION_CODE") ?: "0.1.0"
+
+        // FGA-EX default LLM keys — read from local.properties (local dev) or
+        // environment variables (CI/GitHub Actions). Never hardcode keys here.
+        // local.properties example:
+        //   fga_ex.llm.openrouter_key=sk-or-v1-...
+        //   fga_ex.llm.gemini_key=AQ....
+        //   fga_ex.llm.groq_key=gsk_...
+        val localPropsFile = rootProject.file("local.properties")
+        val localProps = Properties()
+        if (localPropsFile.exists()) {
+            localPropsFile.inputStream().use { localProps.load(it) }
+        }
+        fun llmKey(propName: String, envName: String): String =
+            (localProps[propName] as? String)?.takeIf { it.isNotEmpty() }
+                ?: System.getenv(envName) ?: ""
+        buildConfigField(
+            "String",
+            "LLM_OPENROUTER_KEY",
+            "\"${llmKey("fga_ex.llm.openrouter_key", "FGA_EX_LLM_OPENROUTER_KEY")}\"",
+        )
+        buildConfigField(
+            "String",
+            "LLM_GEMINI_KEY",
+            "\"${llmKey("fga_ex.llm.gemini_key", "FGA_EX_LLM_GEMINI_KEY")}\"",
+        )
+        buildConfigField(
+            "String",
+            "LLM_GROQ_KEY",
+            "\"${llmKey("fga_ex.llm.groq_key", "FGA_EX_LLM_GROQ_KEY")}\"",
+        )
     }
 
     signingConfigs {
