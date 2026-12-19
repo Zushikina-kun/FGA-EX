@@ -74,6 +74,7 @@ class AutoBattle @Inject constructor(
         data object Paused : ExitReason()
         data object StopAfterThisRun : ExitReason()
         data object OutOfCommandSpells : ExitReason()
+        data object StopOnBondLevelUp : ExitReason()
     }
 
     internal class BattleExitException(val reason: ExitReason) : Exception(reason.cause)
@@ -266,6 +267,12 @@ class AutoBattle @Inject constructor(
             screenshotDrops.screenshotBond()
             messages.notify(ScriptNotify.BondLevelUp)
             0.5.seconds.wait()
+        }
+
+        if (prefs.stopOnBondLevelUp) {
+            // Count the current run before stopping
+            state.nextRun()
+            throw BattleExitException(ExitReason.StopOnBondLevelUp)
         }
 
         result()

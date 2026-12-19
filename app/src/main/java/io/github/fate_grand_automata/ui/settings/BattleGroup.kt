@@ -103,6 +103,14 @@ fun SettingsEntries.battleGroup(prefs: PrefsCore) {
     }
 
     item {
+        prefs.stopOnBondLevelUp.SwitchPreference(
+            title = stringResource(R.string.p_stop_on_bond_level_up),
+            summary = stringResource(R.string.p_stop_on_bond_level_up_summary),
+            icon = icon(Icons.Default.FavoriteBorder),
+        )
+    }
+
+    item {
         prefs.hideSQInAPResources.SwitchPreference(
             title = stringResource(R.string.p_hide_sq_in_resource),
             summary = stringResource(R.string.p_hide_sq_in_resource_summary),
