@@ -15,3 +15,9 @@ custom-game-area/image.jpg
 fastlane/serviceaccount.json
 fastlane/report.xml
 /crash/
+
+# Eclipse-generated mirrors of the sources and compiled classes
+scripts/bin/
+
+# Agent research scratch, not part of the app
+.agents/tasks/*-research.md

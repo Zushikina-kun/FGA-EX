@@ -1,9 +1,11 @@
 package io.github.fate_grand_automata.scripts.modules
 
+import io.github.fate_grand_automata.scripts.IAiSkillAdvisor
 import io.github.fate_grand_automata.scripts.IFgoAutomataApi
 import io.github.fate_grand_automata.scripts.Images
 import io.github.fate_grand_automata.scripts.ScriptNotify
 import io.github.fate_grand_automata.scripts.entrypoints.AutoBattle
+import io.github.fate_grand_automata.scripts.models.AutoSkillCommand
 import io.github.fate_grand_automata.scripts.models.NPUsage
 import io.github.fate_grand_automata.scripts.models.ParsedCard
 import io.github.fate_grand_automata.scripts.models.Skill
@@ -26,6 +28,7 @@ class Battle @Inject constructor(
     private val shuffleChecker: ShuffleChecker,
     private val stageTracker: StageTracker,
     private val autoChooseTarget: AutoChooseTarget,
+    private val aiSkillAdvisor: IAiSkillAdvisor,
 ) : IFgoAutomataApi by api {
     init {
         prefs.stopAfterThisRun = false
@@ -79,17 +82,45 @@ class Battle @Inject constructor(
 
         servantTracker.beginTurn()
 
-        val npUsage = try {
+        val npUsage: NPUsage = try {
             autoSkill.execute(state.stage, state.turn)
         } catch (e: Exception) {
-            if (prefs.manualRecoveryOnScriptFailure) {
-                messages.notify(
-                    ScriptNotify.ManualRecoveryNeeded(
-                        "Unexpected battle state detected. Please recover manually.",
-                    ),
-                )
+            // A fresh single-turn command string from the advisor is parsed and executed for
+            // this turn, then the turn continues with the normal attack flow below. "0" parses
+            // to a skill-less no-op turn, so it needs no special case.
+            val fallbackNpUsage = if (prefs.useAiSkillFallback) {
+                aiSkillAdvisor
+                    .suggestFallback(
+                        stage = state.stage,
+                        turn = state.turn,
+                        deployedSlots = servantTracker.deployed.size,
+                        errorDescription = e.message ?: "unknown error",
+                    )
+                    ?.let {
+                        try {
+                            autoSkill.executeCommand(AutoSkillCommand.parse(it), 0, 0)
+                        } catch (_: Exception) {
+                            // The AI command failed too — fall through to the normal error handling
+                            null
+                        }
+                    }
+            } else {
+                null
             }
-            throw e
+
+            if (fallbackNpUsage == null) {
+                if (prefs.manualRecoveryOnScriptFailure) {
+                    messages.notify(
+                        ScriptNotify.ManualRecoveryNeeded(
+                            "Unexpected battle state detected. Please recover manually.",
+                        ),
+                    )
+                }
+
+                throw e
+            }
+
+            fallbackNpUsage
         }
         skillSpam.spamSkills()
 

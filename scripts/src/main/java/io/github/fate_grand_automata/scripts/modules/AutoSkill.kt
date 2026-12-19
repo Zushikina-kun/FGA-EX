@@ -22,8 +22,10 @@ class AutoSkill @Inject constructor(
         is AutoSkillAction.OrderChange -> caster.orderChange(action)
     }
 
-    fun execute(stage: Int, turn: Int): NPUsage {
-        val commandList = skillCommand[stage, turn]
+    fun execute(stage: Int, turn: Int): NPUsage = executeCommand(skillCommand, stage, turn)
+
+    fun executeCommand(command: AutoSkillCommand, stage: Int, turn: Int): NPUsage {
+        val commandList = command[stage, turn]
         var npUsage = NPUsage.none
 
         if (commandList.isNotEmpty()) {
@@ -31,7 +33,6 @@ class AutoSkill @Inject constructor(
                 if (action is AutoSkillAction.Atk) {
                     npUsage = action.toNPUsage()
                 }
-
                 act(action)
             }
         }

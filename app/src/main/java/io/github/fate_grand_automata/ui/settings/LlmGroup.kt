@@ -15,7 +15,7 @@ fun SettingsEntries.llmGroup(prefs: PrefsCore) {
         prefs.llmOpenRouterKey.EditTextPreference(
             title = stringResource(R.string.p_llm_openrouter_key),
             icon = icon(Icons.Default.Key),
-            hint = "sk-or-v1-…",
+            summary = { it.ifBlank { "sk-or-v1-…" } },
         )
     }
 
@@ -23,7 +23,7 @@ fun SettingsEntries.llmGroup(prefs: PrefsCore) {
         prefs.llmGeminiKey.EditTextPreference(
             title = stringResource(R.string.p_llm_gemini_key),
             icon = icon(Icons.Default.Key),
-            hint = "AQ.…",
+            summary = { it.ifBlank { "AQ.…" } },
         )
     }
 
@@ -31,7 +31,7 @@ fun SettingsEntries.llmGroup(prefs: PrefsCore) {
         prefs.llmGroqKey.EditTextPreference(
             title = stringResource(R.string.p_llm_groq_key),
             icon = icon(Icons.Default.Key),
-            hint = "gsk_…",
+            summary = { it.ifBlank { "gsk_…" } },
         )
     }
 
@@ -40,7 +40,7 @@ fun SettingsEntries.llmGroup(prefs: PrefsCore) {
         prefs.llmCustomUrl.EditTextPreference(
             title = stringResource(R.string.p_llm_custom_url),
             icon = icon(Icons.Default.SmartToy),
-            hint = "http://192.168.1.x:11434/v1",
+            summary = { it.ifBlank { "http://192.168.1.x:11434/v1" } },
         )
     }
 
@@ -48,15 +48,18 @@ fun SettingsEntries.llmGroup(prefs: PrefsCore) {
         prefs.llmCustomModel.EditTextPreference(
             title = stringResource(R.string.p_llm_custom_model),
             icon = icon(Icons.Default.SmartToy),
-            hint = "qwen3:7b",
+            summary = { it.ifBlank { "qwen3:7b" } },
         )
     }
 
     item {
+        // The summary lambda is not composable, so the resource is resolved outside of it.
+        val customKeyHint = stringResource(R.string.p_llm_custom_key_hint)
+
         prefs.llmCustomKey.EditTextPreference(
             title = stringResource(R.string.p_llm_custom_key),
             icon = icon(Icons.Default.Key),
-            hint = stringResource(R.string.p_llm_custom_key_hint),
+            summary = { it.ifBlank { customKeyHint } },
         )
     }
 }

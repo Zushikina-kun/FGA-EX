@@ -7,11 +7,13 @@ import dagger.hilt.InstallIn
 import io.github.fate_grand_automata.accessibility.AccessibilityGestures
 import io.github.fate_grand_automata.imaging.TesseractOcrService
 import io.github.fate_grand_automata.llm.AiCardPicker
+import io.github.fate_grand_automata.llm.AiSkillAdvisor
 import io.github.fate_grand_automata.llm.FgoKnowledgeBase
 import io.github.fate_grand_automata.llm.LlmClient
 import io.github.fate_grand_automata.prefs.core.PrefsCore
 import io.github.fate_grand_automata.scripts.FgoAutomataApi
 import io.github.fate_grand_automata.scripts.FgoGameAreaManager
+import io.github.fate_grand_automata.scripts.IAiSkillAdvisor
 import io.github.fate_grand_automata.scripts.ICardPicker
 import io.github.fate_grand_automata.scripts.IFgoAutomataApi
 import io.github.fate_grand_automata.scripts.locations.IScriptAreaTransforms
@@ -71,6 +73,32 @@ abstract class ScriptsModule {
             } else {
                 object : ICardPicker {
                     override fun pick(cards: List<ParsedCard>, npCards: Set<Int>, stage: Int, turn: Int): List<Int>? =
+                        null
+                }
+            }
+        }
+
+        @ScriptScope
+        @Provides
+        fun provideAiSkillAdvisor(prefs: IPreferences, knowledgeBase: FgoKnowledgeBase): IAiSkillAdvisor {
+            val llmPrefs = prefs.llm
+            val hasKey = llmPrefs.llmOpenRouterKey.isNotBlank() || llmPrefs.llmGeminiKey.isNotBlank() ||
+                llmPrefs.llmGroqKey.isNotBlank() || llmPrefs.llmCustomUrl.isNotBlank()
+            return if (hasKey && prefs.useAiSkillFallback) {
+                AiSkillAdvisor(
+                    LlmClient(
+                        openRouterKey = llmPrefs.llmOpenRouterKey,
+                        geminiKey = llmPrefs.llmGeminiKey,
+                        groqKey = llmPrefs.llmGroqKey,
+                        customUrl = llmPrefs.llmCustomUrl,
+                        customModel = llmPrefs.llmCustomModel,
+                        customKey = llmPrefs.llmCustomKey,
+                    ),
+                    knowledgeBase,
+                )
+            } else {
+                object : IAiSkillAdvisor {
+                    override fun suggestFallback(stage: Int, turn: Int, deployedSlots: Int, errorDescription: String) =
                         null
                 }
             }

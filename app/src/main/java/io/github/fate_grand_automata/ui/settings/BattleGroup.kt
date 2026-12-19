@@ -147,4 +147,12 @@ fun SettingsEntries.battleGroup(prefs: PrefsCore) {
             icon = icon(Icons.Default.TouchApp),
         )
     }
+
+    item {
+        prefs.useAiSkillFallback.SwitchPreference(
+            title = stringResource(R.string.p_use_ai_skill_fallback),
+            summary = stringResource(R.string.p_use_ai_skill_fallback_summary),
+            icon = icon(Icons.Default.TouchApp),
+        )
+    }
 }

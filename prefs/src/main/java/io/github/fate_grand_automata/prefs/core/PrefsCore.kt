@@ -90,6 +90,8 @@ class PrefsCore @Inject constructor(maker: PrefMaker, @param:ApplicationContext 
 
     val manualRecoveryOnScriptFailure = maker.bool("manual_recovery_on_script_failure")
 
+    val useAiSkillFallback = maker.bool("use_ai_skill_fallback")
+
     // Multi-provider LLM keys — priority: OpenRouter first, Gemini second, Groq fallback.
     // OpenRouter free tier: https://openrouter.ai (no daily limit on :free models)
     // Gemini: https://aistudio.google.com (free tier, AQ. key format since May 2026)

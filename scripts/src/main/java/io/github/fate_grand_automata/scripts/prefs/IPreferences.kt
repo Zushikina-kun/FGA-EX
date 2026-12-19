@@ -57,6 +57,8 @@ interface IPreferences {
 
     val manualRecoveryOnScriptFailure: Boolean
 
+    val useAiSkillFallback: Boolean
+
     val llm: ILlmPreferences
 
     val servant: IServantEnhancementPreferences

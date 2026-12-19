@@ -682,6 +682,10 @@ If your FGO version isn't recognized or runs inside an app cloner, select your s
     <string name="p_manual_recovery_on_script_failure_summary">Show a dialog and pause the script when an unexpected battle state is detected, so you can recover manually before continuing.</string>
     <string name="manual_recovery_title">Manual Recovery Needed</string>
 
+    <!-- AI Skill Fallback -->
+    <string name="p_use_ai_skill_fallback">AI Skill Fallback</string>
+    <string name="p_use_ai_skill_fallback_summary">When AutoSkill fails, ask AI to suggest a recovery command for the current turn instead of stopping</string>
+
     <!-- LLM / AI settings -->
     <string name="p_llm_settings">AI / LLM</string>
     <string name="p_llm_openrouter_key">OpenRouter API Key</string>

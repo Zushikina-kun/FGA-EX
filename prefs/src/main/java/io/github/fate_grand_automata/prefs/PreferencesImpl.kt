@@ -117,6 +117,8 @@ class PreferencesImpl @Inject constructor(val prefs: PrefsCore, private val comp
 
     override val manualRecoveryOnScriptFailure by prefs.manualRecoveryOnScriptFailure
 
+    override val useAiSkillFallback: Boolean get() = prefs.useAiSkillFallback.get()
+
     override val llm = object : ILlmPreferences {
         override val llmOpenRouterKey by prefs.llmOpenRouterKey
         override val llmGeminiKey by prefs.llmGeminiKey
