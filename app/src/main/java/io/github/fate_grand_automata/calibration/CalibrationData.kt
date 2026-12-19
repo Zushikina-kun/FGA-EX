@@ -63,7 +63,8 @@ private object RectSerializer : KSerializer<Rect> {
 data class CalibrationData(
     val deviceWidth: Int,
     val deviceHeight: Int,
-    val scaleFactor: Float,
+    val scaleX: Float = 1f,
+    val scaleY: Float = 1f,
     @Serializable(with = RectSerializer::class)
     val npGaugeRegionA: Rect,
     @Serializable(with = RectSerializer::class)

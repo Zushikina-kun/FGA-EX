@@ -55,8 +55,6 @@ constructor(@param:ApplicationContext private val context: Context) {
 
         val scaleX = deviceWidth / REF_WIDTH
         val scaleY = deviceHeight / REF_HEIGHT
-        // Use the smaller axis scale so regions fit on screen regardless of aspect ratio.
-        val scale = minOf(scaleX, scaleY)
 
         fun Rect.scale(): Rect = Rect(
             (left * scaleX).toInt(),
@@ -68,7 +66,8 @@ constructor(@param:ApplicationContext private val context: Context) {
         val data = CalibrationData(
             deviceWidth = deviceWidth,
             deviceHeight = deviceHeight,
-            scaleFactor = scale,
+            scaleX = scaleX,
+            scaleY = scaleY,
             npGaugeRegionA = REF_NP_GAUGE_A.scale(),
             npGaugeRegionB = REF_NP_GAUGE_B.scale(),
             npGaugeRegionC = REF_NP_GAUGE_C.scale(),

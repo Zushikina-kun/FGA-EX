@@ -8,7 +8,7 @@ Items intentionally deferred. Update this file as things land.
       Works for template matching but a real KR-server capture at 720p (88×43) is the
       proper fix. Requires a KR FGO account and the process in
       `docs/agents/servers-and-assets.md` + `docs/agents/coordinates.md`.
-      Upstream PR #2357 has the reference screenshot if a KR account becomes available.
+      Upstream PR #2357 has the reference screenshot if a KR account becomes available. ✅ DONE (upstream PR #2357, merged v3094-ex.3)
 - [ ] **NP level templates (NP1–NP5 badges)** — support-selection NP level detection is
       wired up with a `preferMinNpLevel` pref, but detection returns null until digit
       templates for the NP badge region are captured from support list screenshots.
@@ -27,7 +27,6 @@ Items intentionally deferred. Update this file as things land.
 
 ## Release engineering
 
-- [ ] Cut a proper `v3094-ex.2` tag release (changelog section exists after round 3).
 - [ ] Consider an F-Droid-style metadata file if distribution beyond GitHub is wanted.
 - [ ] Play Store readiness: signing config + privacy disclosure for opt-in LLM calls.
 
