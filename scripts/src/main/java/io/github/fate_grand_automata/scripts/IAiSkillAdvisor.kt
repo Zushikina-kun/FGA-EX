@@ -9,5 +9,11 @@ interface IAiSkillAdvisor {
      * execute instead, or null to skip skills and proceed to card selection.
      * Must NEVER throw — return null on any error.
      */
-    fun suggestFallback(stage: Int, turn: Int, deployedSlots: Int, errorDescription: String): AutoSkillCommand?
+    fun suggestFallback(
+        stage: Int,
+        turn: Int,
+        deployedSlots: Int,
+        errorDescription: String,
+        servantNpTypes: Map<String, String> = emptyMap(),
+    ): AutoSkillCommand?
 }

@@ -4,11 +4,24 @@ import io.github.fate_grand_automata.scripts.ICardPicker
 import io.github.fate_grand_automata.scripts.models.ParsedCard
 import timber.log.Timber
 
-class AiCardPicker(private val llmClient: LlmClient, private val knowledgeBase: FgoKnowledgeBase) : ICardPicker {
-    override fun pick(cards: List<ParsedCard>, npCards: Set<Int>, stage: Int, turn: Int): List<Int>? = try {
+class AiCardPicker(
+    private val llmClient: LlmClient,
+    private val knowledgeBase: FgoKnowledgeBase,
+    private val servantNpTypes: Map<String, String> = emptyMap(),
+) : ICardPicker {
+    override fun pick(
+        cards: List<ParsedCard>,
+        npCards: Set<Int>,
+        stage: Int,
+        turn: Int,
+        servantNpTypes: Map<String, String>,
+    ): List<Int>? = try {
+        // Per-turn slot -> NP type context wins; the constructor map is the per-run fallback.
+        val npTypes = servantNpTypes.ifEmpty { this.servantNpTypes }
         val cardDescriptions =
             cards.mapIndexed { index, card ->
-                "$index: type=${card.type.name} affinity=${card.affinity.name} servant=${card.servant}"
+                "$index: type=${card.type.name} affinity=${card.affinity.name} " +
+                    "servant=${card.servant.name}(${npTypes[card.servant.name] ?: "Unknown"}NP)"
             }.joinToString(", ")
         val isFinalWaveHint = if (stage >=
             2

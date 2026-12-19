@@ -99,16 +99,26 @@ class Battle @Inject constructor(
 
         servantTracker.beginTurn()
 
+        // Field-slot name -> NP card type, so AI prompts describe real per-slot context
+        // instead of raw TeamSlot labels. Field slots match the AutoSkill grammar slots.
+        val servantNpTypes = servantTracker.deployed.entries.associate { (fieldSlot, teamSlot) ->
+            fieldSlot.name to servantTracker.getNpCardType(teamSlot).name
+        }
+
         val npUsage: NPUsage = if (prefs.useAiAutoMode && aiTurnPlannerHolder.planner != null) {
             // AI Auto Mode: LLM decides skills each turn without a pre-written script.
             val deployedMap = servantTracker.deployed.entries
                 .associate { (slot, teamSlot) -> slot.toString() to teamSlot.toString() }
+            val npTypes = servantTracker.deployed.values
+                .associateWith { servantTracker.getNpCardType(it).name }
+                .mapKeys { (teamSlot, _) -> teamSlot.toString() }
             val maxWaves = battleConfig.maxWaves
             val isFinalWave = state.stage >= maxWaves - 1
             val plannedCommand = aiTurnPlannerHolder.planner.planTurn(
                 stage = state.stage,
                 turn = state.turn,
                 deployedServants = deployedMap,
+                npCardTypes = npTypes,
                 isFinalWave = isFinalWave,
                 waveCount = maxWaves,
             )
@@ -136,6 +146,7 @@ class Battle @Inject constructor(
                             turn = state.turn,
                             deployedSlots = servantTracker.deployed.size,
                             errorDescription = e.message ?: "unknown error",
+                            servantNpTypes = servantNpTypes,
                         )
                         ?.let { parsedCommand ->
                             try {

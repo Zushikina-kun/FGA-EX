@@ -81,8 +81,13 @@ abstract class ScriptsModule {
                 )
             } else {
                 object : ICardPicker {
-                    override fun pick(cards: List<ParsedCard>, npCards: Set<Int>, stage: Int, turn: Int): List<Int>? =
-                        null
+                    override fun pick(
+                        cards: List<ParsedCard>,
+                        npCards: Set<Int>,
+                        stage: Int,
+                        turn: Int,
+                        servantNpTypes: Map<String, String>,
+                    ): List<Int>? = null
                 }
             }
         }
@@ -116,6 +121,7 @@ abstract class ScriptsModule {
                         turn: Int,
                         deployedSlots: Int,
                         errorDescription: String,
+                        servantNpTypes: Map<String, String>,
                     ): AutoSkillCommand? = null
                 }
             }

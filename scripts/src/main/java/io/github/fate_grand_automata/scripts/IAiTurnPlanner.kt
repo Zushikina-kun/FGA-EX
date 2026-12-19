@@ -13,6 +13,7 @@ interface IAiTurnPlanner {
         stage: Int,
         turn: Int,
         deployedServants: Map<String, String>, // FieldSlot.toString() -> TeamSlot.toString()
+        npCardTypes: Map<String, String>, // TeamSlot.toString() -> CardTypeEnum name read by ServantTracker
         isFinalWave: Boolean,
         waveCount: Int,
     ): AutoSkillCommand?

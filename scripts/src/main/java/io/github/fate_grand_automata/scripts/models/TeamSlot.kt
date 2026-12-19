@@ -10,6 +10,9 @@ sealed class TeamSlot(val position: Int) {
 
     object Unknown : TeamSlot(0)
 
+    /** Stable label ("A".."F", "Unknown") used for AI prompt slot keys. */
+    val name: String get() = this::class.simpleName ?: "Unknown"
+
     override fun toString() = "[$position]"
 
     companion object {

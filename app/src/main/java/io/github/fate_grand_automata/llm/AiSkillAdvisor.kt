@@ -10,9 +10,16 @@ class AiSkillAdvisor(private val llmClient: LlmClient, private val knowledgeBase
         turn: Int,
         deployedSlots: Int,
         errorDescription: String,
+        servantNpTypes: Map<String, String>,
     ): AutoSkillCommand? = try {
         val systemPrompt = knowledgeBase.adaptiveRecoveryContext + "\n" + knowledgeBase.grammarSummary
+        val npTypeContext = if (servantNpTypes.isNotEmpty()) {
+            " Servant NP types: ${servantNpTypes.entries.joinToString(", ") { "Slot ${it.key}=${it.value} NP" }}."
+        } else {
+            ""
+        }
         val userPrompt = "Battle state: Wave ${stage + 1}, Turn ${turn + 1}, $deployedSlots servants on field. " +
+            npTypeContext +
             "Error: '$errorDescription'. " +
             "Generate a SINGLE-TURN AutoSkill command string to best recover and continue. " +
             "Output ONLY the command string (e.g. 'a1b2' or '0' for skip skills). " +

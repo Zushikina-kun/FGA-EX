@@ -5,6 +5,9 @@ sealed class FieldSlot(val position: Int) {
     object B : FieldSlot(2)
     object C : FieldSlot(3)
 
+    /** Stable label ("A".."C") used for AI prompt slot keys. */
+    val name: String get() = this::class.simpleName ?: "Unknown"
+
     companion object {
         val list by lazy { listOf(A, B, C) }
     }

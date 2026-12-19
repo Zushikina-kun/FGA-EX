@@ -15,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.fate_grand_automata.R
+import io.github.fate_grand_automata.di.script.ScriptsModuleGating
 import io.github.fate_grand_automata.prefs.core.PrefsCore
 import io.github.fate_grand_automata.scripts.enums.GameServers
 import io.github.fate_grand_automata.ui.icon
@@ -170,5 +171,23 @@ fun SettingsEntries.battleGroup(prefs: PrefsCore) {
             summary = stringResource(R.string.p_use_ai_skill_fallback_summary),
             icon = icon(Icons.Default.TouchApp),
         )
+    }
+
+    item {
+        val openRouterKey by prefs.llmOpenRouterKey.remember()
+        val geminiKey by prefs.llmGeminiKey.remember()
+        val groqKey by prefs.llmGroqKey.remember()
+        val customUrl by prefs.llmCustomUrl.remember()
+        val llmConfigured = ScriptsModuleGating.hasLlmKey(openRouterKey, geminiKey, groqKey, customUrl)
+
+        // Global toggle — the planner replaces the AutoSkill script for every battle config,
+        // so it lives in the main settings next to the other AI battle options.
+        AnimatedVisibility(llmConfigured) {
+            prefs.useAiAutoMode.SwitchPreference(
+                title = stringResource(R.string.p_use_ai_auto_mode),
+                summary = stringResource(R.string.p_use_ai_auto_mode_summary),
+                icon = icon(Icons.Default.TouchApp),
+            )
+        }
     }
 }

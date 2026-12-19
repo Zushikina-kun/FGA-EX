@@ -741,6 +741,8 @@ If your FGO version isn't recognized or runs inside an app cloner, select your s
     <string name="p_start_turn">Start Turn</string>
     <string name="p_start_wave_turn_group">Start at Wave / Turn</string>
     <string name="p_start_wave_turn_summary">Skip to a specific wave and turn at the start of the first run. Useful for resuming a partially completed node.</string>
+    <string name="p_max_waves">Quest Waves</string>
+    <string name="p_max_waves_summary">Total number of waves in this quest. AI Auto Mode uses it to detect the final wave. Most farming nodes have 3.</string>
 
     <!-- Backup & Restore (GitHub Gist) -->
     <string name="p_backup_restore">Backup &amp; Restore</string>

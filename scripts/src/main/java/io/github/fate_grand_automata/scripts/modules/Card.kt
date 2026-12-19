@@ -50,6 +50,10 @@ class Card @Inject constructor(
                 }
                 .toSet()
 
+    private fun servantNpTypes(): Map<String, String> = servantTracker.deployed.entries.associate { (_, teamSlot) ->
+        teamSlot.name to servantTracker.getNpCardType(teamSlot).name
+    }
+
     private fun pickCards(cards: List<ParsedCard>, npUsage: NPUsage): List<CommandCard.Face> {
         fun <T> List<T>.inCurrentWave(default: T) = if (isNotEmpty()) {
             this[state.stage.coerceIn(indices)]
@@ -66,6 +70,7 @@ class Card @Inject constructor(
                         npCards = emptySet(),
                         stage = state.stage,
                         turn = state.turn,
+                        servantNpTypes = servantNpTypes(),
                     )
                     if (aiPick != null && aiPick.size == 3 && aiPick.all { it in cards.indices }) {
                         return aiPick.map { cards[it].card }

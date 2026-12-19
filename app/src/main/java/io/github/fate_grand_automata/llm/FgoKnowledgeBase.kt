@@ -224,6 +224,19 @@ class FgoKnowledgeBase @Inject constructor(@ApplicationContext private val conte
         appendLine("- If a servant has Weak affinity cards: always include those")
         appendLine("- When unsure: Arts > Buster > Quick for general farming efficiency")
         appendLine()
+        appendLine("NP TYPE CONTEXT:")
+        appendLine("Each card includes the servant's NP type (e.g. servant=A(BusterNP)). Use this to:")
+        appendLine(
+            "- For a servant with Buster NP: a Buster first card gives +50% dmg bonus to that card AND boosts the NP if fired this turn.",
+        )
+        appendLine(
+            "- For a servant with Arts NP: an Arts first card gives +100% NP gain to that card, aiding NP regeneration.",
+        )
+        appendLine(
+            "- For a servant with Quick NP: a Quick first card gives +20% star drop, aiding critical star generation.",
+        )
+        appendLine("- Brave chain (3 cards same servant) is especially valuable for the DPS servant (highest ATK).")
+        appendLine()
         appendLine("WAVE POSITION GUIDANCE:")
         appendLine(
             "- Early waves (not final): prioritize Arts cards to build NP gauge for the DPS. Quick also acceptable.",

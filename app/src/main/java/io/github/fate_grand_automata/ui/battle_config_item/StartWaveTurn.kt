@@ -49,6 +49,13 @@ fun StartWaveTurnGroup(config: BattleConfigCore, modifier: Modifier = Modifier) 
                     modifier = Modifier.weight(1f),
                 )
             }
+
+            // Total wave count of the quest — AI Auto Mode marks the last one as the final wave
+            config.maxWaves.StepperPreference(
+                title = stringResource(R.string.p_max_waves),
+                valueRange = 1..5,
+                valueRepresentation = { it.toString() },
+            )
         }
     }
 }

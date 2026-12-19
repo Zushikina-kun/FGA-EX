@@ -9,6 +9,7 @@ class AiTurnPlanner(private val llmClient: LlmClient, private val knowledgeBase:
         stage: Int,
         turn: Int,
         deployedServants: Map<String, String>,
+        npCardTypes: Map<String, String>,
         isFinalWave: Boolean,
         waveCount: Int,
     ): AutoSkillCommand? = try {
@@ -30,14 +31,16 @@ class AiTurnPlanner(private val llmClient: LlmClient, private val knowledgeBase:
                 "NEVER use Oberon S1 or S2 except on the FINAL wave — they are wasted if the party is sealed before firing NP.",
             )
             appendLine(
-                "Output ONLY a single-turn AutoSkill command string. No explanation. No wave separators (no '#'). No commas between turns. Just the command for THIS turn.",
+                "Output ONLY a single-turn command string. No explanations. Use '0' to skip skills.",
             )
-            appendLine("If no skills should be used this turn, output exactly: 0")
+            appendLine("No wave separators (no '#'), no commas between turns — just the command for THIS turn.")
         }
-        val waveLabel = if (isFinalWave) "FINAL WAVE" else "Wave ${stage + 1} of $waveCount"
+        val wavePosition = "Wave ${stage + 1} of $waveCount"
+        val waveLabel = if (isFinalWave) "FINAL WAVE ($wavePosition)" else wavePosition
         val userPrompt = buildString {
             appendLine("$waveLabel, Turn ${turn + 1}.")
-            appendLine("Deployed servants: $deployedServants")
+            appendLine("Deployed servants (field slot -> party slot): $deployedServants")
+            appendLine("Deployed servant NP card types (party slot -> Buster/Arts/Quick): $npCardTypes")
             appendLine("Decide which skills to use this turn for maximum farming efficiency.")
             if (isFinalWave) {
                 appendLine(
