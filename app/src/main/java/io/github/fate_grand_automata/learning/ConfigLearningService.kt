@@ -105,20 +105,29 @@ class ConfigLearningService @Inject constructor(private val battleHistoryManager
     /**
      * Per-wave: skill tokens that appeared in ≥50% of runs (measured on the first turn of that wave).
      * Returns a map of wave → list of (token, rate) pairs, sorted by rate descending, then token.
+     *
+     * The denominator for each wave is the number of runs that contributed a first-turn record for
+     * that wave, not the total run count. Runs that never reached wave N (e.g. failed before
+     * clearing wave N-1) are excluded from wave N's denominator, so a skill used consistently in
+     * every wave-3 attempt registers at or near 100% even when fewer than half of all runs
+     * completed wave 2.
      */
     private fun computeCommonSkillsPerWave(
         entries: List<io.github.fate_grand_automata.util.BattleHistoryEntry>,
     ): Map<Int, List<Pair<String, Float>>> {
-        val total = entries.size
-        if (total == 0) return emptyMap()
+        if (entries.isEmpty()) return emptyMap()
 
         // For each wave, collect the set of skill tokens used on the first turn, per run.
         val waveSkillCounts = mutableMapOf<Int, MutableMap<String, Int>>()
+        // Track how many runs contributed a first-turn record for each wave.
+        val waveRunCounts = mutableMapOf<Int, Int>()
         for (entry in entries) {
             val firstTurnPerWave = entry.turnRecords
                 .groupBy { it.wave }
                 .mapValues { (_, turns) -> turns.minByOrNull { it.turn } }
             for ((wave, record) in firstTurnPerWave) {
+                // This run contributed a record for this wave.
+                waveRunCounts[wave] = (waveRunCounts[wave] ?: 0) + 1
                 val skills = record?.skillsUsed ?: continue
                 val counts = waveSkillCounts.getOrPut(wave) { mutableMapOf() }
                 // Count each distinct token once per run (a skill used twice still counts once for frequency).
@@ -128,9 +137,10 @@ class ConfigLearningService @Inject constructor(private val battleHistoryManager
             }
         }
 
-        return waveSkillCounts.mapValues { (_, counts) ->
+        return waveSkillCounts.mapValues { (wave, counts) ->
+            val waveTotal = waveRunCounts[wave] ?: 1
             counts.entries
-                .map { (token, count) -> token to count.toFloat() / total }
+                .map { (token, count) -> token to count.toFloat() / waveTotal }
                 .filter { (_, rate) -> rate >= 0.5f }
                 .sortedWith(compareByDescending<Pair<String, Float>> { it.second }.thenBy { it.first })
         }.filterValues { it.isNotEmpty() }
