@@ -61,6 +61,7 @@ import io.github.fate_grand_automata.ui.card_priority.getColorRes
 import io.github.fate_grand_automata.ui.dialog.FgaDialog
 import io.github.fate_grand_automata.ui.prefs.EditTextPreference
 import io.github.fate_grand_automata.ui.prefs.Preference
+import io.github.fate_grand_automata.ui.prefs.SwitchPreference
 import io.github.fate_grand_automata.ui.prefs.remember
 import io.github.fate_grand_automata.util.toSp
 
@@ -297,6 +298,15 @@ private fun CommandCard(
             vm = vm,
             openSkillMaker = { navigate(BattleConfigDestination.SkillMaker) },
         )
+
+        if (vm.llmConfigured) {
+            HorizontalDivider()
+
+            config.useAiCardPicker.SwitchPreference(
+                title = stringResource(R.string.p_ai_card_picker),
+                summary = stringResource(R.string.p_ai_card_picker_summary),
+            )
+        }
     }
 }
 

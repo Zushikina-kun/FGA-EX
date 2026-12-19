@@ -699,4 +699,7 @@ If your FGO version isn't recognized or runs inside an app cloner, select your s
     <string name="ai_skill_generator_error_generic">An error occurred. Check your LLM settings.</string>
     <string name="ai_skill_generator_button_desc">Generate skill command with AI</string>
 
+    <!-- AI Card Picker -->
+    <string name="p_ai_card_picker">AI Card Picker</string>
+    <string name="p_ai_card_picker_summary">Use AI to select face cards each turn. Falls back to card priority if AI fails. Requires LLM to be configured.</string>
 </resources>

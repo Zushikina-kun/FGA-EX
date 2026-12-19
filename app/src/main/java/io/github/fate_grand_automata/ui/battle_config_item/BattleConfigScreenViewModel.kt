@@ -103,6 +103,9 @@ class BattleConfigScreenViewModel @AssistedInject constructor(
         prefs.removeBattleConfig(battleConfig.id)
     }
 
+    val llmConfigured: Boolean
+        get() = prefs.llm.llmBaseUrl.isNotBlank()
+
     suspend fun generateSkillCommand(nlDescription: String): String = withContext(Dispatchers.IO) {
         val llmPrefs = prefs.llm
         val client = LlmClient(

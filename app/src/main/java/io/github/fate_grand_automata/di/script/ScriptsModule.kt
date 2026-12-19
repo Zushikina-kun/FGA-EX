@@ -6,14 +6,19 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import io.github.fate_grand_automata.accessibility.AccessibilityGestures
 import io.github.fate_grand_automata.imaging.TesseractOcrService
+import io.github.fate_grand_automata.llm.AiCardPicker
+import io.github.fate_grand_automata.llm.LlmClient
 import io.github.fate_grand_automata.prefs.core.PrefsCore
 import io.github.fate_grand_automata.scripts.FgoAutomataApi
 import io.github.fate_grand_automata.scripts.FgoGameAreaManager
+import io.github.fate_grand_automata.scripts.ICardPicker
 import io.github.fate_grand_automata.scripts.IFgoAutomataApi
 import io.github.fate_grand_automata.scripts.locations.IScriptAreaTransforms
 import io.github.fate_grand_automata.scripts.locations.ScriptAreaTransforms
+import io.github.fate_grand_automata.scripts.models.ParsedCard
 import io.github.fate_grand_automata.scripts.modules.RealSupportScreen
 import io.github.fate_grand_automata.scripts.modules.SupportScreen
+import io.github.fate_grand_automata.scripts.prefs.IPreferences
 import io.github.fate_grand_automata.shizuku.ShizukuGestures
 import io.github.lib_automata.GameAreaManager
 import io.github.lib_automata.GestureService
@@ -40,6 +45,27 @@ abstract class ScriptsModule {
             accessibilityGestures: Provider<AccessibilityGestures>,
             shizukuGestures: Provider<ShizukuGestures>,
         ): GestureService = if (prefsCore.useShizuku.get()) shizukuGestures.get() else accessibilityGestures.get()
+
+        @ScriptScope
+        @Provides
+        fun provideCardPicker(prefs: IPreferences): ICardPicker {
+            val llmPrefs = prefs.llm
+            val battleConfig = prefs.selectedBattleConfig
+            return if (llmPrefs.llmBaseUrl.isNotBlank() && battleConfig.useAiCardPicker) {
+                AiCardPicker(
+                    LlmClient(
+                        baseUrl = llmPrefs.llmBaseUrl,
+                        apiKey = llmPrefs.llmApiKey,
+                        model = llmPrefs.llmModelName,
+                    ),
+                )
+            } else {
+                object : ICardPicker {
+                    override fun pick(cards: List<ParsedCard>, npCards: Set<Int>, stage: Int, turn: Int): List<Int>? =
+                        null
+                }
+            }
+        }
     }
 
     @ScriptScope

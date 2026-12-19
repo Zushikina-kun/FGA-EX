@@ -46,6 +46,8 @@ internal class BattleConfig(override val id: String, prefsCore: PrefsCore) : IBa
 
     override val raidTurnDelaySeconds by prefs.raidTurnDelaySeconds
 
+    override val useAiCardPicker by prefs.useAiCardPicker
+
     override var spam by prefs.spam
 
     override fun export(): Map<String, *> = prefs.export()

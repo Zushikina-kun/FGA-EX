@@ -1,5 +1,6 @@
 package io.github.fate_grand_automata.scripts.modules
 
+import io.github.fate_grand_automata.scripts.ICardPicker
 import io.github.fate_grand_automata.scripts.IFgoAutomataApi
 import io.github.fate_grand_automata.scripts.ScriptLog
 import io.github.fate_grand_automata.scripts.enums.BraveChainEnum
@@ -27,6 +28,7 @@ class Card @Inject constructor(
     private val parser: CardParser,
     private val priority: FaceCardPriority,
     private val battleConfig: IBattleConfig,
+    private val aiCardPicker: ICardPicker,
 ) : IFgoAutomataApi by api {
 
     fun readCommandCards(): List<ParsedCard> = useSameSnapIn {
@@ -55,11 +57,30 @@ class Card @Inject constructor(
             default
         }
 
-        val cardsOrderedByPriority = priority.sort(
-            cards,
-            state.stage,
-            useServantPriority = battleConfig.useServantPriority.inCurrentWave(false),
-        )
+        val cardsOrderedByPriority = run {
+            // AI card picker: attempt, fall back to existing priority on null or any error
+            if (battleConfig.useAiCardPicker) {
+                try {
+                    val aiPick = aiCardPicker.pick(
+                        cards = cards,
+                        npCards = emptySet(),
+                        stage = state.stage,
+                        turn = state.turn,
+                    )
+                    if (aiPick != null && aiPick.size == 3 && aiPick.all { it in cards.indices }) {
+                        return aiPick.map { cards[it].card }
+                    }
+                } catch (e: Exception) {
+                    // any error from AI picker falls through to existing logic
+                }
+            }
+
+            priority.sort(
+                cards,
+                state.stage,
+                useServantPriority = battleConfig.useServantPriority.inCurrentWave(false),
+            )
+        }
 
         val braveChainsPerWave = battleConfig.braveChains
         val rearrangeCardsPerWave = battleConfig.rearrangeCards
