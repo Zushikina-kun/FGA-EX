@@ -1,35 +1,23 @@
 {
-  "verdict": "CHANGES_REQUESTED",
+  "verdict": "APPROVED",
   "findings": [
     {
-      "label": "Early return skips attack phase",
-      "severity": "blocking",
-      "confidence": "confirmed",
-      "detail": "The bare `return` in Battle.kt's AI fallback branch exits performBattle() before skillSpam.spamSkills(), clickAttack(), and card.clickCommandCards() run, so the fallback turn never performs a card selection and the run stalls. Remove the return, assign npUsage from executeCommand (or NPUsage.none for a skip), and fall through to the existing attack flow."
+      "label": "Fallback validation ignores wave/turn indexing",
+      "severity": "minor",
+      "confidence": "likely",
+      "detail": "AiSkillAdvisor accepts any string AutoSkillCommand.parse succeeds on, but Battle executes command[0,0]. A response like '1,a1b2' (wave 0 empty) validates and then executes an empty action list, silently producing a skill-less turn indistinguishable from a deliberate '0' skip. Validate command[0,0].isNotEmpty() or reject wave/turn separator codes in the fallback response."
     },
     {
-      "label": "\"0\" special-case is semantically wrong",
-      "severity": "blocking",
+      "label": "Double parse across the advisor boundary",
+      "severity": "cosmetic",
       "confidence": "confirmed",
-      "detail": "AutoSkillCommand.parse(\"0\") succeeds because '0' is SpecialCommand.NoOp and parses to AutoSkillAction.Atk.noOp(); executing it already yields NPUsage.none with no skill taps. Both the skip-execution branch and the execute branch converge on the same broken early return. Drop the `fallbackCmd != \"0\"` guard once the early return is removed."
+      "detail": "The same fallback string is parsed once in suggestFallback for validation and again in Battle.performBattle() before execution. Returning the parsed AutoSkillCommand would remove the second tokenization and make the validated claim structural."
     },
     {
-      "label": "No test coverage for the fallback path",
-      "severity": "major",
-      "confidence": "confirmed",
-      "detail": "No tests exercise Battle.performBattle() with a throwing autoSkill and a non-null advisor response, nor AiSkillAdvisor.suggestFallback() returning null on exception. The fallback also has no test guarding the case where the advisor's returned command itself fails to execute."
-    },
-    {
-      "label": "Hardcoded untranslated string in LlmGroup",
+      "label": "Hilt provider gating untested",
       "severity": "minor",
       "confidence": "confirmed",
-      "detail": "summary = { it.ifBlank { \"Leave blank for Ollama\" } } replaces stringResource(R.string.p_llm_custom_key_hint) with an English literal, bypassing localization. Restore the resource or move the literal into localized.xml and remove the unused p_llm_custom_key_hint entry."
-    },
-    {
-      "label": "Build artifacts and research notes bundled in the diff",
-      "severity": "minor",
-      "confidence": "confirmed",
-      "detail": "The commit includes scripts/bin mirror catch-up, an updated Battle_Factory.class binary, and a research markdown file. The bin mirror of AutoBattle.kt carries a skipNp timing change that already landed in scripts/src in an earlier commit, so it is catch-up rather than new behaviour, but committed .class files keep producing meaningless diffs. Consider untracking scripts/bin/."
+      "detail": "The provideAiSkillAdvisor branches (no-op advisor when keyless or toggled off, real advisor otherwise) in ScriptsModule have no test coverage; only the Battle-side gating and the advisor itself are tested."
     }
   ],
   "reviewDoc": "c:\\xampp\\htdocs\\FGA-EX\\.agents\\tasks\\group-c-review.md"
