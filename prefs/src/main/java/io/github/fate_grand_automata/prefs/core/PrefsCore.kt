@@ -133,6 +133,7 @@ class PrefsCore @Inject constructor(maker: PrefMaker, @param:ApplicationContext 
 
     val dirRoot = maker.string("dir_root")
     val supportImagesExtractedVersion = maker.int("support_images_extracted_version")
+    val supportImageDownloadUrl = maker.string("support_image_download_url", default = "")
 
     var showGameServer = maker.serialized(
         key = "show_game_server",

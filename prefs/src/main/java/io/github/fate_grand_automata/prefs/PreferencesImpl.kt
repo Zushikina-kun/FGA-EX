@@ -213,6 +213,8 @@ class PreferencesImpl @Inject constructor(val prefs: PrefsCore, private val comp
         override val maxUpdates by prefs.supportMaxUpdates
     }
 
+    override var supportImageDownloadUrl by prefs.supportImageDownloadUrl
+
     override val platformPrefs = object : PlatformPrefs {
         override val debugMode by prefs.debugMode
 

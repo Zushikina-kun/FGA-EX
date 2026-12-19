@@ -51,6 +51,7 @@ interface IPreferences {
     val npCardTypeSimilarity: Double
 
     val support: ISupportPreferencesCommon
+    var supportImageDownloadUrl: String
     val platformPrefs: PlatformPrefs
     val gestures: IGesturesPreferences
 
