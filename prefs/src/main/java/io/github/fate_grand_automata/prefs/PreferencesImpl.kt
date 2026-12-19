@@ -118,8 +118,13 @@ class PreferencesImpl @Inject constructor(val prefs: PrefsCore, private val comp
     override val manualRecoveryOnScriptFailure by prefs.manualRecoveryOnScriptFailure
 
     override val llm = object : ILlmPreferences {
+        override val llmOpenRouterKey by prefs.llmOpenRouterKey
+        override val llmGeminiKey by prefs.llmGeminiKey
+        override val llmGroqKey by prefs.llmGroqKey
+        override val llmCustomUrl by prefs.llmCustomUrl
+        override val llmCustomModel by prefs.llmCustomModel
+        override val llmCustomKey by prefs.llmCustomKey
         override val llmBaseUrl by prefs.llmBaseUrl
-        override val llmApiKey by prefs.llmApiKey
         override val llmModelName by prefs.llmModelName
     }
 

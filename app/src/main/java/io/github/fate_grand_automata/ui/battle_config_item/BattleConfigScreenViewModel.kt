@@ -104,14 +104,20 @@ class BattleConfigScreenViewModel @AssistedInject constructor(
     }
 
     val llmConfigured: Boolean
-        get() = prefs.llm.llmBaseUrl.isNotBlank()
+        get() = prefs.llm.llmOpenRouterKey.isNotBlank() ||
+            prefs.llm.llmGeminiKey.isNotBlank() ||
+            prefs.llm.llmGroqKey.isNotBlank() ||
+            prefs.llm.llmCustomUrl.isNotBlank()
 
     suspend fun generateSkillCommand(nlDescription: String): String = withContext(Dispatchers.IO) {
         val llmPrefs = prefs.llm
         val client = LlmClient(
-            baseUrl = llmPrefs.llmBaseUrl,
-            apiKey = llmPrefs.llmApiKey,
-            model = llmPrefs.llmModelName,
+            openRouterKey = llmPrefs.llmOpenRouterKey,
+            geminiKey = llmPrefs.llmGeminiKey,
+            groqKey = llmPrefs.llmGroqKey,
+            customUrl = llmPrefs.llmCustomUrl,
+            customModel = llmPrefs.llmCustomModel,
+            customKey = llmPrefs.llmCustomKey,
         )
         client.complete(
             systemPrompt = AutoSkillPromptBuilder.systemPrompt,

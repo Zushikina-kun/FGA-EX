@@ -51,12 +51,19 @@ abstract class ScriptsModule {
         fun provideCardPicker(prefs: IPreferences): ICardPicker {
             val llmPrefs = prefs.llm
             val battleConfig = prefs.selectedBattleConfig
-            return if (llmPrefs.llmBaseUrl.isNotBlank() && battleConfig.useAiCardPicker) {
+            val hasKey =
+                llmPrefs.llmOpenRouterKey.isNotBlank() || llmPrefs.llmGeminiKey.isNotBlank() ||
+                    llmPrefs.llmGroqKey.isNotBlank() ||
+                    llmPrefs.llmCustomUrl.isNotBlank()
+            return if (hasKey && battleConfig.useAiCardPicker) {
                 AiCardPicker(
                     LlmClient(
-                        baseUrl = llmPrefs.llmBaseUrl,
-                        apiKey = llmPrefs.llmApiKey,
-                        model = llmPrefs.llmModelName,
+                        openRouterKey = llmPrefs.llmOpenRouterKey,
+                        geminiKey = llmPrefs.llmGeminiKey,
+                        groqKey = llmPrefs.llmGroqKey,
+                        customUrl = llmPrefs.llmCustomUrl,
+                        customModel = llmPrefs.llmCustomModel,
+                        customKey = llmPrefs.llmCustomKey,
                     ),
                 )
             } else {

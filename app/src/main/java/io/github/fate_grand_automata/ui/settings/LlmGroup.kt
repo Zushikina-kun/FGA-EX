@@ -1,6 +1,7 @@
 package io.github.fate_grand_automata.ui.settings
 
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Key
 import androidx.compose.material.icons.filled.SmartToy
 import androidx.compose.ui.res.stringResource
 import io.github.fate_grand_automata.R
@@ -9,24 +10,53 @@ import io.github.fate_grand_automata.ui.icon
 import io.github.fate_grand_automata.ui.prefs.EditTextPreference
 
 fun SettingsEntries.llmGroup(prefs: PrefsCore) {
+    // ── Provider keys ──────────────────────────────────────────────────────
     item {
-        prefs.llmBaseUrl.EditTextPreference(
-            title = stringResource(R.string.p_llm_base_url),
-            icon = icon(Icons.Default.SmartToy),
+        prefs.llmOpenRouterKey.EditTextPreference(
+            title = stringResource(R.string.p_llm_openrouter_key),
+            icon = icon(Icons.Default.Key),
+            hint = "sk-or-v1-…",
         )
     }
 
     item {
-        prefs.llmApiKey.EditTextPreference(
-            title = stringResource(R.string.p_llm_api_key),
-            icon = icon(Icons.Default.SmartToy),
+        prefs.llmGeminiKey.EditTextPreference(
+            title = stringResource(R.string.p_llm_gemini_key),
+            icon = icon(Icons.Default.Key),
+            hint = "AQ.…",
         )
     }
 
     item {
-        prefs.llmModelName.EditTextPreference(
-            title = stringResource(R.string.p_llm_model_name),
+        prefs.llmGroqKey.EditTextPreference(
+            title = stringResource(R.string.p_llm_groq_key),
+            icon = icon(Icons.Default.Key),
+            hint = "gsk_…",
+        )
+    }
+
+    // ── Local LLM (Ollama / LM Studio / Jan) ───────────────────────────────
+    item {
+        prefs.llmCustomUrl.EditTextPreference(
+            title = stringResource(R.string.p_llm_custom_url),
             icon = icon(Icons.Default.SmartToy),
+            hint = "http://192.168.1.x:11434/v1",
+        )
+    }
+
+    item {
+        prefs.llmCustomModel.EditTextPreference(
+            title = stringResource(R.string.p_llm_custom_model),
+            icon = icon(Icons.Default.SmartToy),
+            hint = "qwen3:7b",
+        )
+    }
+
+    item {
+        prefs.llmCustomKey.EditTextPreference(
+            title = stringResource(R.string.p_llm_custom_key),
+            icon = icon(Icons.Default.Key),
+            hint = stringResource(R.string.p_llm_custom_key_hint),
         )
     }
 }
