@@ -179,6 +179,12 @@ class PreferencesImpl @Inject constructor(val prefs: PrefsCore, private val comp
         }
     }
 
+    override fun clearBattleConfigCaches() {
+        autoSkillMap.clear()
+        lastConfig = null
+        prefs.clearBattleConfigCaches()
+    }
+
     private val serverPrefsMap = mutableMapOf<String, IPerServerConfigPrefs>()
 
     override fun getPerServerConfigPref(server: GameServer): IPerServerConfigPrefs =
@@ -214,6 +220,12 @@ class PreferencesImpl @Inject constructor(val prefs: PrefsCore, private val comp
     }
 
     override var supportImageDownloadUrl by prefs.supportImageDownloadUrl
+
+    override var githubPatToken by prefs.githubPatToken
+
+    override var githubGistId by prefs.githubGistId
+
+    override var lastBackupTimestamp by prefs.lastBackupTimestamp
 
     override val platformPrefs = object : PlatformPrefs {
         override val debugMode by prefs.debugMode

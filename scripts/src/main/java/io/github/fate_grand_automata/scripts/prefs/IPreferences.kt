@@ -52,6 +52,9 @@ interface IPreferences {
 
     val support: ISupportPreferencesCommon
     var supportImageDownloadUrl: String
+    var githubPatToken: String
+    var githubGistId: String
+    var lastBackupTimestamp: Long
     val platformPrefs: PlatformPrefs
     val gestures: IGesturesPreferences
 
@@ -74,6 +77,13 @@ interface IPreferences {
     fun forBattleConfig(id: String): IBattleConfig
     fun addBattleConfig(id: String): IBattleConfig
     fun removeBattleConfig(id: String)
+
+    /**
+     * Drops the in-memory battle-config caches, so the next [forBattleConfig] call rebuilds
+     * them from the backing SharedPreferences. Call after writing configs through the raw
+     * pref maps, as a Gist restore does.
+     */
+    fun clearBattleConfigCaches()
     fun isOnboardingRequired(): Boolean
     fun completedOnboarding()
 

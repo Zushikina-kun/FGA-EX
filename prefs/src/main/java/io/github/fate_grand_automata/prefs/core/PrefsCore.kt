@@ -135,6 +135,12 @@ class PrefsCore @Inject constructor(maker: PrefMaker, @param:ApplicationContext 
     val supportImagesExtractedVersion = maker.int("support_images_extracted_version")
     val supportImageDownloadUrl = maker.string("support_image_download_url", default = "")
 
+    // GitHub Gist backup of the battle configs: the PAT authorizes gist create/read/write,
+    // the gist id switches the backup from POST (create) to PATCH (update) after the first run.
+    val githubPatToken = maker.string("github_pat_token", default = "")
+    val githubGistId = maker.string("github_gist_id", default = "")
+    val lastBackupTimestamp = maker.stringAsLong("last_backup_timestamp")
+
     var showGameServer = maker.serialized(
         key = "show_game_server",
         default = listOf(GameServers.default),
@@ -159,6 +165,8 @@ class PrefsCore @Inject constructor(maker: PrefMaker, @param:ApplicationContext 
     }
 
     fun removeBattleConfig(id: String) = battleConfigMap.remove(id)
+
+    fun clearBattleConfigCaches() = battleConfigMap.clear()
 
     private val perServerConfigPrefsMap = mutableMapOf<String, PerServerConfigPrefsCore>()
 

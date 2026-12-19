@@ -23,6 +23,13 @@ class PrefMaker(val prefs: SharedPreferences) {
 
     fun stringAsInt(key: String, default: Int = 0) = serialized(key, stringAsIntSerializer(default), default)
 
+    private fun stringAsLongSerializer(default: Long) = object : Serializer<Long> {
+        override fun deserialize(serialized: String) = serialized.toLongOrNull() ?: default
+        override fun serialize(value: Long) = value.toString()
+    }
+
+    fun stringAsLong(key: String, default: Long = 0L) = serialized(key, stringAsLongSerializer(default), default)
+
     inline fun <reified T : Enum<T>> enum(key: String, default: T): Pref<T> {
         val serializer = object : Serializer<T> {
             override fun deserialize(serialized: String) = try {
