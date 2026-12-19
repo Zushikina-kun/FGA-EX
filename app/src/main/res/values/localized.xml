@@ -540,6 +540,8 @@ Please turn on accessibility for this app from System settings. If it is already
     <string name="p_screenshot_bond_summary">"Save a screenshot when a Servant's bond level goes up, to the 'bond' folder. Experimental, and it can miss some."</string>
     <string name="p_stop_on_bond_level_up">Stop on Bond Level Up</string>
     <string name="p_stop_on_bond_level_up_summary">Stop the script when a Servant\'s bond level goes up</string>
+    <string name="p_auto_send_friend_request">Auto-send Friend Request</string>
+    <string name="p_auto_send_friend_request_summary">Send a friend request when a non-friend support was used, instead of declining</string>
     <string name="p_hide_sq_in_resource">Hide SQ in AP Resources</string>
     <string name="p_hide_sq_in_resource_summary">"Leave Saint Quartz out of the AP refill choices when you start a Battle, so you can't pick it by accident"</string>
 

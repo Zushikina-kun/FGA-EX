@@ -111,6 +111,14 @@ fun SettingsEntries.battleGroup(prefs: PrefsCore) {
     }
 
     item {
+        prefs.autoSendFriendRequest.SwitchPreference(
+            title = stringResource(R.string.p_auto_send_friend_request),
+            summary = stringResource(R.string.p_auto_send_friend_request_summary),
+            icon = icon(Icons.Default.FavoriteBorder),
+        )
+    }
+
+    item {
         prefs.hideSQInAPResources.SwitchPreference(
             title = stringResource(R.string.p_hide_sq_in_resource),
             summary = stringResource(R.string.p_hide_sq_in_resource_summary),

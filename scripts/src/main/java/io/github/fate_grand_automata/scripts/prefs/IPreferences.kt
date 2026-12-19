@@ -18,6 +18,8 @@ interface IPreferences {
     val stopOnFirstClearRewards: Boolean
     val stopOnBondLevelUp: Boolean
 
+    val autoSendFriendRequest: Boolean
+
     val useRootForScreenshots: Boolean
     val useShizuku: Boolean
     val recordScreen: Boolean

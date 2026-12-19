@@ -384,7 +384,11 @@ class AutoBattle @Inject constructor(
 
     private fun skipFriendRequestScreen() {
         // Friend request dialogue. Appears when non-friend support was selected this battle. Ofc it's defaulted not sending request.
-        locations.resultFriendRequestRejectClick.click()
+        if (prefs.autoSendFriendRequest) {
+            locations.resultFriendRequestAcceptClick.click()
+        } else {
+            locations.resultFriendRequestRejectClick.click()
+        }
     }
 
     private fun isInInterludeEndScreen() = images[Images.Close] in locations.interludeEndScreenClose

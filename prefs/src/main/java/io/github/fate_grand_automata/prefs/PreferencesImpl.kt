@@ -76,6 +76,8 @@ class PreferencesImpl @Inject constructor(val prefs: PrefsCore, private val comp
 
     override val stopOnBondLevelUp by prefs.stopOnBondLevelUp
 
+    override val autoSendFriendRequest by prefs.autoSendFriendRequest
+
     override val useRootForScreenshots by prefs.useRootForScreenshots
     override val useShizuku by prefs.useShizuku
 
