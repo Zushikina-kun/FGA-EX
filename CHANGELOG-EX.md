@@ -1,5 +1,22 @@
 # FGA-EX Changelog
 
+## v3094-ex.2
+
+### Support Image Packs
+
+- Added downloadable support servant/CE image packs: enter a manifest URL in Settings (Storage tab) and the app fetches and installs the listed servant and CE images into the local support-images folder, so you no longer need to capture them yourself.
+- The manifest is a JSON file with `servants` and `ces` arrays of `{name, url}` entries; malformed entries are skipped, individual image failures do not abort the run, and the summary reports how many images succeeded or failed.
+
+### Backup & Restore
+
+- Added GitHub Gist backup and restore for battle configs: back up all your battle configs to a private GitHub Gist with a personal access token, and restore them on any device.
+- The first backup creates the gist and remembers its ID; later backups update the same gist file. The token is masked in the UI and only ever sent in the Authorization header. The last backup time is shown in Settings.
+
+### Support Selection
+
+- Added NP level preference in support selection: choose the minimum NP level (0–5) a preferred servant must have to be picked, per battle config.
+- NP level detection itself is a documented template-detection stub (it reports "unknown" for now), so selection behavior is unchanged until real NP1–NP5 badge templates are captured and wired in; the setting is visible and stored today.
+
 ## v3094-ex.1 (based on upstream v3094)
 
 ### AI / LLM
