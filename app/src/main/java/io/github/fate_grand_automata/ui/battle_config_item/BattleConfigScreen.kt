@@ -307,6 +307,13 @@ private fun CommandCard(
                 summary = stringResource(R.string.p_ai_card_picker_summary),
             )
         }
+
+        HorizontalDivider()
+
+        config.skipBattleIntro.SwitchPreference(
+            title = stringResource(R.string.p_skip_battle_intro),
+            summary = stringResource(R.string.p_skip_battle_intro_summary),
+        )
     }
 }
 

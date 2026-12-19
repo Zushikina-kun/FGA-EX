@@ -48,6 +48,8 @@ internal class BattleConfig(override val id: String, prefsCore: PrefsCore) : IBa
 
     override val useAiCardPicker by prefs.useAiCardPicker
 
+    override val skipBattleIntro by prefs.skipBattleIntro
+
     override var spam by prefs.spam
 
     override fun export(): Map<String, *> = prefs.export()

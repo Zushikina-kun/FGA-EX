@@ -6,6 +6,7 @@ import io.github.fate_grand_automata.scripts.IImageLoader
 import io.github.fate_grand_automata.scripts.IScriptMessages
 import io.github.fate_grand_automata.scripts.ScriptNotify
 import io.github.fate_grand_automata.scripts.locations.Locations
+import io.github.fate_grand_automata.scripts.models.AutoSkillCommand
 import io.github.fate_grand_automata.scripts.models.NPUsage
 import io.github.fate_grand_automata.scripts.models.battle.BattleState
 import io.github.fate_grand_automata.scripts.prefs.IBattleConfig
@@ -85,7 +86,7 @@ class BattleFallbackTest {
     fun `an AI fallback command is executed and the turn still attacks with cards`() {
         every { prefs.useAiSkillFallback } returns true
         every { autoSkill.execute(any(), any()) } throws RuntimeException("boom")
-        every { advisor.suggestFallback(any(), any(), any(), any()) } returns "a1b2"
+        every { advisor.suggestFallback(any(), any(), any(), any()) } returns AutoSkillCommand.parse("a1b2")
         every { autoSkill.executeCommand(any(), any(), any()) } returns NPUsage.none
         expectNormalAttackFlow()
 
@@ -101,7 +102,7 @@ class BattleFallbackTest {
     fun `an AI skip suggestion still reaches card selection`() {
         every { prefs.useAiSkillFallback } returns true
         every { autoSkill.execute(any(), any()) } throws RuntimeException("boom")
-        every { advisor.suggestFallback(any(), any(), any(), any()) } returns "0"
+        every { advisor.suggestFallback(any(), any(), any(), any()) } returns AutoSkillCommand.parse("0")
         every { autoSkill.executeCommand(any(), any(), any()) } returns NPUsage.none
         expectNormalAttackFlow()
 
@@ -130,7 +131,7 @@ class BattleFallbackTest {
     fun `a suggested command that also fails rethrows the original error`() {
         every { prefs.useAiSkillFallback } returns true
         every { autoSkill.execute(any(), any()) } throws RuntimeException("boom")
-        every { advisor.suggestFallback(any(), any(), any(), any()) } returns "a1b2"
+        every { advisor.suggestFallback(any(), any(), any(), any()) } returns AutoSkillCommand.parse("a1b2")
         every { autoSkill.executeCommand(any(), any(), any()) } throws RuntimeException("worse")
 
         assertFailsWith<RuntimeException> { battle.performBattle() }
@@ -142,7 +143,7 @@ class BattleFallbackTest {
     fun `a disabled fallback never consults the advisor`() {
         every { prefs.useAiSkillFallback } returns false
         every { autoSkill.execute(any(), any()) } throws RuntimeException("boom")
-        every { advisor.suggestFallback(any(), any(), any(), any()) } returns "a1b2"
+        every { advisor.suggestFallback(any(), any(), any(), any()) } returns AutoSkillCommand.parse("a1b2")
 
         assertFailsWith<RuntimeException> { battle.performBattle() }
 

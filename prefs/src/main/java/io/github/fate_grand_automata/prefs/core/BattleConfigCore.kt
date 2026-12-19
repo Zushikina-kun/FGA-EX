@@ -202,4 +202,6 @@ class BattleConfigCore(val id: String, val context: Context) {
     val raidTurnDelaySeconds = maker.stringAsInt("raid_delay_seconds", 3)
 
     val useAiCardPicker = maker.bool("use_ai_card_picker")
+
+    val skipBattleIntro = maker.bool("skip_battle_intro", true)
 }

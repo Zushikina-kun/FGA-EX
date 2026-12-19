@@ -411,9 +411,20 @@ class AutoBattle @Inject constructor(
             4.seconds.wait()
             startQuest()
 
-            // Wait till the battle screen appears instead of a fixed timer.
-            // Exits as soon as the battle starts (up to 15s for slow devices),
-            // so fast devices are not delayed by a fixed wait.
+            // Tap the screen to skip the battle intro animation (raid/quest cutscene).
+            // Up to 5 taps over ~5 seconds; exits as soon as the battle screen appears.
+            // Falls back to the same event-driven 15s exist-wait on each path so slow
+            // devices are never stranded without a battle screen check.
+            if (prefs.selectedBattleConfig.skipBattleIntro) {
+                repeat(5) {
+                    1.seconds.wait()
+                    locations.battle.battleSafeMiddleOfScreenClick.click()
+                    if (locations.battle.screenCheckRegion.exists(images[Images.BattleScreen], 0.1.seconds)) {
+                        return@repeat
+                    }
+                }
+            }
+            // Event-driven wait: exits as soon as the battle screen appears (up to 15s).
             locations.battle.screenCheckRegion.exists(images[Images.BattleScreen], 15.seconds)
         }
     }

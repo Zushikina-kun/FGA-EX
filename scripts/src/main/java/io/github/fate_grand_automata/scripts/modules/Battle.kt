@@ -5,7 +5,6 @@ import io.github.fate_grand_automata.scripts.IFgoAutomataApi
 import io.github.fate_grand_automata.scripts.Images
 import io.github.fate_grand_automata.scripts.ScriptNotify
 import io.github.fate_grand_automata.scripts.entrypoints.AutoBattle
-import io.github.fate_grand_automata.scripts.models.AutoSkillCommand
 import io.github.fate_grand_automata.scripts.models.NPUsage
 import io.github.fate_grand_automata.scripts.models.ParsedCard
 import io.github.fate_grand_automata.scripts.models.Skill
@@ -96,9 +95,9 @@ class Battle @Inject constructor(
                         deployedSlots = servantTracker.deployed.size,
                         errorDescription = e.message ?: "unknown error",
                     )
-                    ?.let {
+                    ?.let { parsedCommand ->
                         try {
-                            autoSkill.executeCommand(AutoSkillCommand.parse(it), 0, 0)
+                            autoSkill.executeCommand(parsedCommand, 0, 0)
                         } catch (_: Exception) {
                             // The AI command failed too — fall through to the normal error handling
                             null

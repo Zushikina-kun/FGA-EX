@@ -18,6 +18,7 @@ import io.github.fate_grand_automata.scripts.ICardPicker
 import io.github.fate_grand_automata.scripts.IFgoAutomataApi
 import io.github.fate_grand_automata.scripts.locations.IScriptAreaTransforms
 import io.github.fate_grand_automata.scripts.locations.ScriptAreaTransforms
+import io.github.fate_grand_automata.scripts.models.AutoSkillCommand
 import io.github.fate_grand_automata.scripts.models.ParsedCard
 import io.github.fate_grand_automata.scripts.modules.RealSupportScreen
 import io.github.fate_grand_automata.scripts.modules.SupportScreen
@@ -34,6 +35,10 @@ import javax.inject.Provider
 @InstallIn(ScriptComponent::class)
 abstract class ScriptsModule {
     companion object {
+        /**
+         * Pure gating logic, extracted for testability (no Android/Hilt deps).
+         * Tests can call these directly without constructing a Hilt component.
+         */
         @ScriptScope
         @Provides
         fun provideGameAreaManager(platformImpl: PlatformImpl): GameAreaManager = FgoGameAreaManager(
@@ -53,12 +58,13 @@ abstract class ScriptsModule {
         @Provides
         fun provideCardPicker(prefs: IPreferences, knowledgeBase: FgoKnowledgeBase): ICardPicker {
             val llmPrefs = prefs.llm
-            val battleConfig = prefs.selectedBattleConfig
-            val hasKey =
-                llmPrefs.llmOpenRouterKey.isNotBlank() || llmPrefs.llmGeminiKey.isNotBlank() ||
-                    llmPrefs.llmGroqKey.isNotBlank() ||
-                    llmPrefs.llmCustomUrl.isNotBlank()
-            return if (hasKey && battleConfig.useAiCardPicker) {
+            val hasKey = ScriptsModuleGating.hasLlmKey(
+                openRouterKey = llmPrefs.llmOpenRouterKey,
+                geminiKey = llmPrefs.llmGeminiKey,
+                groqKey = llmPrefs.llmGroqKey,
+                customUrl = llmPrefs.llmCustomUrl,
+            )
+            return if (ScriptsModuleGating.shouldUseAiCardPicker(hasKey, prefs.selectedBattleConfig.useAiCardPicker)) {
                 AiCardPicker(
                     LlmClient(
                         openRouterKey = llmPrefs.llmOpenRouterKey,
@@ -82,9 +88,13 @@ abstract class ScriptsModule {
         @Provides
         fun provideAiSkillAdvisor(prefs: IPreferences, knowledgeBase: FgoKnowledgeBase): IAiSkillAdvisor {
             val llmPrefs = prefs.llm
-            val hasKey = llmPrefs.llmOpenRouterKey.isNotBlank() || llmPrefs.llmGeminiKey.isNotBlank() ||
-                llmPrefs.llmGroqKey.isNotBlank() || llmPrefs.llmCustomUrl.isNotBlank()
-            return if (hasKey && prefs.useAiSkillFallback) {
+            val hasKey = ScriptsModuleGating.hasLlmKey(
+                openRouterKey = llmPrefs.llmOpenRouterKey,
+                geminiKey = llmPrefs.llmGeminiKey,
+                groqKey = llmPrefs.llmGroqKey,
+                customUrl = llmPrefs.llmCustomUrl,
+            )
+            return if (ScriptsModuleGating.shouldUseAiSkillAdvisor(hasKey, prefs.useAiSkillFallback)) {
                 AiSkillAdvisor(
                     LlmClient(
                         openRouterKey = llmPrefs.llmOpenRouterKey,
@@ -98,8 +108,12 @@ abstract class ScriptsModule {
                 )
             } else {
                 object : IAiSkillAdvisor {
-                    override fun suggestFallback(stage: Int, turn: Int, deployedSlots: Int, errorDescription: String) =
-                        null
+                    override fun suggestFallback(
+                        stage: Int,
+                        turn: Int,
+                        deployedSlots: Int,
+                        errorDescription: String,
+                    ): AutoSkillCommand? = null
                 }
             }
         }
