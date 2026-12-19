@@ -163,6 +163,8 @@ class PreferencesImpl @Inject constructor(val prefs: PrefsCore, private val comp
 
     override val useSpamV2: Boolean get() = prefs.useSpamV2.get()
 
+    override val useExOffFallback: Boolean get() = prefs.useExOffFallback.get()
+
     override val dangerHpThreshold: Int get() = prefs.dangerHpThreshold.get()
 
     override val autoUseTeapot: Boolean get() = prefs.autoUseTeapot.get()

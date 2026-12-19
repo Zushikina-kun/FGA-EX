@@ -130,9 +130,16 @@ class PrefsCore @Inject constructor(maker: PrefMaker, @param:ApplicationContext 
 
     val useAiAutoMode = maker.bool("use_ai_auto_mode", false)
 
-    val useAiAssistMode = maker.bool("use_ai_assist_mode", true)
+    // Default false — AI assist must be explicitly enabled by the user.
+    // When false and EX is on, the preset runs but no AI gap-fill runs after it.
+    val useAiAssistMode = maker.bool("use_ai_assist_mode", false)
 
     val useSpamV2 = maker.bool("use_spam_v2", false)
+
+    // Default false — the EX-off fallback (skill spam on unconfigured turns) must be
+    // explicitly enabled. When false, turns with no preset moves are skill-less (upstream
+    // behaviour). When true, available skills are spammed to the DPS on unconfigured turns.
+    val useExOffFallback = maker.bool("use_ex_off_fallback", false)
 
     /** HP fill threshold (0–100) for Danger mode — fires when any enemy HP fill exceeds this value. Default 60. */
     val dangerHpThreshold = maker.int("danger_hp_threshold", 60)

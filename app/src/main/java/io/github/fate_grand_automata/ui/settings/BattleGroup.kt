@@ -234,10 +234,21 @@ fun SettingsEntries.battleGroup(vm: SettingsViewModel) {
         val useExFeatures by prefs.useExFeatures.remember()
 
         // AI Assist Mode: preset runs first; AI fills gaps. Only meaningful when EX is on.
+        // Default OFF — must be explicitly enabled by the user.
         AnimatedVisibility(useExFeatures) {
             prefs.useAiAssistMode.SwitchPreference(
                 title = stringResource(R.string.p_ai_assist_mode),
                 summary = stringResource(R.string.p_ai_assist_mode_summary),
+                icon = icon(Icons.Default.TouchApp),
+            )
+        }
+
+        // EX-Off Fallback: spam available skills on unconfigured turns. Default OFF.
+        // When OFF, turns with no preset moves are skill-less (upstream behaviour).
+        AnimatedVisibility(!useExFeatures) {
+            prefs.useExOffFallback.SwitchPreference(
+                title = stringResource(R.string.p_ex_off_fallback),
+                summary = stringResource(R.string.p_ex_off_fallback_summary),
                 icon = icon(Icons.Default.TouchApp),
             )
         }

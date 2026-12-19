@@ -113,6 +113,10 @@ interface IPreferences {
 
     val useSpamV2: Boolean
 
+    /** When true, turns with no preset moves spam available skills to the DPS and fire charged NPs.
+     *  Default false — unconfigured turns are skill-less (upstream behaviour). */
+    val useExOffFallback: Boolean get() = false
+
     /**
      * HP fill threshold (0–100) above which the Danger spam mode fires even without a Danger icon.
      * Default 60: fires on enemies that are clearly still dangerous (> 60% HP remaining).

@@ -287,13 +287,12 @@ class Battle @Inject constructor(
                 NPUsage.none
             }
 
-            // EX-off fallback: activated ONLY when no configured moves exist for this stage/turn.
-            // Check the actual AutoSkill command (not presetSkillCommand which may be empty
-            // when Hilt uses the default parameter). We use autoSkill directly since it holds
-            // the parsed battleConfig.skillCommand. The fallback must NOT fire when the preset
-            // already ran skills this turn — only when there are genuinely no moves configured.
+            // EX-off fallback: activated ONLY when no configured moves exist for this stage/turn
+            // AND the user has explicitly enabled the fallback toggle.
+            // Default OFF — unconfigured turns are skill-less (upstream behaviour).
+            // When ON, available skills are spammed to the DPS and charged NPs are fired.
             var fallbackActive = false
-            val npUsageFinal = if (npUsage == NPUsage.none) {
+            val npUsageFinal = if (npUsage == NPUsage.none && prefs.useExOffFallback) {
                 val safeStage = state.stage.coerceAtLeast(0)
                 val safeTurn = state.turn.coerceAtLeast(0)
                 // Check the override command first, then the actual AutoSkill command.
@@ -523,7 +522,7 @@ class Battle @Inject constructor(
                     val hasConfigured = overrideCommand?.get(safeStage, safeTurn)?.isNotEmpty() == true ||
                         autoSkill.hasActionsAt(safeStage, safeTurn) ||
                         presetSkillCommand[safeStage, safeTurn].isNotEmpty()
-                    if (!hasConfigured) {
+                    if (!hasConfigured && prefs.useExOffFallback) {
                         assistFallbackActive = true
                         runExOffFallback(presetNpUsage)
                     } else {

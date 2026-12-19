@@ -874,7 +874,9 @@ If your FGO version isn't recognized or runs inside an app cloner, select your s
 
     <!-- AI Assist Mode -->
     <string name="p_ai_assist_mode">AI Assist Mode</string>
-    <string name="p_ai_assist_mode_summary">Preset runs first as the law; AI fills gaps and optimises — never overrides the preset. Requires EX features plus LLM keys.</string>
+    <string name="p_ai_assist_mode_summary">Preset runs first as the law; AI fills gaps and optimises — never overrides what the preset did. Requires LLM key. Default OFF.</string>
+    <string name="p_ex_off_fallback">Auto-continue past preset turns</string>
+    <string name="p_ex_off_fallback_summary">When enabled and the preset has no moves for the current turn, available skills are spammed to the DPS and charged NPs are fired. Default OFF — unconfigured turns are skill-less (same as stock FGA).</string>
 
     <!-- Spam V2 -->
     <string name="use_spam_v2">Spam V2</string>
