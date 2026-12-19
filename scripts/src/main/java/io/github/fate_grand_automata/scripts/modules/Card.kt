@@ -129,7 +129,10 @@ class Card @Inject constructor(
     }
 
     fun clickCommandCards(cards: List<ParsedCard>, npUsage: NPUsage) {
-        val allNps = npUsage.nps + spamNps
+        // Snapshot spamNps once — it's a getter that re-evaluates every access,
+        // so capturing it here ensures consistent state across the whole method.
+        val spamNpsSnapshot = spamNps
+        val allNps = npUsage.nps + spamNpsSnapshot
 
         // When NPs cover all 3 card slots there are no face-card slots to fill,
         // so skip pickCards() (which would invoke CardParser.parse()) entirely.
@@ -143,6 +146,11 @@ class Card @Inject constructor(
         val pickedCards = pickCards(cards, npUsage)
             .take(3)
 
+        // Number of NP slots (capped at 3 minus face cards before NP)
+        val npSlotsUsed = allNps.size.coerceAtMost((3 - npUsage.cardsBeforeNP).coerceAtLeast(0))
+        // Face card slots remaining after cardsBeforeNP and NPs
+        val faceCardsAfterNp = (3 - npUsage.cardsBeforeNP - npSlotsUsed).coerceAtLeast(0)
+
         if (npUsage.cardsBeforeNP > 0) {
             pickedCards
                 .take(npUsage.cardsBeforeNP)
@@ -150,18 +158,30 @@ class Card @Inject constructor(
                 .forEach { caster.use(it) }
         }
 
-        val nps = npUsage.nps + spamNps
-
-        if (nps.isNotEmpty()) {
-            nps
-                .also { messages.log(ScriptLog.ClickingNPs(it)) }
+        if (allNps.isNotEmpty()) {
+            allNps
+                .take(npSlotsUsed)
+                .also { messages.log(ScriptLog.ClickingNPs(it.toSet())) }
                 .forEach { caster.use(it) }
         }
 
-        pickedCards
-            .drop(npUsage.cardsBeforeNP)
-            .also { messages.log(ScriptLog.ClickingCards(it)) }
-            .forEach { caster.use(it) }
+        // Remaining face cards after NP — ensure we always tap enough to complete the
+        // 3-card attack sequence even if AI picker or priority returned fewer cards.
+        val afterNpCards = pickedCards.drop(npUsage.cardsBeforeNP)
+        if (afterNpCards.isNotEmpty()) {
+            afterNpCards
+                .take(faceCardsAfterNp.coerceAtLeast(afterNpCards.size))
+                .also { messages.log(ScriptLog.ClickingCards(it)) }
+                .forEach { caster.use(it) }
+        } else if (faceCardsAfterNp > 0 && cards.isNotEmpty()) {
+            // Safety fallback: if pickedCards ran out but we still need face cards
+            // (e.g. AI picker returned fewer than expected), tap remaining available cards.
+            cards.map { it.card }
+                .filterNot { pickedCards.contains(it) }
+                .take(faceCardsAfterNp)
+                .also { messages.log(ScriptLog.ClickingCards(it)) }
+                .forEach { caster.use(it) }
+        }
     }
 
     fun CommandCard.NP.type(): CardTypeEnum {
