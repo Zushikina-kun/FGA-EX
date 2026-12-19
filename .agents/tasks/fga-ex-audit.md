@@ -27,12 +27,12 @@ Three live API keys are set as default values on shared-pref fields:
 ```kotlin
 val llmOpenRouterKey = maker.string(
     "llm_openrouter_key",
-    default = "[REDACTED]",
+    default = "[REDACTED — never commit real keys]",
 )
 val llmGeminiKey = maker.string("llm_gemini_key",
-    default = "[REDACTED]")
+    default = "[REDACTED — never commit real keys]")
 val llmGroqKey = maker.string("llm_groq_key",
-    default = "[REDACTED]")
+    default = "[REDACTED — never commit real keys]")
 ```
 
 These are not test keys — the formats match real OpenRouter (`sk-or-v1-…`), Gemini AI Studio (`AQ.…`), and Groq (`gsk_…`) credentials. Any provider that sees its key committed to a public repo can and will immediately revoke it. All users who install this build share the same keys; usage quota is exhausted collectively.
