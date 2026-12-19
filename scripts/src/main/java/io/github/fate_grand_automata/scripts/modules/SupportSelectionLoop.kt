@@ -19,8 +19,8 @@ class SupportSelectionLoop @Inject constructor(
         var onAllList = false
         val alsoCheckAll = supportClassPicker.shouldAlsoCheckAll()
         refresher.waitForSupportScreenToLoad()
-        // Delay to prevent early refresh in the first search
-        screen.delay(0.5.seconds)
+        // Reduced from 0.5s — waitTillListLoads() already confirms list is loaded
+        screen.delay(0.1.seconds)
 
         var result: SupportSelectionResult? = null
         while (true) {

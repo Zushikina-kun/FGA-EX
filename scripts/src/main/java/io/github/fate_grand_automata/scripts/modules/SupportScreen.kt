@@ -43,7 +43,9 @@ class RealSupportScreen @Inject constructor(api: IFgoAutomataApi, private val sw
 
     override fun refresh() {
         locations.support.updateClick.click()
-        1.seconds.wait()
+        // Reduced from 1s — no template image for the Update dialog's Yes button,
+        // so a shorter settle wait is used before clicking it.
+        0.5.seconds.wait()
 
         locations.support.updateYesClick.click()
     }

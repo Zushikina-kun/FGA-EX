@@ -411,10 +411,10 @@ class AutoBattle @Inject constructor(
             4.seconds.wait()
             startQuest()
 
-            // Wait timer till battle starts.
-            // Uses less battery to wait than to search for images for a few seconds.
-            // Adjust according to device.
-            5.seconds.wait()
+            // Wait till the battle screen appears instead of a fixed timer.
+            // Exits as soon as the battle starts (up to 15s for slow devices),
+            // so fast devices are not delayed by a fixed wait.
+            locations.battle.screenCheckRegion.exists(images[Images.BattleScreen], 15.seconds)
         }
     }
 

@@ -130,7 +130,7 @@ class Battle @Inject constructor(
 
         card.clickCommandCards(cards, npUsage)
 
-        0.5.seconds.wait()
+        0.3.seconds.wait()
     }
 
     private fun shouldShuffle(cards: List<ParsedCard>, npUsage: NPUsage): Boolean {
