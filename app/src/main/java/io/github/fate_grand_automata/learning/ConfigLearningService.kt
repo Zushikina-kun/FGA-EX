@@ -37,6 +37,9 @@ class ConfigLearningService @Inject constructor(private val battleHistoryManager
             // Per-wave NP-fired rate: fraction of runs where any NP fired on the first turn of that wave.
             val perWaveNpFiredRate: Map<Int, Float> = computePerWaveNpRate(entries)
 
+            // Common skills per wave: skills that fired in ≥50% of first turns for each wave.
+            val commonSkillsPerWave: Map<Int, List<Pair<String, Float>>> = computeCommonSkillsPerWave(entries)
+
             // Anomaly rate: fraction of runs where AI fallback was needed (ManualRecoveryNeeded exit or
             // an Unexpected exit — a simple heuristic since we don't yet record fallback events directly).
             val anomalyCount = entries.count { isAnomalyExit(it.exitReason) }
@@ -44,7 +47,16 @@ class ConfigLearningService @Inject constructor(private val battleHistoryManager
 
             val configLabel = entries.firstOrNull()?.configName?.takeIf { it.isNotBlank() } ?: configId.take(8)
 
-            buildSummary(configLabel, cleanRuns, total, successRate, avgDuration, perWaveNpFiredRate, anomalyRate)
+            buildSummary(
+                configLabel,
+                cleanRuns,
+                total,
+                successRate,
+                avgDuration,
+                perWaveNpFiredRate,
+                anomalyRate,
+                commonSkillsPerWave,
+            )
         } catch (e: Exception) {
             Timber.w(e, "ConfigLearningService: failed to build summary for $configId")
             null
@@ -90,6 +102,40 @@ class ConfigLearningService @Inject constructor(private val battleHistoryManager
         }
     }
 
+    /**
+     * Per-wave: skill tokens that appeared in ≥50% of runs (measured on the first turn of that wave).
+     * Returns a map of wave → list of (token, rate) pairs, sorted by rate descending, then token.
+     */
+    private fun computeCommonSkillsPerWave(
+        entries: List<io.github.fate_grand_automata.util.BattleHistoryEntry>,
+    ): Map<Int, List<Pair<String, Float>>> {
+        val total = entries.size
+        if (total == 0) return emptyMap()
+
+        // For each wave, collect the set of skill tokens used on the first turn, per run.
+        val waveSkillCounts = mutableMapOf<Int, MutableMap<String, Int>>()
+        for (entry in entries) {
+            val firstTurnPerWave = entry.turnRecords
+                .groupBy { it.wave }
+                .mapValues { (_, turns) -> turns.minByOrNull { it.turn } }
+            for ((wave, record) in firstTurnPerWave) {
+                val skills = record?.skillsUsed ?: continue
+                val counts = waveSkillCounts.getOrPut(wave) { mutableMapOf() }
+                // Count each distinct token once per run (a skill used twice still counts once for frequency).
+                for (token in skills.toSet()) {
+                    counts[token] = (counts[token] ?: 0) + 1
+                }
+            }
+        }
+
+        return waveSkillCounts.mapValues { (_, counts) ->
+            counts.entries
+                .map { (token, count) -> token to count.toFloat() / total }
+                .filter { (_, rate) -> rate >= 0.5f }
+                .sortedWith(compareByDescending<Pair<String, Float>> { it.second }.thenBy { it.first })
+        }.filterValues { it.isNotEmpty() }
+    }
+
     private fun buildSummary(
         configLabel: String,
         cleanRuns: Int,
@@ -98,6 +144,7 @@ class ConfigLearningService @Inject constructor(private val battleHistoryManager
         avgDuration: Float,
         perWaveNpFiredRate: Map<Int, Float>,
         anomalyRate: Float,
+        commonSkillsPerWave: Map<Int, List<Pair<String, Float>>>,
     ): String {
         val pct = (successRate * 100).toInt()
         val avgSec = avgDuration.toInt()
@@ -110,7 +157,15 @@ class ConfigLearningService @Inject constructor(private val battleHistoryManager
             }
         val npSection = if (npParts.isNotBlank()) " NP $npParts," else ""
 
+        val skillParts = commonSkillsPerWave.entries
+            .sortedBy { it.key }
+            .joinToString(" ") { (wave, pairs) ->
+                val tokens = pairs.joinToString("+") { (token, rate) -> "$token@${(rate * 100).toInt()}%" }
+                "wave${wave + 1}:$tokens"
+            }
+        val skillSection = if (skillParts.isNotBlank()) " skills $skillParts," else ""
+
         return "Config $configLabel: $cleanRuns/$total runs clean ($pct%)," +
-            " avg ${avgSec}s,$npSection anomaly $anomalyPct%"
+            " avg ${avgSec}s,$npSection$skillSection anomaly $anomalyPct%"
     }
 }

@@ -62,6 +62,14 @@ class SkillCooldownTracker @Inject constructor() {
         SKILL_TOKENS.filter { isAvailable(it, currentTurn) }
 
     /**
+     * Returns all skill tokens that were recorded as used during the current turn
+     * (i.e. whose last-used turn matches [turnCounter]).
+     */
+    fun skillsUsedThisTurn(): List<Char> = lastUsedTurn.entries
+        .filter { (_, usedOn) -> usedOn == turnCounter }
+        .map { (token, _) -> token }
+
+    /**
      * Prompt token list for this turn: cooldown-gated skill letters that are off cooldown plus the
      * always-usable NP (4/5/6) and command-spell (o) tokens. Including the non-gated tokens keeps an
      * "only use tokens from this list" instruction from narrowing the grammar the executor accepts.

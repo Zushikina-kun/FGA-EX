@@ -88,4 +88,18 @@ class SkillCooldownTrackerTest {
         assertThat(tracker.isAvailable('a', tracker.currentTurn)).isFalse()
         assertThat(tracker.isAvailable('a', tracker.currentTurn + SkillCooldownTracker.TYPICAL_COOLDOWN_MAX)).isTrue()
     }
+
+    @Test
+    fun `skillsUsedThisTurn returns tokens recorded on the current turn`() {
+        tracker.nextTurn() // turnCounter = 1
+        tracker.recordSkillUsed('a')
+        tracker.recordSkillUsed('d')
+        // Record 'b' on a previous turn — it must NOT appear in skillsUsedThisTurn.
+        tracker.recordSkillUsed('b', 0)
+
+        val used = tracker.skillsUsedThisTurn()
+        assertThat(used).containsAll('a', 'd')
+        assertThat(used).doesNotContain('b')
+        assertThat(used.size).isEqualTo(2)
+    }
 }

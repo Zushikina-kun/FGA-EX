@@ -21,6 +21,7 @@ data class TurnRecordEntry(
     val npsFired: List<String> = emptyList(),
     val cardsChosen: List<String> = emptyList(),
     val cardAffinities: List<String> = emptyList(),
+    val skillsUsed: List<String> = emptyList(),
 )
 
 @Serializable
@@ -77,6 +78,7 @@ class BattleHistoryManager @Inject constructor(private val storageProvider: Stor
                         npsFired = r.npsFired,
                         cardsChosen = r.cardsChosen,
                         cardAffinities = r.cardAffinities,
+                        skillsUsed = r.skillsUsed,
                     )
                 },
             )

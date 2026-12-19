@@ -260,6 +260,7 @@ class Battle @Inject constructor(
             val npsFired: List<String> = npUsage.nps.map { it.toString() }
             val cardsChosen: List<String> = cards.map { it.card.toString() }
             val cardAffinities: List<String> = cards.map { it.affinity.name }
+            val skillsUsedThisTurn: List<String> = skillCooldownTracker.skillsUsedThisTurn().map { it.toString() }
             _turnRecords.add(
                 TurnRecord(
                     wave = state.stage,
@@ -267,6 +268,7 @@ class Battle @Inject constructor(
                     npsFired = npsFired,
                     cardsChosen = cardsChosen,
                     cardAffinities = cardAffinities,
+                    skillsUsed = skillsUsedThisTurn,
                 ),
             )
         } catch (e: Exception) {
