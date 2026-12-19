@@ -32,6 +32,8 @@ fun AiSkillGeneratorDialog(onDismiss: () -> Unit, onApply: (String) -> Unit, gen
     var isLoading by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
 
+    val genericErrorMessage = stringResource(R.string.ai_skill_generator_error_generic)
+
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.ai_skill_generator_title)) },
@@ -93,7 +95,7 @@ fun AiSkillGeneratorDialog(onDismiss: () -> Unit, onApply: (String) -> Unit, gen
                             try {
                                 generatedCommand = generate(description)
                             } catch (e: Exception) {
-                                errorMessage = e.message ?: stringResource(R.string.ai_skill_generator_error_generic)
+                                errorMessage = e.message ?: genericErrorMessage
                             } finally {
                                 isLoading = false
                             }
