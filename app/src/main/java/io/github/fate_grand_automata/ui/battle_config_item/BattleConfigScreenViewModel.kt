@@ -151,4 +151,11 @@ class BattleConfigScreenViewModel @AssistedInject constructor(
             userPrompt = nlDescription,
         )
     }
+
+    // Runs once the editor leaves the back stack, and drops a new config that was left unnamed
+    override fun onCleared() {
+        if (battleConfigCore.isEmpty()) {
+            delete()
+        }
+    }
 }
