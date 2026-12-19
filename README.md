@@ -1,3 +1,14 @@
+## FGA-EX — Enhanced Fork
+
+FGA-EX is a fork of [Fate/Grand Automata](https://github.com/Fate-Grand-Automata/FGA) that adds an AI/LLM layer on top of the standard automation. It connects to OpenRouter, Google Gemini, and Groq (with automatic fallback across providers) to let the AI pick command cards, recover from unexpected states, and generate AutoSkill scripts from plain-language descriptions — while keeping every original FGA feature intact.
+
+- 📋 [Changelog](CHANGELOG-EX.md) — what's new in FGA-EX
+- 📊 [Feature Comparison](docs/COMPARISON.md) — FGA-EX vs upstream FGA
+- 🔑 API keys are entered in-app (Settings → AI / LLM) — no keys are stored in this repository
+- 📦 [Releases](../../releases) — download the latest APK
+
+---
+
 # Fate/Grand Automata
 
 [![CI](https://github.com/Fate-Grand-Automata/FGA/actions/workflows/ci.yml/badge.svg)](https://github.com/Fate-Grand-Automata/FGA/actions/workflows/ci.yml)

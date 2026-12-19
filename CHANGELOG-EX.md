@@ -1,0 +1,44 @@
+# FGA-EX Changelog
+
+## v3094-ex.1 (based on upstream v3094)
+
+### AI / LLM
+
+- Added multi-provider LLM chain with auto-fallback across OpenRouter, Gemini (Google), and Groq — if one provider fails the next is tried automatically.
+- Added AI card picker ("Smart Mode"): the AI decides which command cards to tap each turn based on battle context.
+- Added AI skill fallback: when a scripted skill action cannot be performed the AI attempts to recover and continue.
+- Added NL→AutoSkill: type a plain-language description of your skill rotation and the app generates the AutoSkill command string for you.
+- Fixed Gemini model IDs and removed all hardcoded API keys; keys are entered in-app and never stored in the repo.
+- Improved AI recovery context so the LLM receives better information when deciding how to handle anomalies.
+- Fixed a crash when the AI skill generator dialog tried to call a Compose function from inside a coroutine.
+
+### Automation Improvements
+
+- Added battle intro skip: the app can now tap through the opening animation before the first wave begins.
+- Added NP animation tap toggle: optionally tap the screen during an NP animation to speed up playback where the game allows it.
+- Added play-button warning: alerts you when the floating play button is positioned in the attack-card area, which would interfere with card taps.
+- Added MLB (Max Limit Break) CE fallback for support selection: if no MLB copy of the target CE is found, the app accepts a non-MLB copy instead.
+- Added manual recovery mode: when the script hits an unrecognised state it pauses and lets you fix the screen, then resumes.
+- Added stop-on-bond-level-up option: the run ends automatically when a servant reaches a new bond level.
+- Added auto-send friend request option: the app sends a friend request to the support you used at the end of each battle.
+- Added pause-and-show-remaining-commands: when you pause mid-battle the overlay displays the current wave/turn and the skill commands still queued.
+- Added battle history logging: each run writes a JSON summary (AP spent, turns, servants used) viewable from Settings.
+- Added skip-card-reads on full-NP turns (G1): when all three cards are NPs, the app skips reading individual card data, saving time.
+- Added start-at-wave/turn per config (G2): a battle config can now specify which wave and turn to begin executing commands from, letting you resume a partly-manual fight.
+
+### Bug Fixes & Stability
+
+- Fixed a deadlock that could occur in the manual recovery thread bridge.
+- Fixed the battle intro skip loop to use a proper for/break structure; the skip path now waits up to 10 seconds for the transition to finish.
+- Fixed various audit warnings (unused imports, shadow variables, lint issues).
+- Cleaned up temporary task documentation and redacted any API key literals that appeared in internal notes.
+
+### Performance
+
+- Switched several blocking `delay()` calls to event-driven waits so the script reacts to screen changes immediately rather than waiting a fixed time.
+
+### Developer / Internal
+
+- Marked the per-wave servant priority UI (F6) as already complete in the task tracker.
+- Final validation pass and general code cleanup after the initial feature wave.
+- Added redaction of API key literals from audit task documentation.
