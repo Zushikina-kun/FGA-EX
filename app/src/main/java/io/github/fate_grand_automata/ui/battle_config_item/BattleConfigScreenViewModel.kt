@@ -14,6 +14,7 @@ import io.github.fate_grand_automata.learning.ConfigLearningService
 import io.github.fate_grand_automata.llm.AutoSkillPromptBuilder
 import io.github.fate_grand_automata.llm.LlmClient
 import io.github.fate_grand_automata.prefs.BattleConfigFile
+import io.github.fate_grand_automata.prefs.core.CompletedRunsHolder
 import io.github.fate_grand_automata.prefs.core.PrefsCore
 import io.github.fate_grand_automata.scripts.prefs.IPreferences
 import io.github.fate_grand_automata.ui.skill_maker.SkillMakerModel
@@ -34,6 +35,7 @@ class BattleConfigScreenViewModel @AssistedInject constructor(
     private val prefs: IPreferences,
     prefsCore: PrefsCore,
     private val configLearningService: ConfigLearningService,
+    private val completedRunsHolder: CompletedRunsHolder,
     @Assisted id: String,
 ) : ViewModel() {
     val battleConfig = prefs.forBattleConfig(id)
@@ -125,15 +127,12 @@ class BattleConfigScreenViewModel @AssistedInject constructor(
     val aiRunsLearned: StateFlow<Int> = _aiRunsLearned.asStateFlow()
 
     init {
+        // Reload the run count whenever a run completes (completedRunsHolder updates after each run).
+        // The initial emit (value = 0 at startup) also triggers the first load.
         viewModelScope.launch(Dispatchers.IO) {
-            _aiRunsLearned.value = configLearningService.getRunCount(battleConfig.id)
-        }
-    }
-
-    /** Refreshes the run-count badge; call after a run completes to keep the badge current. */
-    fun refreshAiRunsLearned() {
-        viewModelScope.launch(Dispatchers.IO) {
-            _aiRunsLearned.value = configLearningService.getRunCount(battleConfig.id)
+            completedRunsHolder.completedRuns.collect {
+                _aiRunsLearned.value = configLearningService.getRunCount(battleConfig.id)
+            }
         }
     }
 
