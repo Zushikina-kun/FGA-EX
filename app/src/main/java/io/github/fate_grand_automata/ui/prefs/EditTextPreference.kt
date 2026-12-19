@@ -31,7 +31,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.sp
 import io.github.fate_grand_automata.R
 import io.github.fate_grand_automata.prefs.core.Pref
@@ -46,6 +48,7 @@ fun PreferenceTextEditor(
     modifier: Modifier = Modifier,
     validate: (String) -> Boolean = { true },
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
+    visualTransformation: VisualTransformation = VisualTransformation.None,
 ) {
     var textFieldValue by remember(prefill) {
         mutableStateOf(
@@ -68,6 +71,7 @@ fun PreferenceTextEditor(
             .focusRequester(focusRequester),
         isError = !valid,
         keyboardOptions = keyboardOptions,
+        visualTransformation = visualTransformation,
         textStyle = TextStyle(MaterialTheme.colorScheme.onBackground, fontSize = 16.sp),
         colors = TextFieldDefaults.colors(
             focusedContainerColor = Color.Transparent,
@@ -125,6 +129,7 @@ fun Pref<String>.EditTextPreference(
     enabled: Boolean = true,
     summary: (String) -> String = { it },
     validate: (String) -> Boolean = { true },
+    password: Boolean = false,
 ) {
     var state by remember()
     var editing by remember { mutableStateOf(false) }
@@ -144,6 +149,8 @@ fun Pref<String>.EditTextPreference(
             },
             onCancel = { editing = false },
             keyboardOptions = keyboardOptions,
+            // A secret value like the GitHub PAT is typed and shown masked, never echoed back
+            visualTransformation = if (password) PasswordVisualTransformation() else VisualTransformation.None,
             modifier = modifier,
         )
     } else {

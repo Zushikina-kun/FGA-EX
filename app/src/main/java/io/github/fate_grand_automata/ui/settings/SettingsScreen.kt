@@ -38,6 +38,7 @@ import kotlinx.coroutines.launch
 fun SettingsScreen(
     vm: SettingsViewModel = viewModel(),
     downloadVm: DownloadSupportImagesViewModel = viewModel(),
+    gistBackupVm: GistBackupViewModel = viewModel(),
     navigateToFineTune: () -> Unit,
 ) {
     val pickDirectory = rememberLauncherForActivityResult(OpenDocTreePersistable()) {
@@ -47,6 +48,7 @@ fun SettingsScreen(
     SettingsContent(
         vm = vm,
         downloadVm = downloadVm,
+        gistBackupVm = gistBackupVm,
         goToFineTune = navigateToFineTune,
         pickDirectory = { pickDirectory.launch(Uri.EMPTY) },
     )
@@ -56,6 +58,7 @@ fun SettingsScreen(
 private fun SettingsContent(
     vm: SettingsViewModel,
     downloadVm: DownloadSupportImagesViewModel,
+    gistBackupVm: GistBackupViewModel,
     goToFineTune: () -> Unit,
     pickDirectory: () -> Unit,
 ) {
@@ -80,6 +83,7 @@ private fun SettingsContent(
                             when (it) {
                                 SettingsTab.Battle -> battleGroup(vm.prefsCore)
                                 SettingsTab.Storage -> storageGroup(vm, downloadVm, onPickDirectory = pickDirectory)
+                                SettingsTab.Backup -> backupGroup(vm, gistBackupVm)
                                 SettingsTab.Advanced -> advancedGroup(vm.prefsCore, goToFineTune = goToFineTune)
                                 SettingsTab.Llm -> llmGroup(vm.prefsCore)
                                 SettingsTab.History -> historyGroup(vm)
@@ -143,6 +147,7 @@ private fun ScrollDownButton(listState: LazyListState, modifier: Modifier = Modi
 private enum class SettingsTab {
     Battle,
     Storage,
+    Backup,
     Advanced,
     Llm,
     History,
@@ -152,6 +157,7 @@ private enum class SettingsTab {
         get() = when (this) {
             Battle -> R.string.p_script_mode_battle
             Storage -> R.string.p_storage
+            Backup -> R.string.p_backup_restore
             Advanced -> R.string.p_advanced
             Llm -> R.string.p_llm_settings
             History -> R.string.p_battle_history

@@ -735,4 +735,23 @@ If your FGO version isn't recognized or runs inside an app cloner, select your s
     <string name="p_start_turn">Start Turn</string>
     <string name="p_start_wave_turn_group">Start at Wave / Turn</string>
     <string name="p_start_wave_turn_summary">Skip to a specific wave and turn at the start of the first run. Useful for resuming a partially completed node.</string>
+
+    <!-- Backup & Restore (GitHub Gist) -->
+    <string name="p_backup_restore">Backup &amp; Restore</string>
+    <string name="p_backup_github_pat">GitHub Access Token</string>
+    <string name="p_backup_github_pat_hint">A GitHub PAT with the gist scope</string>
+    <string name="p_backup_gist_id">Gist ID</string>
+    <string name="p_backup_gist_id_hint">Filled in automatically after the first backup</string>
+    <string name="p_backup_now">Backup Now</string>
+    <string name="p_backup_now_summary">"Upload every battle config to a secret GitHub Gist as fga-ex-configs.json"</string>
+    <string name="p_backup_progress">Backing up battle configs…</string>
+    <string name="p_backup_success">Backed up %1$d battle config(s)</string>
+    <string name="p_backup_error">Backup failed: %1$s</string>
+    <string name="p_restore_now">Restore Now</string>
+    <string name="p_restore_now_summary">"Download the battle configs from the Gist and apply them"</string>
+    <string name="p_restore_progress">Restoring battle configs…</string>
+    <string name="p_restore_success">Restored %1$d battle config(s)</string>
+    <string name="p_restore_error">Restore failed: %1$s</string>
+    <string name="p_backup_last">Last Backup</string>
+    <string name="p_backup_never">Never backed up</string>
 </resources>

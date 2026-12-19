@@ -211,6 +211,7 @@ private fun FgaNavDisplay(
                 SettingsScreen(
                     vm = hiltViewModel(),
                     downloadVm = hiltViewModel(),
+                    gistBackupVm = hiltViewModel(),
                     navigateToFineTune = { backStack.add(Route.FineTune) },
                 )
             }
