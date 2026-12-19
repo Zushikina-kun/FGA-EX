@@ -54,11 +54,15 @@ class LlmClient(
             "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"
         private const val OR_REFERER = "https://github.com/Fate-Grand-Automata/FGA"
         private const val OR_TITLE = "FGA-EX"
-        private const val MAX_RETRIES = 12
+
+        // Try every provider in the chain — no artificial cap
+        private const val MAX_PROVIDERS = 20
 
         /** Full provider chain — each entry is (url, apiKey, modelName).
          *  Priority: OR free models → Gemini (highest quota first) → Groq.
-         *  All model IDs verified against official docs and SmartSpend production. */
+         *  Gemini IDs: verified from aistudio.google.com/docs/models (Dec 2026).
+         *  Groq IDs: verified from SmartSpend production account (Sep 2026).
+         *  llama-3.3-70b-versatile and similar LLaMA IDs were RETIRED from Groq Feb-Aug 2026. */
         private fun buildChain(
             orKey: String,
             geminiKey: String,
@@ -72,15 +76,23 @@ class LlmClient(
                 chain += Triple(OR_URL, orKey, "nvidia/nemotron-3.5-lightning:free")
             }
             if (geminiKey.isNotEmpty()) {
-                chain += Triple(GEMINI_URL, geminiKey, "gemini-2.0-flash")
-                chain += Triple(GEMINI_URL, geminiKey, "gemini-2.0-flash-lite")
+                // Ordered by free-tier RPD: 500/day first, then 20/day
+                // IDs from https://aistudio.google.com/docs/models
+                chain += Triple(GEMINI_URL, geminiKey, "gemini-3.5-flash-lite") // 500 RPD free
+                chain += Triple(GEMINI_URL, geminiKey, "gemini-3.1-flash-lite") // 500 RPD free
+                chain += Triple(GEMINI_URL, geminiKey, "gemini-3.8-flash") // 20 RPD free
+                chain += Triple(GEMINI_URL, geminiKey, "gemini-3.6-flash") // 20 RPD free
+                chain += Triple(GEMINI_URL, geminiKey, "gemini-4-hydrogen") // 20 RPD free
             }
             if (groqKey.isNotEmpty()) {
-                chain += Triple(GROQ_URL, groqKey, "llama-3.3-70b-versatile")
-                chain += Triple(GROQ_URL, groqKey, "qwen-qwq-32b")
-                chain += Triple(GROQ_URL, groqKey, "gemma2-9b-it")
-                chain += Triple(GROQ_URL, groqKey, "compound-beta")
-                chain += Triple(GROQ_URL, groqKey, "compound-beta-mini")
+                // Verified against SmartSpend production account Sep 2026.
+                // LLaMA models (llama-3.3-70b-versatile etc.) RETIRED from Groq Feb-Aug 2026.
+                chain += Triple(GROQ_URL, groqKey, "openai/gpt-oss-120b") // 1,000 RPD
+                chain += Triple(GROQ_URL, groqKey, "openai/gpt-oss-20b") // 1,000 RPD
+                chain += Triple(GROQ_URL, groqKey, "qwen/qwen3.6-27b") // 1,000 RPD
+                chain += Triple(GROQ_URL, groqKey, "qwen/qwen3.8-27b") // 1,000 RPD
+                chain += Triple(GROQ_URL, groqKey, "groq/compound") // 250 RPD
+                chain += Triple(GROQ_URL, groqKey, "groq/compound-mini") // 250 RPD
             }
             return chain
         }
@@ -116,7 +128,7 @@ class LlmClient(
         }
 
         var lastError: LlmException? = null
-        for ((url, key, model) in chain.take(MAX_RETRIES + 1)) {
+        for ((url, key, model) in chain.take(MAX_PROVIDERS)) {
             try {
                 return doRequest(url, key, model, systemPrompt, userPrompt, maxTokens)
             } catch (e: LlmException) {
