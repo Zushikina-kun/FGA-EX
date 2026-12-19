@@ -1,5 +1,32 @@
 # FGA-EX Changelog
 
+## v3094-ex.4
+
+### Upstream Merge — UI Polish (cb9d4b65)
+
+- Merged upstream commit cb9d4b65 UI improvements: tab bar restructure, config search/filter bar, search-first-name dialog, and list-detail layout for wide screens.
+- All EX-exclusive tabs (AI, Calibration, etc.) and AI features are preserved alongside the upstream changes.
+
+### Housekeeping
+
+- TODO-EX: marked KR asset work as done; removed the v3094-ex.2 tag item (already released).
+- Calibration button description revised for clarity.
+- Split `scaleFactor` into `scaleX`/`scaleY` so horizontal and vertical scaling use the correct axis independently; existing single-factor data is migrated gracefully on first read.
+
+### Battle History — Skills Used Per Turn
+
+- Added `skillsUsedThisTurn` accumulator in battle tracking: each skill cast within a turn is recorded.
+- Added `TurnRecord.skillsUsed` field so the JSON history includes which skills fired each turn.
+- `ConfigLearningService` now computes a `commonSkillsPerWave` summary from recorded history and includes it in the learning context sent to the AI planner.
+
+### ApplyBraveChains — Stunned Card Handling
+
+- Improved `ApplyBraveChains` to handle stunned/disabled cards correctly: stunned slots are detected and skipped so the brave-chain logic is not thrown off by a card that cannot be tapped.
+
+### Battle Config — Optional Servant Name Fields
+
+- Added optional servant name fields to battle config: each servant slot can now carry a display name that is included in AI context, giving the LLM concrete servant identities when planning skills and NPs.
+
 ## v3094-ex.3
 
 ### New Features

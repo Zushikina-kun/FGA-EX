@@ -1,0 +1,7 @@
+{
+  "verdict": "APPROVED",
+  "findings": [
+    "Format change to npCardTypes values not fully traced — enrichNpDescription now always appends \"NP\" to the raw CardTypeEnum.name, changing the format from \"Buster\" to \"BusterNP\" even for the name-empty path. The two updated AiTurnPlannerTest expectations confirm the test suite is consistent, but any AI prompt-builder or external consumer that parses these strings by exact value (e.g. switching on \"Buster\") will silently receive a non-matching token. Confirm no other code paths pattern-match on the old bare enum name format. (confidence: possible)"
+  ],
+  "reviewDoc": "c:\\xampp\\htdocs\\FGA-EX\\.agents\\tasks\\fga-ex-cleanup-2025-07-14\\group5-review.md"
+}

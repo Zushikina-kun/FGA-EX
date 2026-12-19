@@ -1,0 +1,7 @@
+{
+  "verdict": "APPROVED",
+  "findings": [
+    "servant name fields task spec item — The task description mentions 'EX servant name fields' among items to verify in BattleConfigScreen, but no such fields exist in the codebase. Possible the spec refers to preferredServants support selection (present in SupportGroup.kt), or those fields were never added. Worth confirming the terminology in the task spec before treating this as a gap."
+  ],
+  "reviewDoc": "c:\\xampp\\htdocs\\FGA-EX\\.agents\\tasks\\fga-ex-cleanup-2025-07-14\\group1-review.md"
+}
