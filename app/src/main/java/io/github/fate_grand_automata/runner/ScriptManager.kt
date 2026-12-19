@@ -37,6 +37,7 @@ import io.github.fate_grand_automata.ui.launcher.ScriptLauncherResponse
 import io.github.fate_grand_automata.ui.runner.ScriptRunnerUIState
 import io.github.fate_grand_automata.ui.runner.ScriptRunnerUIStateHolder
 import io.github.fate_grand_automata.ui.support_img_namer.showSupportImageNamer
+import io.github.fate_grand_automata.util.BattleHistoryManager
 import io.github.fate_grand_automata.util.FakedComposeView
 import io.github.fate_grand_automata.util.ImageLoader
 import io.github.fate_grand_automata.util.KnownException
@@ -77,6 +78,7 @@ class ScriptManager @Inject constructor(
     @param:ServiceCoroutineScope private val scope: CoroutineScope,
     private val launcherResponseHandler: ScriptLauncherResponseHandler,
     private val shizukuConnection: ShizukuConnection,
+    private val battleHistoryManager: BattleHistoryManager,
 ) {
     var scriptState: ScriptState = ScriptState.Stopped
         private set
@@ -257,6 +259,16 @@ class ScriptManager @Inject constructor(
                 if (e.reason !is AutoBattle.ExitReason.Abort) {
                     messages.notify(scriptExitedString)
                 }
+
+                // Record this run to battle history (tolerant: failures are logged, not rethrown)
+                battleHistoryManager.record(
+                    configName = preferences.selectedBattleConfig.name,
+                    duration = e.state.totalTime,
+                    reason = e.reason,
+                    wavesCleared = e.state.currentWave,
+                    runsCompleted = e.state.timesRan,
+                    materials = e.state.materials,
+                )
 
                 showBattleExit(service, e)
             }

@@ -222,4 +222,10 @@ class StorageProvider @Inject constructor(val prefsCore: PrefsCore, @param:Appli
     override fun createNoMediaFile() {
         supportImageFolder.getOrCreateFile(".nomedia")
     }
+
+    private val historyFolderName = "history"
+
+    fun getOrCreateHistoryDir() = dirRoot.getOrCreateDir(historyFolderName)
+
+    fun findHistoryDir() = dirRoot?.findFile(historyFolderName)?.takeIf { it.isDirectory }
 }

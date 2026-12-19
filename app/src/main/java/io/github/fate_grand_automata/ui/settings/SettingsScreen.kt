@@ -71,6 +71,7 @@ private fun SettingsContent(vm: SettingsViewModel, goToFineTune: () -> Unit, pic
                                 SettingsTab.Storage -> storageGroup(vm, onPickDirectory = pickDirectory)
                                 SettingsTab.Advanced -> advancedGroup(vm.prefsCore, goToFineTune = goToFineTune)
                                 SettingsTab.Llm -> llmGroup(vm.prefsCore)
+                                SettingsTab.History -> historyGroup(vm)
                             }
                         }
                         .entries
@@ -133,6 +134,7 @@ private enum class SettingsTab {
     Storage,
     Advanced,
     Llm,
+    History,
     ;
 
     val stringRes
@@ -141,5 +143,6 @@ private enum class SettingsTab {
             Storage -> R.string.p_storage
             Advanced -> R.string.p_advanced
             Llm -> R.string.p_llm_settings
+            History -> R.string.p_battle_history
         }
 }
