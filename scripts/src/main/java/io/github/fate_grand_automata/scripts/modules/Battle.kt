@@ -257,10 +257,6 @@ class Battle @Inject constructor(
         // Collect a TurnRecord for passive learning. Wrapped in try/catch so history
         // collection can NEVER break a farming run.
         try {
-            val skillsUsed: List<String> = when {
-                prefs.useAiAutoMode -> listOf("ai_auto")
-                else -> emptyList()
-            }
             val npsFired: List<String> = npUsage.nps.map { it.toString() }
             val cardsChosen: List<String> = cards.map { it.card.toString() }
             val cardAffinities: List<String> = cards.map { it.affinity.name }
@@ -268,11 +264,9 @@ class Battle @Inject constructor(
                 TurnRecord(
                     wave = state.stage,
                     turn = state.turn,
-                    skillsUsed = skillsUsed,
                     npsFired = npsFired,
                     cardsChosen = cardsChosen,
                     cardAffinities = cardAffinities,
-                    completedCleanly = true,
                 ),
             )
         } catch (e: Exception) {

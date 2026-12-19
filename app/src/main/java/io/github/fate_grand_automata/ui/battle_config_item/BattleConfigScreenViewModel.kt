@@ -4,6 +4,7 @@ import android.content.Context
 import android.net.Uri
 import android.widget.Toast
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
@@ -17,8 +18,12 @@ import io.github.fate_grand_automata.prefs.core.PrefsCore
 import io.github.fate_grand_automata.scripts.prefs.IPreferences
 import io.github.fate_grand_automata.ui.skill_maker.SkillMakerModel
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import timber.log.Timber
 import java.io.OutputStream
@@ -111,9 +116,26 @@ class BattleConfigScreenViewModel @AssistedInject constructor(
             prefs.llm.llmGroqKey.isNotBlank() ||
             prefs.llm.llmCustomUrl.isNotBlank()
 
-    /** Number of runs recorded for this config; used for the AI learning badge. */
-    val aiRunsLearned: Int
-        get() = configLearningService.getRunCount(battleConfig.id)
+    /**
+     * Number of runs recorded for this config; exposed as a StateFlow so Compose re-reads it
+     * whenever the count changes (e.g. after a run completes). Loaded on Dispatchers.IO to
+     * avoid blocking the UI thread with SAF file I/O.
+     */
+    private val _aiRunsLearned = MutableStateFlow(0)
+    val aiRunsLearned: StateFlow<Int> = _aiRunsLearned.asStateFlow()
+
+    init {
+        viewModelScope.launch(Dispatchers.IO) {
+            _aiRunsLearned.value = configLearningService.getRunCount(battleConfig.id)
+        }
+    }
+
+    /** Refreshes the run-count badge; call after a run completes to keep the badge current. */
+    fun refreshAiRunsLearned() {
+        viewModelScope.launch(Dispatchers.IO) {
+            _aiRunsLearned.value = configLearningService.getRunCount(battleConfig.id)
+        }
+    }
 
     suspend fun generateSkillCommand(nlDescription: String): String = withContext(Dispatchers.IO) {
         val llmPrefs = prefs.llm

@@ -310,7 +310,7 @@ private fun CommandCard(
                 summary = stringResource(R.string.p_ai_card_picker_summary),
             )
 
-            val aiRunsLearned = vm.aiRunsLearned
+            val aiRunsLearned by vm.aiRunsLearned.collectAsState()
             if (aiRunsLearned > 0) {
                 HorizontalDivider()
 

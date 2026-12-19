@@ -14,6 +14,12 @@ class ConfigLearningService @Inject constructor(private val battleHistoryManager
     /**
      * Returns a compact learning summary for [configId], or null when fewer than 2
      * runs have been recorded (not enough data to be meaningful).
+     *
+     * Note: this reads the history file synchronously. Call on a background thread
+     * (e.g. via Dispatchers.IO). Within a @ScriptScope component the context is captured
+     * once at construction time and stays fixed for that run; it refreshes between runs
+     * because @ScriptScope is recreated per run. Within a single multi-run session the
+     * first run always uses context from before that session started.
      */
     fun getSummary(configId: String): String? {
         if (configId.isBlank()) return null
@@ -23,10 +29,7 @@ class ConfigLearningService @Inject constructor(private val battleHistoryManager
             if (entries.size < 2) return null
 
             val total = entries.size
-            val cleanRuns = entries.count { e ->
-                e.exitReason == "LimitRuns(${e.runsCompleted})" ||
-                    isCleanExit(e.exitReason)
-            }
+            val cleanRuns = entries.count { e -> isCleanExit(e.exitReason) }
             val successRate = if (total > 0) cleanRuns.toFloat() / total else 0f
 
             val avgDuration = if (total > 0) entries.map { it.durationSeconds }.average().toFloat() else 0f

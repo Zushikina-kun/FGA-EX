@@ -33,6 +33,8 @@ import io.github.lib_automata.GestureService
 import io.github.lib_automata.OcrService
 import io.github.lib_automata.PlatformImpl
 import io.github.lib_automata.dagger.ScriptScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.runBlocking
 import javax.inject.Provider
 
 @Module
@@ -73,7 +75,9 @@ abstract class ScriptsModule {
                 customUrl = llmPrefs.llmCustomUrl,
             )
             return if (ScriptsModuleGating.shouldUseAiCardPicker(hasKey, prefs.selectedBattleConfig.useAiCardPicker)) {
-                val learningContext = configLearningService.getSummary(prefs.selectedBattleConfig.id)
+                val learningContext = runBlocking(Dispatchers.IO) {
+                    configLearningService.getSummary(prefs.selectedBattleConfig.id)
+                }
                 AiCardPicker(
                     LlmClient(
                         openRouterKey = llmPrefs.llmOpenRouterKey,
@@ -116,7 +120,9 @@ abstract class ScriptsModule {
                 customUrl = llmPrefs.llmCustomUrl,
             )
             return if (ScriptsModuleGating.shouldUseAiSkillAdvisor(hasKey, prefs.useAiSkillFallback)) {
-                val learningContext = configLearningService.getSummary(prefs.selectedBattleConfig.id)
+                val learningContext = runBlocking(Dispatchers.IO) {
+                    configLearningService.getSummary(prefs.selectedBattleConfig.id)
+                }
                 AiSkillAdvisor(
                     LlmClient(
                         openRouterKey = llmPrefs.llmOpenRouterKey,
@@ -162,7 +168,9 @@ abstract class ScriptsModule {
                     prefs.useAiAutoMode,
                 )
             ) {
-                val learningContext = configLearningService.getSummary(prefs.selectedBattleConfig.id)
+                val learningContext = runBlocking(Dispatchers.IO) {
+                    configLearningService.getSummary(prefs.selectedBattleConfig.id)
+                }
                 AiTurnPlanner(
                     LlmClient(
                         openRouterKey = llmPrefs.llmOpenRouterKey,

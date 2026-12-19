@@ -1,0 +1,12 @@
+{
+  "verdict": "CHANGES_REQUESTED",
+  "findings": [
+    "Badge never updates — aiRunsLearned is a plain get() property; Compose reads it once at composition time. Convert it to a StateFlow<Int> (or wrap in produceState) so the badge refreshes after a run completes.",
+    "File I/O on composition/DI thread — countForConfig and readLastForConfig parse the whole JSONL file synchronously. The ViewModel reads this in the Compose composition pass; the three @Provides methods call getSummary() at DI construction. Both paths need Dispatchers.IO.",
+    "Learning context is stale after the first run — getSummary() is called once per @ScriptScope instance. Within a multi-run session (100+ runs), the AI sees context from before the session started for every run after the first. Document or fix this.",
+    "skillsUsed captures mode, not actions — the field always contains [\"ai_auto\"] or []. Actual executed skill tokens are not captured. Populate the field with real data or remove it from the schema until it carries meaningful signal.",
+    "completedCleanly is always true — the field is hardcoded at every call site; there is no code path that ever records false. Remove the field or add a failure record path in the catch block.",
+    "isCleanExit double-counts LimitRuns — the top-level exitReason == \"LimitRuns(...)\" exact-match condition is a strict subset of isCleanExit's startsWith(\"LimitRuns\") check, making the first clause dead code. Simplify by removing the redundant condition."
+  ],
+  "reviewDoc": "c:\\xampp\\htdocs\\FGA-EX\\.agents\\tasks\\ai-auto-mode-optionBC\\option-c-review.md"
+}

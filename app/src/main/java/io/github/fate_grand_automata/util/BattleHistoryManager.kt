@@ -18,11 +18,9 @@ import kotlin.time.Duration
 data class TurnRecordEntry(
     val wave: Int,
     val turn: Int,
-    val skillsUsed: List<String> = emptyList(),
     val npsFired: List<String> = emptyList(),
     val cardsChosen: List<String> = emptyList(),
     val cardAffinities: List<String> = emptyList(),
-    val completedCleanly: Boolean = true,
 )
 
 @Serializable
@@ -76,11 +74,9 @@ class BattleHistoryManager @Inject constructor(private val storageProvider: Stor
                     TurnRecordEntry(
                         wave = r.wave,
                         turn = r.turn,
-                        skillsUsed = r.skillsUsed,
                         npsFired = r.npsFired,
                         cardsChosen = r.cardsChosen,
                         cardAffinities = r.cardAffinities,
-                        completedCleanly = r.completedCleanly,
                     )
                 },
             )
