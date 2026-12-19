@@ -204,4 +204,7 @@ class BattleConfigCore(val id: String, val context: Context) {
     val useAiCardPicker = maker.bool("use_ai_card_picker")
 
     val skipBattleIntro = maker.bool("skip_battle_intro", true)
+
+    val startWave = maker.int("start_wave", 0)
+    val startTurn = maker.int("start_turn", 0)
 }

@@ -222,6 +222,7 @@ private fun BattleConfigContent(
                                 modifier = cardModifier,
                             )
                             ShuffleCardsGroup(config, cardModifier)
+                            StartWaveTurnGroup(config, cardModifier)
                         }
                     }
                 } else {
@@ -241,6 +242,7 @@ private fun BattleConfigContent(
                             )
                         }
                         item { ShuffleCardsGroup(config, cardModifier) }
+                        item { StartWaveTurnGroup(config, cardModifier) }
                     }
                 }
             }

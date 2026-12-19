@@ -67,6 +67,7 @@ class BattleFallbackTest {
 
     private fun expectNormalAttackFlow() {
         every { skillSpam.spamSkills() } just Runs
+        every { card.allSlotsCoveredByNps(any()) } returns false
         every { card.readCommandCards() } returns emptyList()
         every { card.clickCommandCards(any(), any()) } just Runs
     }

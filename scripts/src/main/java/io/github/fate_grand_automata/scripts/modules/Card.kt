@@ -119,7 +119,27 @@ class Card @Inject constructor(
         ).map { it.card }
     }
 
+    /**
+     * Returns true when scripted + spam NPs cover all 3 card slots and there are no face cards
+     * to pick before them. In that case [clickCommandCards] skips [pickCards]/[CardParser.parse].
+     */
+    fun allSlotsCoveredByNps(npUsage: NPUsage): Boolean {
+        val allNps = npUsage.nps + spamNps
+        return npUsage.cardsBeforeNP == 0 && allNps.size >= 3
+    }
+
     fun clickCommandCards(cards: List<ParsedCard>, npUsage: NPUsage) {
+        val allNps = npUsage.nps + spamNps
+
+        // When NPs cover all 3 card slots there are no face-card slots to fill,
+        // so skip pickCards() (which would invoke CardParser.parse()) entirely.
+        if (npUsage.cardsBeforeNP == 0 && allNps.size >= 3) {
+            val npsToClick = allNps.take(3)
+            messages.log(ScriptLog.ClickingNPs(npsToClick.toSet()))
+            npsToClick.forEach { caster.use(it) }
+            return
+        }
+
         val pickedCards = pickCards(cards, npUsage)
             .take(3)
 

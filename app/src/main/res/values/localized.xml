@@ -721,4 +721,10 @@ If your FGO version isn't recognized or runs inside an app cloner, select your s
     <!-- Skip Battle Intro -->
     <string name="p_skip_battle_intro">Skip Battle Intro</string>
     <string name="p_skip_battle_intro_summary">Tap the screen to skip the raid/quest opening cutscene after selecting support. Saves 1–4 seconds per run on nodes with skippable intros.</string>
+
+    <!-- Start at Wave/Turn -->
+    <string name="p_start_wave">Start Wave</string>
+    <string name="p_start_turn">Start Turn</string>
+    <string name="p_start_wave_turn_group">Start at Wave / Turn</string>
+    <string name="p_start_wave_turn_summary">Skip to a specific wave and turn at the start of the first run. Useful for resuming a partially completed node.</string>
 </resources>

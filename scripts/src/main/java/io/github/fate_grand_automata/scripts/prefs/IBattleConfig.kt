@@ -42,6 +42,9 @@ interface IBattleConfig {
 
     val skipBattleIntro: Boolean
 
+    val startWave: Int
+    val startTurn: Int
+
     fun export(): Map<String, *>
 
     fun import(map: Map<String, *>)

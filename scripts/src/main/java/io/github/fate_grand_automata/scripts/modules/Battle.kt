@@ -34,6 +34,13 @@ class Battle @Inject constructor(
         state.markStartTime()
 
         resetState()
+
+        // Seed stage/turn counters on the very first run so the script starts at the
+        // configured wave and turn. The flag inside applyStartOffset ensures this only
+        // fires once even if init is never called again.
+        if (state.runs == 0) {
+            state.applyStartOffset(battleConfig.startWave, battleConfig.startTurn)
+        }
     }
 
     fun resetState() {
@@ -68,6 +75,15 @@ class Battle @Inject constructor(
         prefs.waitBeforeCards.wait()
 
         return card.readCommandCards()
+    }
+
+    private fun clickAttackWithoutRead() {
+        locations.battle.attackClick.click()
+
+        // Wait for Attack button to disappear
+        locations.battle.screenCheckRegion.waitVanish(images[Images.BattleScreen], 5.seconds)
+
+        prefs.waitBeforeCards.wait()
     }
 
     fun performBattle() {
@@ -123,9 +139,15 @@ class Battle @Inject constructor(
         }
         skillSpam.spamSkills()
 
-        val cards = clickAttack()
-            .takeUnless { shouldShuffle(it, npUsage) }
-            ?: shuffleCards()
+        val cards = if (card.allSlotsCoveredByNps(npUsage)) {
+            // All 3 slots are covered by NPs — skip the card read and face-card parse entirely.
+            clickAttackWithoutRead()
+            emptyList()
+        } else {
+            clickAttack()
+                .takeUnless { shouldShuffle(it, npUsage) }
+                ?: shuffleCards()
+        }
 
         card.clickCommandCards(cards, npUsage)
 
@@ -162,7 +184,7 @@ class Battle @Inject constructor(
     private fun onTurnStarted() = useSameSnapIn {
         stageTracker.checkCurrentStage()
 
-        state.nextTurn()
+        state.nextTurnWithOffset()
 
         if (battleConfig.autoChooseTarget) {
             autoChooseTarget.choose()

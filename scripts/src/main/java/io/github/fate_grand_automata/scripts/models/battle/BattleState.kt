@@ -76,5 +76,49 @@ class BattleState @Inject constructor() : AutoCloseable {
 
     fun nextRun() = ++runs
 
+    private var startOffsetApplied = false
+    private var pendingTurnSeed = 0
+
+    /**
+     * Seeds the stage/turn counters so the script behaves as if [startWave] waves and
+     * [startTurn] turns have already elapsed. Only takes effect once per [BattleState]
+     * lifetime (i.e. for the first run), so subsequent runs of a multi-run session always
+     * start at wave 1 / turn 1.
+     *
+     * Both values are 0-based (0 = no skip). Calling with (0, 0) is a no-op.
+     *
+     * Implementation note: RunState resets `turn` to -1 each time stage advances, so we
+     * cannot seed turns before stage changes. Instead we store [pendingTurnSeed] and apply
+     * it on the first [nextTurn] call, which happens right after [nextStage] in
+     * [onTurnStarted].
+     */
+    fun applyStartOffset(startWave: Int, startTurn: Int) {
+        if (startOffsetApplied) return
+        startOffsetApplied = true
+
+        // Each nextStage() increments stage by 1; the first checkCurrentStage() will add one
+        // more, so we pre-seed (startWave) extra increments so that first call lands on
+        // stage index startWave.
+        repeat(startWave) { runState.nextStage() }
+
+        // Because nextStage() resets turn to -1, we cannot call nextTurn() now.
+        // Store the seed and apply it in nextTurnWithOffset() below.
+        pendingTurnSeed = startTurn
+    }
+
+    /**
+     * Called by [Battle.onTurnStarted] instead of the raw [nextTurn].
+     * On the very first call it also advances by [pendingTurnSeed] extra turns so that
+     * the script appears to start at the configured turn within the configured wave.
+     */
+    fun nextTurnWithOffset(): Int {
+        val current = runState.nextTurn()
+        if (pendingTurnSeed > 0) {
+            repeat(pendingTurnSeed) { runState.nextTurn() }
+            pendingTurnSeed = 0
+        }
+        return current
+    }
+
     override fun close() = runState.close()
 }

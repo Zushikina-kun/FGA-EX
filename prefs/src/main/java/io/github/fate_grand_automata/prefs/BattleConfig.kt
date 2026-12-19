@@ -50,6 +50,9 @@ internal class BattleConfig(override val id: String, prefsCore: PrefsCore) : IBa
 
     override val skipBattleIntro by prefs.skipBattleIntro
 
+    override val startWave by prefs.startWave
+    override val startTurn by prefs.startTurn
+
     override var spam by prefs.spam
 
     override fun export(): Map<String, *> = prefs.export()
