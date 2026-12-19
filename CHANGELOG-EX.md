@@ -1,5 +1,23 @@
 # FGA-EX Changelog
 
+## v3094-ex.3
+
+### New Features
+- **AI Auto Mode**: LLM turn planner replacing AutoSkill — per-turn AI skill/NP decisions with FGO knowledge base, gated on configured LLM keys
+- **Tier 1 servant NP types**: NP card type context (Buster/Arts/Quick) fed to AI card picker and planner
+- **Tier 2 cooldown tracking**: SkillCooldownTracker records per-token cooldowns, filters available skills for AI prompts; global turn counter for accurate cross-wave tracking
+- **Option C passive learning**: Per-turn battle history recording; ConfigLearningService computes success rate, NP fire rates, anomaly rate; learning context prepended to AI prompts; "AI: X runs learned" badge in BattleConfigScreen
+- **Option B calibration stubs**: CalibrationData, CalibrationService (scales from 720p reference), NpGaugeReader; Settings → Advanced "AI Screen Calibration" section with confirmation dialog
+- **Knowledge base expansion**: 885-line fgo_farming_meta.json wired into AI planner system prompt
+
+### Bug Fixes
+- Fix ScriptAbortException/BattleExitException being swallowed in AI Auto Mode planner catch block
+- Fix planner null return degrading silently to skill-less/NP-less turns — now falls back to configured AutoSkill
+- Fix final-wave detection disagreement between AiTurnPlanner and AiCardPicker
+- Fix cooldown turn index encoding (replace stage*10+turn with global monotonic counter)
+- Fix SkillSpam casts bypassing cooldown tracker
+- Fix AI availability prompt blocking NP/command-spell tokens
+
 ## v3094-ex.2
 
 ### Support Image Packs
