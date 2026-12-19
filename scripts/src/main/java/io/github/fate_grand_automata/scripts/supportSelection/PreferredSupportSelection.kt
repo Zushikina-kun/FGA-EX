@@ -18,6 +18,7 @@ class PreferredSupportSelection @Inject constructor(
     private val servantSelection: ServantSelection,
     private val ceSelection: CESelection,
     private val friendSelection: FriendSelection,
+    private val npLevelChecker: SupportSelectionNpLevelChecker,
 ) : SupportSelectionProvider,
     IFgoAutomataApi by api {
     private val servants = supportPrefs.preferredServants
@@ -88,7 +89,8 @@ class PreferredSupportSelection @Inject constructor(
             (!supportPrefs.grandServant || grandChecker.isGrand(bounds)) &&
             servantSelection.check(servants, bounds) &&
             ceSelection.check(ces, bounds) &&
-            (!supportPrefs.friendsOnly || friendSelection.check(friendNames, bounds))
+            (!supportPrefs.friendsOnly || friendSelection.check(friendNames, bounds)) &&
+            npLevelChecker.check(bounds)
         ) {
             bounds.region
         } else {

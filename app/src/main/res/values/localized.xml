@@ -113,6 +113,8 @@ Skills"</string>
     <string name="p_battle_config_support_mlb">"Max-limit broken"</string>
     <string name="p_battle_config_support_mlb_fallback">"MLB CE Fallback"</string>
     <string name="p_battle_config_support_mlb_fallback_summary">"If no MLB CE is found, retry without the MLB requirement."</string>
+    <string name="p_battle_config_support_prefer_min_np_level">"Min NP Level"</string>
+    <string name="p_battle_config_support_prefer_min_np_level_summary">"Skip preferred supports whose NP level is below this. 0 accepts any NP level. Reading the NP badge is not available yet, so this has no effect until NP level detection is added."</string>
     <string name="p_battle_config_support_friend_names">"Friend names"</string>
     <string name="p_battle_config_support_friends_only">"Friends Only"</string>
     <string name="p_battle_config_support_friend_name_hint">"Friend name images can be added using 'Support Image Maker' script"</string>

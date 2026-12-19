@@ -42,6 +42,7 @@ class SupportSelectionTest {
         every { supportPrefs.alsoCheckAll } returns alsoCheckAll
         every { supportPrefs.supportClass } returns supportClass
         every { supportPrefs.mlbFallback } returns false
+        every { supportPrefs.preferMinNpLevel } returns 0
 
         val connectionRetry = mockk<ConnectionRetry>()
         every { connectionRetry.needsToRetry() } returns needToRetry

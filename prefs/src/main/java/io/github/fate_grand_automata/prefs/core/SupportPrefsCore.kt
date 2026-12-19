@@ -9,6 +9,7 @@ class SupportPrefsCore(maker: PrefMaker) {
     val preferredServants = maker.stringSet("support_pref_servant_list")
     val mlb = maker.bool("support_pref_ce_mlb")
     val mlbFallback = maker.bool("support_pref_ce_mlb_fallback")
+    val preferMinNpLevel = maker.stringAsInt("support_pref_prefer_min_np_level")
     val preferredCEs = maker.stringSet("support_pref_ce_list")
     val friendsOnly = maker.bool("support_friends_only")
 

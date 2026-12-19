@@ -9,6 +9,12 @@ interface ISupportPreferences {
     val preferredServants: List<String>
     val mlb: Boolean
     val mlbFallback: Boolean
+
+    /**
+     * Minimum NP level (1-5) a preferred support servant must have for the entry to stay
+     * selectable. 0 means no minimum: entries are never filtered on NP level.
+     */
+    val preferMinNpLevel: Int
     val preferredCEs: List<String>
     val friendsOnly: Boolean
     val selectionMode: SupportSelectionModeEnum

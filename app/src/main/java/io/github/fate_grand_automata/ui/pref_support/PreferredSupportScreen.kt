@@ -122,6 +122,12 @@ private fun PreferredSupport(config: SupportPrefsCore, vm: SupportViewModel) {
                             title = stringResource(R.string.p_battle_config_support_max_ascended),
                         )
 
+                        config.preferMinNpLevel.ListPreference(
+                            title = stringResource(R.string.p_battle_config_support_prefer_min_np_level),
+                            entries = (0..5).associateWith { it.toString() },
+                            summary = stringResource(R.string.p_battle_config_support_prefer_min_np_level_summary),
+                        )
+
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
                             modifier = Modifier.padding(16.dp),
