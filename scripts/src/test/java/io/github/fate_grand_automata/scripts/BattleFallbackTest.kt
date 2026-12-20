@@ -201,4 +201,30 @@ class BattleFallbackTest {
 
         assertThat(capturedNp.captured).isEqualTo(plannerNpUsage)
     }
+
+    @Test
+    fun `when useAiAutoMode true and useSpamV2 true, AI Auto Mode takes priority and autoSkill is not called`() {
+        // Both flags on: the AI Auto Mode if-branch runs — autoSkill.execute() is never called,
+        // and the planner fires exactly once (from AI Auto Mode, not Spam V2).
+        val prefs = basePrefs(useSpamV2 = true, useAiAutoMode = true)
+        val autoSkill = mockk<AutoSkill>()
+        val card = baseCard()
+        val skillSpam = baseSkillSpam()
+        val battleConfig = mockk<IBattleConfig>(relaxed = true)
+
+        every { battleConfig.maxWaves } returns 3
+
+        val plannerCommand = AutoSkillCommand.parse("a1")
+        val planner = mockk<IAiTurnPlanner>()
+        every { planner.planTurn(any(), any(), any(), any(), any(), any(), any()) } returns plannerCommand
+        every { autoSkill.executeCommand(any(), any(), any(), any()) } returns NPUsage.none
+
+        buildBattle(planner, prefs, autoSkill, card, skillSpam, battleConfig).performBattle()
+
+        // AI Auto Mode branch: planner called exactly once, autoSkill.execute() never called.
+        verify(exactly = 1) { planner.planTurn(any(), any(), any(), any(), any(), any(), any()) }
+        verify(exactly = 0) { autoSkill.execute(any(), any()) }
+        // executeCommand called once (from AI Auto Mode planner result).
+        verify(exactly = 1) { autoSkill.executeCommand(any(), any(), any(), any()) }
+    }
 }

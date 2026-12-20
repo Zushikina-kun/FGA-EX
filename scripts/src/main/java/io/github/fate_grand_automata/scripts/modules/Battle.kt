@@ -40,6 +40,9 @@ class Battle @Inject constructor(
     /** Consecutive turns the AI Auto Mode planner returned null; reset on the first success. */
     private var aiPlannerNullStreak = 0
 
+    /** Consecutive Spam V2 turns where the planner returned null; reset on first success. */
+    private var spamV2PlannerNullStreak = 0
+
     /** Per-turn records accumulated during this run; reset each run in [resetState]. */
     private val _turnRecords: MutableList<TurnRecord> = mutableListOf()
 
@@ -279,6 +282,7 @@ class Battle @Inject constructor(
                     null
                 }
                 if (plannedCommand != null) {
+                    spamV2PlannerNullStreak = 0
                     try {
                         autoSkill.executeCommand(
                             plannedCommand.withoutOnCooldownSkills(),
@@ -291,6 +295,10 @@ class Battle @Inject constructor(
                         NPUsage.none
                     }
                 } else {
+                    spamV2PlannerNullStreak++
+                    if (spamV2PlannerNullStreak == AI_PLANNER_NULL_NOTIFY_THRESHOLD) {
+                        messages.notify(ScriptNotify.AiPlannerUnavailable(spamV2PlannerNullStreak))
+                    }
                     NPUsage.none
                 }
             } else {

@@ -168,6 +168,7 @@ abstract class ScriptsModule {
             val planner: IAiTurnPlanner? = if (ScriptsModuleGating.shouldUseAiTurnPlanner(
                     hasKey,
                     prefs.useAiAutoMode,
+                    prefs.useSpamV2,
                 )
             ) {
                 val learningContext = runBlocking(Dispatchers.IO) {
