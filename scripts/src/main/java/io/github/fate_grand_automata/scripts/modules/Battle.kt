@@ -43,6 +43,12 @@ class Battle @Inject constructor(
     /** Consecutive Spam V2 turns where the planner returned null; reset on first success. */
     private var spamV2PlannerNullStreak = 0
 
+    /**
+     * Parsed [AutoSkillCommand] for a pending support-override script, or null when no override
+     * is active. Set once per run in [resetState] so the parse cost is paid exactly once.
+     */
+    private var overrideCommand: AutoSkillCommand? = null
+
     /** Per-turn records accumulated during this run; reset each run in [resetState]. */
     private val _turnRecords: MutableList<TurnRecord> = mutableListOf()
 
@@ -77,6 +83,9 @@ class Battle @Inject constructor(
         // Clear per-turn records for the new run.
         _turnRecords.clear()
 
+        // Reset Spam V2 planner null streak for the new run.
+        spamV2PlannerNullStreak = 0
+
         // Don't increment no. of runs if we're just clicking on quest again and again
         // This can happen due to lags introduced during some events
         if (state.stage != -1) {
@@ -87,7 +96,9 @@ class Battle @Inject constructor(
             prefs.updateCompletedRuns(state.runs)
         }
 
-        // Clear any override set when the preferred support servant was found in the previous run.
+        // Clear any override set when the preferred support servant was found in the previous run,
+        // but capture and parse it first so performBattle() can use it this run.
+        overrideCommand = prefs.pendingScriptOverride?.let { AutoSkillCommand.parse(it) }
         prefs.pendingScriptOverride = null
 
         if (prefs.stopAfterThisRun) {
@@ -202,10 +213,8 @@ class Battle @Inject constructor(
             }
         } else {
             val autoSkillResult = try {
-                val overrideScript = prefs.pendingScriptOverride
-                if (overrideScript != null) {
-                    val overrideCommand = AutoSkillCommand.parse(overrideScript)
-                    autoSkill.executeCommand(overrideCommand, state.stage, state.turn, cooldownTurn)
+                if (overrideCommand != null) {
+                    autoSkill.executeCommand(overrideCommand!!, state.stage, state.turn, cooldownTurn)
                 } else {
                     autoSkill.execute(state.stage, state.turn)
                 }
@@ -306,7 +315,7 @@ class Battle @Inject constructor(
                 } else {
                     spamV2PlannerNullStreak++
                     if (spamV2PlannerNullStreak == AI_PLANNER_NULL_NOTIFY_THRESHOLD) {
-                        messages.notify(ScriptNotify.AiPlannerUnavailable(spamV2PlannerNullStreak))
+                        messages.notify(ScriptNotify.SpamV2PlannerUnavailable(spamV2PlannerNullStreak))
                     }
                     NPUsage.none
                 }
