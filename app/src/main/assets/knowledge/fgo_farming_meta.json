@@ -81,7 +81,12 @@
       "best_pairings": ["Space Ishtar", "Mélusine", "Mysterious Executor C.I.E.L.", "Arash (W1 clear)"],
       "loop_comp": "Double Castoria + AoE Arts DPS. DPS needs ~50% NP refund from NP hits to close the loop.",
       "charge_provided": "30% single-target per battery skill (up to 60% combined per turn with both Castorias)",
-      "fga_skill_tokens": {"A": "Castoria (slot A)", "skill1": "a", "skill2": "b", "skill3": "c"}
+      "fga_skill_tokens": {"A": "Castoria (slot A)", "skill1": "a", "skill2": "b", "skill3": "c"},
+      "match_names": ["Castoria", "Altria Caster"],
+      "spam_skills": ["a", "b"],
+      "cooldown_max": {"1": 6, "2": 8, "3": 7},
+      "wave_priority": {"1": ["1", "2", "3"], "2": ["1", "2", "3"], "3": ["1"]},
+      "spam_notes": "S1 and S2 are the core 30% batteries — use both every wave on the DPS. S3 is a one-time opener on W1 for the sustained Arts buff; re-use on W3 if cooldown allows."
     },
 
     "Scathach_Skadi": {
@@ -112,7 +117,12 @@
       "best_pairings": ["Achilles", "Atalante", "Dantes", "Kintoki Rider", "Musashi Berserker"],
       "loop_comp": "Double Skadi + Quick AoE DPS. DPS needs ~80% refund on a 3-enemy wave with Quick buffs active.",
       "charge_provided": "50% single-target (S2)",
-      "fga_skill_tokens": {"A": "Skadi (slot A)", "skill1": "a", "skill2": "b", "skill3": "c"}
+      "fga_skill_tokens": {"A": "Skadi (slot A)", "skill1": "a", "skill2": "b", "skill3": "c"},
+      "match_names": ["Skadi", "Scathach-Skadi"],
+      "spam_skills": ["a", "b"],
+      "cooldown_max": {"1": 7, "2": 8, "3": 8},
+      "wave_priority": {"1": ["1", "2", "3"], "2": ["1", "2", "3"], "3": ["1"]},
+      "spam_notes": "S1 (Quick up) and S2 (50% battery) are core — use each wave on the Quick DPS. S3 (team Quick up) is best on W1 for the sustained buff."
     },
 
     "Koyanskaya_of_Light": {
@@ -143,7 +153,12 @@
       "best_pairings": ["Arjuna Alter", "Morgan", "Raikou", "Super Orion", "Himiko & Iyo"],
       "loop_comp": "Double Koyanskaya + Buster AoE DPS. 2-wave nodes are possible; 3-wave requires Buster DPS with self-charge.",
       "charge_provided": "50% single-target (S1)",
-      "fga_skill_tokens": {"A": "Koyanskaya (slot A)", "skill1": "a", "skill2": "b", "skill3": "c"}
+      "fga_skill_tokens": {"A": "Koyanskaya (slot A)", "skill1": "a", "skill2": "b", "skill3": "c"},
+      "match_names": ["Koyanskaya", "Koyan"],
+      "spam_skills": ["a", "b"],
+      "cooldown_max": {"1": 7, "2": 8, "3": 8},
+      "wave_priority": {"1": ["1", "2", "3"], "2": ["1"], "3": []},
+      "spam_notes": "S1 (50% battery + Buster up) is the top priority every wave on the DPS. S2 (team Buster up) is best on W1; re-use on W3 if available. S3 is primarily for self-charge or guts and is lower priority."
     },
 
     "Oberon": {
@@ -175,7 +190,12 @@
       "best_pairings": ["Any DPS needing a nuke turn", "Koyanskaya (Buster loop W1-W2)", "Castoria (Arts DPS final push)"],
       "loop_comp": "Koyanskaya x2 + Oberon: W1 and W2 use Koyanskaya batteries, W3 uses Oberon double 70% battery for the final nuke.",
       "charge_provided": "70% single-target (S1) + 70% single-target (S2) = 140% total on one ally per wave",
-      "fga_skill_tokens": {"A": "Oberon (slot A)", "skill1": "a (70% battery)", "skill2": "b (70% battery)", "skill3": "c (Buster+NP up — final wave only)"}
+      "fga_skill_tokens": {"A": "Oberon (slot A)", "skill1": "a (70% battery)", "skill2": "b (70% battery)", "skill3": "c (Buster+NP up — final wave only)"},
+      "match_names": ["Oberon"],
+      "spam_skills": [],
+      "cooldown_max": {"1": 6, "2": 6, "3": 8},
+      "wave_priority": {"1": ["final"], "2": ["final"], "3": ["final"]},
+      "spam_notes": "CRITICAL: Oberon S1, S2, and NP must ONLY be used on the FINAL wave. Using them earlier seals the entire party's skills and NPs for 1 turn, breaking the loop. Zero skills are safe to spam on early waves."
     },
 
     "Merlin": {
@@ -205,7 +225,12 @@
       "farming_role": "Older Buster support. Largely superseded by Koyanskaya for looping but still strong for mixed comps with high HP nodes. NP provides passive star gen.",
       "best_pairings": ["Gilgamesh", "Herakles", "Vlad III", "Ozymandias"],
       "charge_provided": "30% single-target (S1)",
-      "fga_skill_tokens": {"A": "Merlin (slot A)", "skill1": "a", "skill2": "b", "skill3": "c"}
+      "fga_skill_tokens": {"A": "Merlin (slot A)", "skill1": "a", "skill2": "b", "skill3": "c"},
+      "match_names": ["Merlin"],
+      "spam_skills": ["a"],
+      "cooldown_max": {"1": 8, "2": 8, "3": 9},
+      "wave_priority": {"1": ["1", "2", "3"], "2": ["1"], "3": []},
+      "spam_notes": "S1 (30% + Buster up) is the core battery every wave on the DPS. S2 (invincibility + crit) is optional survival. S3 (star gather + sleep) has niche use — skip in pure farming."
     },
 
     "Waver_Zhuge_Liang": {
@@ -235,7 +260,12 @@
       "farming_role": "F2P-accessible universal support. Total 80% charge to one target (S2+S3) makes many DPS fire NP on Turn 1 with a 50% CE.",
       "best_pairings": ["Any AoE DPS", "Arash (W1 clear)"],
       "charge_provided": "20% all (S1) + 30% single-target (S2) + 30% single-target (S3) = up to 80% on one ally",
-      "fga_skill_tokens": {"A": "Waver (slot A)", "skill1": "a (20% all)", "skill2": "b (30% one)", "skill3": "c (30% one + atk)"}
+      "fga_skill_tokens": {"A": "Waver (slot A)", "skill1": "a (20% all)", "skill2": "b (30% one)", "skill3": "c (30% one + atk)"},
+      "match_names": ["Waver", "Zhuge Liang"],
+      "spam_skills": ["a", "b", "c"],
+      "cooldown_max": {"1": 9, "2": 8, "3": 8},
+      "wave_priority": {"1": ["1", "2", "3"], "2": ["1", "2", "3"], "3": ["1", "2", "3"]},
+      "spam_notes": "All three skills are worth using every wave when available. S1 charges the whole party 20%, S2 and S3 each give the DPS 30%. Long cooldowns mean they will not all be ready every wave — prioritize S2 and S3 on the DPS over S1."
     },
 
     "Reines_El_Melloi_II": {
@@ -264,7 +294,12 @@
       },
       "farming_role": "Flexible 3rd support in mixed Buster comps. S2 provides 30% to one ally and S3 provides 20% to everyone, making her a solid universal charger when neither Koyanskaya nor Castoria is accessible.",
       "best_comps": ["Buster DPS + Koyanskaya + Reines", "Mixed comp needing both Buster buff and party charge"],
-      "charge_provided": "30% single-target (S2) + 20% all (S3)"
+      "charge_provided": "30% single-target (S2) + 20% all (S3)",
+      "match_names": ["Reines", "El-Melloi II"],
+      "spam_skills": ["a", "b", "c"],
+      "cooldown_max": {"1": 7, "2": 8, "3": 8},
+      "wave_priority": {"1": ["1", "2", "3"], "2": ["1", "2", "3"], "3": ["1", "2", "3"]},
+      "spam_notes": "S1 (team Buster up) is valuable every wave. S2 (30% single + attack up) charges the DPS. S3 (20% all + Rider resist down) charges the whole party — use it when multiple servants need a top-up."
     },
 
     "Nero_Bride_Caster": {
@@ -293,7 +328,12 @@
       },
       "farming_role": "F2P-accessible Arts support obtained via story unlock or events. Weaker battery (20%) compared to Castoria (30%) but free and always available. Good for Arts DPS who already have a Waver or second Arts support.",
       "best_comps": ["Arts DPS + Nero Bride + Waver (combined 50% charge = 100% with 50% CE)", "Arts DPS + Castoria + Nero Bride"],
-      "charge_provided": "20% single-target (S1)"
+      "charge_provided": "20% single-target (S1)",
+      "match_names": ["Nero Bride"],
+      "spam_skills": ["a", "b", "c"],
+      "cooldown_max": {"1": 8, "2": 8, "3": 8},
+      "wave_priority": {"1": ["1", "2", "3"], "2": ["1", "2", "3"], "3": ["1", "2", "3"]},
+      "spam_notes": "S1 (20% battery + heal) is the core charge every wave. S2 (NP effectiveness up) should be used on the DPS on the same turn they fire their NP for maximum damage. S3 (team Arts up) is best on W1 and re-used when available."
     },
 
     "Da_Vinci_Rider": {
@@ -322,7 +362,12 @@
       },
       "farming_role": "Self-sufficient Buster farmer who also supports allies. Pairs well with Koyanskaya; S2 provides 20% to one ally, letting a secondary DPS hit 100% faster. Can cover for an Oberon slot in some compositions.",
       "best_comps": ["Da Vinci + Koyanskaya + Koyanskaya", "Da Vinci + Koyanskaya + secondary Buster DPS"],
-      "charge_provided": "20% single-target (S2 ally portion)"
+      "charge_provided": "20% single-target (S2 ally portion)",
+      "match_names": ["Da Vinci"],
+      "spam_skills": ["a", "b", "c"],
+      "cooldown_max": {"1": 8, "2": 8, "3": 7},
+      "wave_priority": {"1": ["1", "2", "3"], "2": ["1", "2", "3"], "3": ["final"]},
+      "spam_notes": "S1 (50% self-charge + Buster up) is always worth using for Da Vinci's own NP. S2 (self 30% + ally 20%) charges both Da Vinci and a support target simultaneously. S3 (single-turn Buster nuke) is best reserved for the final wave nuke turn."
     },
 
     "Tamamo_no_Mae_Caster": {
@@ -351,7 +396,12 @@
       },
       "farming_role": "Pre-Castoria Arts support and still strong for sustained long-fight Arts comps. S3's cooldown reduction on a skill is unique: it can let Castoria or Waver re-use their battery a turn sooner, partially compensating for Tamamo's lower raw output.",
       "best_comps": ["Arts DPS + Tamamo + Castoria", "Arts DPS + Tamamo + Waver (classic pre-Castoria Arts team)"],
-      "charge_provided": "30% single-target gauge recovery (S3; functions as battery but classified as 'gauge recovery' in-game)"
+      "charge_provided": "30% single-target gauge recovery (S3; functions as battery but classified as 'gauge recovery' in-game)",
+      "match_names": ["Tamamo"],
+      "spam_skills": ["a", "b", "c"],
+      "cooldown_max": {"1": 7, "2": 8, "3": 9},
+      "wave_priority": {"1": ["1", "2", "3"], "2": ["1", "2", "3"], "3": ["1", "2", "3"]},
+      "spam_notes": "S1 (team Arts up + charm) is valuable every wave for Arts comps. S2 (single Arts up + heal) boosts the DPS's NP damage. S3 (30% recovery + cooldown reduction) is powerful — the cooldown reduction lets a support servant re-use a battery skill 1 turn earlier."
     },
 
     "Helena_Blavatsky": {
@@ -380,7 +430,12 @@
       },
       "farming_role": "Best F2P universal battery servant. S3 charging all three party members 30% each is unmatched for free players. Weaker than MLB supports in pure output but accessible to everyone and extremely flexible.",
       "best_comps": ["Any tri-DPS low-HP node comp", "Bronze/silver node farming where full looping is not needed", "Supplementary support in Arash plug comps"],
-      "charge_provided": "30% all party members (S3)"
+      "charge_provided": "30% all party members (S3)",
+      "match_names": ["Helena"],
+      "spam_skills": ["a", "b", "c"],
+      "cooldown_max": {"1": 7, "2": 8, "3": 8},
+      "wave_priority": {"1": ["1", "2", "3"], "2": ["2", "3"], "3": ["1", "2", "3"]},
+      "spam_notes": "S3 (30% to all party members) is the star skill — use every wave when available. S1 (team attack up) is a solid every-wave buff. S2 (single-turn NP effectiveness) should be used on the same turn the DPS fires their NP."
     },
 
     "Himiko_and_Iyo": {
@@ -410,7 +465,12 @@
       },
       "farming_role": "Buster AoE DPS that doubles as a party charger. Works well in Double Koyanskaya comp because they can refund some charge back to the party via S2, partially offsetting the Koyanskaya cooldown issue.",
       "best_comps": ["Himiko + Koyanskaya + Koyanskaya", "Himiko + Koyanskaya + Oberon"],
-      "charge_provided": "20-30% all party members (S2 approximate)"
+      "charge_provided": "20-30% all party members (S2 approximate)",
+      "match_names": ["Himiko", "Iyo"],
+      "spam_skills": ["a", "b", "c"],
+      "cooldown_max": {"1": 7, "2": 8, "3": 8},
+      "wave_priority": {"1": ["1", "2", "3"], "2": ["1", "2", "3"], "3": ["1", "final"]},
+      "spam_notes": "S1 (50% self-charge + Buster up) is always worth using every wave. S2 (party charge + Buster up 1T) supports the whole team and should be used every wave when available. S3 (team Buster + attack up) is best on W1 and re-used on the final wave nuke turn."
     }
   },
 
@@ -440,7 +500,12 @@
       "farming_tier": "EX",
       "note": "Highest single-servant farming damage. Works in both Double Koyanskaya and Koyanskaya+Oberon comps.",
       "ideal_comp": "Arjuna Alter + Koyanskaya + Koyanskaya (3-wave) or + Koyanskaya + Oberon (final nuke)",
-      "np_refund_estimate": "Low (~20-30%) — needs full Koyanskaya batteries each wave"
+      "np_refund_estimate": "Low (~20-30%) — needs full Koyanskaya batteries each wave",
+      "match_names": ["Arjuna Alter"],
+      "spam_skills": ["e", "f"],
+      "cooldown_max": {"1": 7, "2": 7, "3": 8},
+      "wave_priority": {"1": ["1"], "2": ["1", "2", "3"], "3": ["1", "2", "3"]},
+      "spam_notes": "S1 (team Buster + NP up + buff removal) and S2 (30% self-charge + Buster up + inv pierce) are core every wave. S3 (self attack up + def down) stacks well on the final wave nuke."
     },
 
     "Space_Ishtar_Spishtar": {
@@ -468,7 +533,12 @@
       "farming_tier": "EX",
       "note": "Extremely flexible — can loop in Arts, Quick, or Buster comps depending on NP type selected. Extra class hits most enemies neutrally.",
       "ideal_comp": "Double Castoria + Space Ishtar (Arts mode) OR Double Skadi + Space Ishtar (Quick mode)",
-      "np_refund_estimate": "High in Arts mode (~60-70%) — primary looper in Double Castoria comp"
+      "np_refund_estimate": "High in Arts mode (~60-70%) — primary looper in Double Castoria comp",
+      "match_names": ["Space Ishtar", "Spishtar"],
+      "spam_skills": ["d", "f"],
+      "cooldown_max": {"1": 7, "2": 8, "3": 8},
+      "wave_priority": {"1": ["1", "2", "3"], "2": ["1"], "3": ["1", "2", "3"]},
+      "spam_notes": "S1 (30% self-charge + NP type change) is core every wave. S2 (team attack up + NP effectiveness) benefits the whole team. S3 (20% self + 20% party) charges both Space Ishtar and her allies simultaneously."
     },
 
     "Morgan": {
@@ -496,7 +566,12 @@
       "farming_tier": "S",
       "note": "Top Buster Lancer farmer. High damage vs Human attribute (most story/event enemies). Works in Double Koyanskaya.",
       "ideal_comp": "Morgan + Koyanskaya + Koyanskaya",
-      "np_refund_estimate": "Low — needs full Koyanskaya support"
+      "np_refund_estimate": "Low — needs full Koyanskaya support",
+      "match_names": ["Morgan"],
+      "spam_skills": ["d", "e", "f"],
+      "cooldown_max": {"1": 7, "2": 8, "3": 8},
+      "wave_priority": {"1": ["1", "2", "3"], "2": ["1", "2", "3"], "3": ["1", "final"]},
+      "spam_notes": "S1 (30% self + 20% ally + attack up) charges both Morgan and a support simultaneously. S2 (team defense + HP regen + 20% one ally) adds survivability while charging a target. S3 (team Buster up) is best used on the final wave for maximum damage."
     },
 
     "Mysterious_Executor_CIEL": {
@@ -526,7 +601,12 @@
       "farming_tier": "S+",
       "note": "Card lock forces Brave Chains of chosen type. Extremely powerful for consistent damage. Extra class (Avenger) hits neutrally vs most enemies.",
       "ideal_comp": "CIEL + Koyanskaya + Oberon (Buster lock) OR CIEL + Castoria x2 (Arts lock)",
-      "best_comp": "Koyanskaya + Oberon (Buster) or Double Castoria (Arts)"
+      "best_comp": "Koyanskaya + Oberon (Buster) or Double Castoria (Arts)",
+      "match_names": ["CIEL", "C.I.E.L.", "Mysterious Executor"],
+      "spam_skills": ["d", "e", "f"],
+      "cooldown_max": {"1": 7, "2": 8, "3": 7},
+      "wave_priority": {"1": ["1", "2", "3"], "2": ["1", "2", "3"], "3": ["1", "2", "3"]},
+      "spam_notes": "S1 (30% self-charge + card lock) forces a specific face-card type for the entire turn — extremely powerful for consistent Brave Chains. S2 (team attack + NP effectiveness) is a strong buff every wave. S3 (20% self) tops up the charge. All skills are worth using every wave."
     },
 
     "Melusine": {
@@ -553,7 +633,12 @@
       },
       "farming_tier": "S+",
       "note": "Flexible AoE/ST toggle. High self-sufficiency. MVP for nodes with single high-HP enemy in wave 2.",
-      "ideal_comp": "Melusine + Castoria + Castoria (Arts loop)"
+      "ideal_comp": "Melusine + Castoria + Castoria (Arts loop)",
+      "match_names": ["Melusine", "Mélusine"],
+      "spam_skills": ["d", "e"],
+      "cooldown_max": {"1": 7, "2": 7, "3": 8},
+      "wave_priority": {"1": ["1", "2", "3"], "2": ["1", "2", "3"], "3": ["1", "2", "3"]},
+      "spam_notes": "S1 (NP type toggle + buff) should be used before each wave to set AoE vs ST mode. S2 (50% self-charge + attack up) is core every wave. S3 (team Arts up + self NP effectiveness) supports the whole team and boosts Melusine's own NP damage."
     },
 
     "Arash": {
@@ -583,7 +668,12 @@
       "note": "Classic Wave 1 clearer. Dies after NP, allowing a 4th servant from backline. Usually needs 50% CE + Waver/Castoria battery to fire on Turn 1.",
       "ideal_comp": "Arash (W1) + main DPS + support x2 + backline DPS/support",
       "best_comp": "Arash + Waver + any DPS + backline sub-DPS",
-      "fga_note": "In FGA, Arash in slot A fires NP 4 (token: 4) then order-change brings in backline servant (token: x14 or similar)"
+      "fga_note": "In FGA, Arash in slot A fires NP 4 (token: 4) then order-change brings in backline servant (token: x14 or similar)",
+      "match_names": ["Arash"],
+      "spam_skills": [],
+      "cooldown_max": {"1": 10, "2": 8, "3": 8},
+      "wave_priority": {"1": ["1"], "2": ["1"], "3": ["1"]},
+      "spam_notes": "Wave 1 specialist: charge Arash with support batteries and fire his NP on wave 1 only — he dies after Stella. His S1 revive is not needed in scripts, so no skills are worth spamming; skills 2 and 3 only matter on the wave 1 NP turn."
     },
 
     "Raikou_Berserker": {
@@ -613,7 +703,12 @@
       "farming_tier": "A+",
       "note": "High damage especially against Divine and Undead enemies. Many story and event nodes feature Divine enemies. 50% self-charge means only one Koyanskaya S1 needed to reach 100%.",
       "best_comp": "Double Koyanskaya (or Koyanskaya + Oberon)",
-      "np_refund_estimate": "Low — Berserker-class has low NP gain"
+      "np_refund_estimate": "Low — Berserker-class has low NP gain",
+      "match_names": ["Raikou"],
+      "spam_skills": ["e", "f"],
+      "cooldown_max": {"1": 7, "2": 7, "3": 8},
+      "wave_priority": {"1": ["1", "2", "3"], "2": ["1", "2", "3"], "3": ["1"]},
+      "spam_notes": "S1 (50% self-charge + Buster up) is core every wave. S2 (attack up + crit damage) boosts damage on each NP turn. S3 (team attack + HP regen) is best on W1 for the sustained buff."
     },
 
     "Dantes_Avenger": {
@@ -643,7 +738,12 @@
       "farming_tier": "A+",
       "note": "High NP refund on Quick NP against 3 enemies. One of the most reliable Quick loopers in Double Skadi comp. Avenger class hits most enemies neutrally.",
       "best_comp": "Double Skadi",
-      "np_refund_estimate": "High (~80-90% with Quick buffs) — excellent looper"
+      "np_refund_estimate": "High (~80-90% with Quick buffs) — excellent looper",
+      "match_names": ["Dantes"],
+      "spam_skills": ["e", "f"],
+      "cooldown_max": {"1": 8, "2": 7, "3": 7},
+      "wave_priority": {"1": ["1"], "2": ["1", "2", "3"], "3": ["1", "2", "3"]},
+      "spam_notes": "S2 (50% self-charge + Quick up) is core every wave. S3 (NP effectiveness up + inv pierce) boosts NP damage on each fire turn. S1 (guts) is defensive and useful on W1 or when survival is a concern — not core for farming."
     },
 
     "Atalante_Archer": {
@@ -673,7 +773,12 @@
       "farming_tier": "A",
       "note": "Reliable Quick AoE looper. QQQAB deck means high Quick NP gain and star generation, further boosting Skadi comps. Slightly lower raw damage than Dantes.",
       "best_comp": "Double Skadi",
-      "np_refund_estimate": "High (~75-85% with Quick buffs on 3 enemies)"
+      "np_refund_estimate": "High (~75-85% with Quick buffs on 3 enemies)",
+      "match_names": ["Atalante"],
+      "spam_skills": ["d", "f"],
+      "cooldown_max": {"1": 7, "2": 7, "3": 8},
+      "wave_priority": {"1": ["1", "2", "3"], "2": ["1"], "3": ["1", "2", "3"]},
+      "spam_notes": "S1 (Quick up + attack up) boosts damage every wave. S3 (50% self-charge + Quick up) is core every wave. S2 (sure hit + crit damage) is a secondary buff — useful but less critical for pure farming."
     },
 
     "Achilles_Rider": {
@@ -703,7 +808,12 @@
       "farming_tier": "A",
       "note": "Rider class gets bonus NP gauge from Rider-class base NP gain multiplier. Achilles S1 provides only 30% self-charge, so relies on both Skadi S2 for looping. Invincibility pierce on S1 is a useful niche.",
       "best_comp": "Double Skadi",
-      "np_refund_estimate": "Moderate-high (~65-75% with Quick buffs)"
+      "np_refund_estimate": "Moderate-high (~65-75% with Quick buffs)",
+      "match_names": ["Achilles"],
+      "spam_skills": ["d", "f"],
+      "cooldown_max": {"1": 8, "2": 8, "3": 8},
+      "wave_priority": {"1": ["1", "2", "3"], "2": ["1"], "3": ["1", "2", "3"]},
+      "spam_notes": "S1 (30% self-charge + attack up + inv pierce) is core every wave; invincibility pierce ensures NP always connects. S3 (NP effectiveness + Quick up) boosts NP damage and refund. S2 (team attack + defense) is a one-time opener on W1."
     },
 
     "Kintoki_Rider": {
@@ -733,7 +843,12 @@
       "farming_tier": "A",
       "note": "Similar structure to Achilles in Double Skadi. Strong vs Demonic enemies (many event bosses are Demonic). Lower floor than Dantes/Atalante for general content.",
       "best_comp": "Double Skadi",
-      "np_refund_estimate": "Moderate (~65-75% with Quick buffs)"
+      "np_refund_estimate": "Moderate (~65-75% with Quick buffs)",
+      "match_names": ["Kintoki"],
+      "spam_skills": ["d", "e", "f"],
+      "cooldown_max": {"1": 7, "2": 8, "3": 7},
+      "wave_priority": {"1": ["1", "2", "3"], "2": ["1", "2", "3"], "3": ["1", "2", "3"]},
+      "spam_notes": "S1 (30% self-charge + Quick up) is core every wave. S2 (NP gain + crit star gen) increases refund. S3 (attack up + enemy defense down) stacks damage every wave."
     },
 
     "Super_Orion": {
@@ -764,7 +879,12 @@
       "farming_tier": "S",
       "note": "One of the highest single-turn damage outputs in the game when S3 is active. 50% self-charge works seamlessly with Koyanskaya. Very high damage vs Divine enemies.",
       "best_comp": "Double Koyanskaya (or Koyanskaya + Oberon for maximum nuke)",
-      "np_refund_estimate": "Low — Archer NP gain is average"
+      "np_refund_estimate": "Low — Archer NP gain is average",
+      "match_names": ["Super Orion", "Orion"],
+      "spam_skills": ["e", "f"],
+      "cooldown_max": {"1": 8, "2": 7, "3": 8},
+      "wave_priority": {"1": ["1"], "2": ["1", "2", "3"], "3": ["2", "final"]},
+      "spam_notes": "S2 (50% self-charge + Buster up) is core every wave. S3 (NP effectiveness up — very high multiplier) should be used on every NP turn for maximum damage. S1 (invincibility + crit) is a defensive opener on W1."
     },
 
     "Artoria_Archer": {
@@ -794,7 +914,12 @@
       "farming_tier": "B+",
       "note": "Reliable Buster AoE looper. 30% self-charge needs strong support, but good raw damage in Koyanskaya comps.",
       "best_comp": "Double Koyanskaya or Koyanskaya + Oberon",
-      "np_refund_estimate": "Low — standard Buster NP with no special refund mechanic"
+      "np_refund_estimate": "Low — standard Buster NP with no special refund mechanic",
+      "match_names": ["Artoria Archer"],
+      "spam_skills": ["d", "f"],
+      "cooldown_max": {"1": 7, "2": 7, "3": 8},
+      "wave_priority": {"1": ["1", "2", "3"], "2": ["1"], "3": ["final"]},
+      "spam_notes": "S1 (30% self-charge + Buster up) is core every wave. S3 (team Buster up 1T) is best reserved for the final wave nuke turn. S2 (crit stars + crit damage) is optional — use on W1 or when cooldown allows."
     },
 
     "Artoria_Archer_Summer": {
@@ -823,7 +948,12 @@
       "farming_tier": "B+",
       "note": "Summer variant of Artoria Archer with the same looping structure. Identical comp requirements. Slight differences in trait bonuses but effectively interchangeable for farming purposes.",
       "best_comp": "Double Koyanskaya or Koyanskaya + Oberon",
-      "np_refund_estimate": "Low — standard Buster NP"
+      "np_refund_estimate": "Low — standard Buster NP",
+      "match_names": ["Artoria Archer Summer", "Summer Artoria"],
+      "spam_skills": ["d", "f"],
+      "cooldown_max": {"1": 7, "2": 7, "3": 8},
+      "wave_priority": {"1": ["1", "2", "3"], "2": ["1"], "3": ["final"]},
+      "spam_notes": "Same pattern as Artoria Archer: S1 (30% self-charge + Buster up) every wave, S3 (team Buster up) on the final wave nuke turn, S2 optional on W1."
     },
 
     "Artoria_Lancer_Alter": {
@@ -852,7 +982,12 @@
       "farming_tier": "B+",
       "note": "Lancer class gets high damage vs Archer enemies. Good in Buster comps, 30% self-charge works with Koyanskaya.",
       "best_comp": "Buster comp with Koyanskaya or Merlin",
-      "np_refund_estimate": "Low — standard Buster NP"
+      "np_refund_estimate": "Low — standard Buster NP",
+      "match_names": ["Artoria Lancer Alter"],
+      "spam_skills": ["d", "f"],
+      "cooldown_max": {"1": 7, "2": 8, "3": 8},
+      "wave_priority": {"1": ["1", "2", "3"], "2": ["1"], "3": ["1", "final"]},
+      "spam_notes": "S1 (30% self-charge + Buster up) is core every wave. S3 (team attack up + team Buster up 1T) is good on W1 and the final wave. S2 (guts + attack up) is defensive — use on W1 if survival is a concern."
     },
 
     "Francis_Drake_Rider": {
@@ -882,7 +1017,12 @@
       "farming_tier": "B",
       "note": "Older but still functional Rider farmer. S3 provides 20% party charge, making her a flexible addition in comps needing team-wide charging. High crit star generation adds value in longer fights.",
       "best_comp": "Flexible; works with Waver or Merlin in Buster comps",
-      "np_refund_estimate": "Moderate (Rider class gets bonus NP gain)"
+      "np_refund_estimate": "Moderate (Rider class gets bonus NP gain)",
+      "match_names": ["Drake", "Francis Drake"],
+      "spam_skills": ["d", "e", "f"],
+      "cooldown_max": {"1": 8, "2": 8, "3": 8},
+      "wave_priority": {"1": ["1", "2", "3"], "2": ["1", "2", "3"], "3": ["1", "2", "3"]},
+      "spam_notes": "S1 (attack up + crit damage) boosts damage every wave. S2 (NP gain + team attack up) aids looping. S3 (20% all party charge + heal) is the star skill — charges all three servants simultaneously every wave when available."
     },
 
     "Saber_Alter": {
@@ -912,7 +1052,12 @@
       "farming_tier": "B+",
       "note": "One of the original high-damage Buster servants. Needs external charge (Waver/Merlin/Koyanskaya). Still strong for general Buster farming.",
       "best_comp": "Buster comp with Koyanskaya + Oberon or Merlin + Waver",
-      "np_refund_estimate": "Low — Buster NP gives no NP gain"
+      "np_refund_estimate": "Low — Buster NP gives no NP gain",
+      "match_names": ["Saber Alter", "Artoria Alter", "Altria Alter"],
+      "spam_skills": ["d", "f"],
+      "cooldown_max": {"1": 7, "2": 7, "3": 8},
+      "wave_priority": {"1": ["1", "2", "3"], "2": ["1"], "3": ["1", "2", "3"]},
+      "spam_notes": "S1 (Buster up 1T) should be used on every NP turn for maximum damage — the high multiplier is wasted if used off-NP turn. S3 (team attack up) benefits the whole team every wave. S2 (crit stars) is a minor bonus — use on W1 or when cooldown allows."
     },
 
     "Vlad_III_Lancer": {
@@ -941,7 +1086,12 @@
       "farming_tier": "B",
       "note": "Older Lancer DPS with high damage vs Human attribute using Merlin support. Largely superseded by Morgan in modern Buster comps but accessible as a 4-star servant.",
       "best_comp": "Merlin + Waver or Merlin + Koyanskaya",
-      "np_refund_estimate": "Low"
+      "np_refund_estimate": "Low",
+      "match_names": ["Vlad", "Vlad III"],
+      "spam_skills": ["e", "f"],
+      "cooldown_max": {"1": 7, "2": 8, "3": 8},
+      "wave_priority": {"1": ["1"], "2": ["2", "3"], "3": ["1", "2", "3"]},
+      "spam_notes": "S2 (team NP effectiveness 1T) is best used on NP turn for a damage boost. S3 (enemy defense down + self NP gain) stacks damage and improves refund every wave. S1 (HP drain) is primarily defensive — use on W1 if HP is low."
     },
 
     "Nitocris_Caster": {
@@ -972,7 +1122,12 @@
       "farming_tier": "A (B on death-immune nodes)",
       "note": "Unique farming niche: on nodes with Death-susceptible enemies, Nitocris's NP instant-kills all enemies skipping normal HP damage entirely. Extremely powerful on specific low-HP farming nodes. Near useless on death-immune bosses.",
       "best_comp": "Helena (S3 battery) + Waver + Nitocris on Death-susceptible nodes",
-      "np_refund_estimate": "Moderate — kills via Death proc, so refund is irrelevant on nodes where Death works"
+      "np_refund_estimate": "Moderate — kills via Death proc, so refund is irrelevant on nodes where Death works",
+      "match_names": ["Nitocris"],
+      "spam_skills": ["d"],
+      "cooldown_max": {"1": 7, "2": 8, "3": 8},
+      "wave_priority": {"1": ["1", "2", "3"], "2": [], "3": ["1"]},
+      "spam_notes": "S1 (30% self-charge + NP effectiveness) is her core skill every wave — her NP instant-kills Death-susceptible enemies. S2 (Death rate up) only matters on Death-susceptible nodes and is otherwise skippable. S3 (team attack up) is best on W1."
     }
   },
 

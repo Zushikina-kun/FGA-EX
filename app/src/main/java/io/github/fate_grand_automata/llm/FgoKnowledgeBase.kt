@@ -59,6 +59,32 @@ class FgoKnowledgeBase @Inject constructor(@ApplicationContext private val conte
     }
 
     /**
+     * Per-servant skill guidance for Spam V2 AI decisions.
+     *
+     * [deployedServantDescriptions] is the servant NP-type map built by [Battle]
+     * (field slot -> enriched description such as "Castoria (ArtsNP)"). A description that
+     * contains a servant name known to the knowledge base ("match_names") yields one compact
+     * line naming the AutoSkill tokens worth using for that servant in the slot it actually
+     * occupies, so slot-letter tokens (a/b/c, d/e/f, g/h/i) always match the live lineup.
+     * Returns an empty string when no deployed servant matches, which callers treat as
+     * "context unavailable".
+     */
+    fun buildSpamV2Context(deployedServantDescriptions: Map<String, String>): String {
+        val root = raw ?: return ""
+        val lines = mutableListOf<String>()
+        for (slot in deployedServantDescriptions.keys.sorted()) {
+            val description = deployedServantDescriptions.getValue(slot).lowercase()
+            val match = root.bestServantMatch(description) ?: continue
+            lines += renderSpamSlot(slot, match.first, match.second)
+        }
+        if (lines.isEmpty()) return ""
+        return buildString {
+            appendLine("=== SPAM V2 SKILL GUIDANCE ===")
+            lines.forEach { appendLine(it) }
+        }.trimEnd()
+    }
+
+    /**
      * Builds a full prompt context for the AI card picker each turn.
      * Includes card mechanics, current state awareness, and adaptive guidance. The wave
      * position itself is per-turn context supplied by the picker's caller, which derives it
@@ -289,6 +315,101 @@ class FgoKnowledgeBase @Inject constructor(@ApplicationContext private val conte
                 }
             }
         }
+    }
+
+    // ---------------------------------------------------------------------------------------------
+    // Spam V2 helpers — resolve deployed servants against the knowledge base and render the
+    // per-slot skill guidance consumed by the AI turn planner.
+    // ---------------------------------------------------------------------------------------------
+
+    /** Longest "match_names" alias contained in the (already lowercased) description wins. */
+    private fun JSONObject.bestServantMatch(descriptionLower: String): Pair<String, JSONObject>? {
+        var best: Pair<String, JSONObject>? = null
+        for (section in listOf("support_servants", "dps_servants")) {
+            val servants = optJSONObject(section) ?: continue
+            for (key in servants.keys()) {
+                val servant = servants.optJSONObject(key) ?: continue
+                val names = servant.optJSONArray("match_names") ?: continue
+                for (i in 0 until names.length()) {
+                    val alias = names.optString(i)
+                    if (alias.isEmpty() || !descriptionLower.contains(alias.lowercase())) continue
+                    val current = best
+                    if (current == null || alias.length > current.first.length) {
+                        best = alias to servant
+                    }
+                }
+            }
+        }
+        return best
+    }
+
+    private fun skillNumberForToken(token: Char?): Int? {
+        if (token == null) return null
+        return when (token) {
+            in 'a'..'c' -> token - 'a' + 1
+            in 'd'..'f' -> token - 'd' + 1
+            in 'g'..'i' -> token - 'g' + 1
+            else -> null
+        }
+    }
+
+    private fun renderSpamSlot(slot: String, alias: String, servant: JSONObject): String {
+        val slotOffset = when (slot) {
+            "B" -> 3
+            "C" -> 6
+            else -> 0
+        }
+        val npToken = when (slot) {
+            "A" -> "4"
+            "B" -> "5"
+            else -> "6"
+        }
+
+        fun token(skillNumber: Int) = ('a' + slotOffset + skillNumber - 1)
+        val cooldowns = servant.optJSONObject("cooldown_max")
+        val wavePriority = servant.optJSONObject("wave_priority")
+
+        fun cooldown(skillNumber: Int) = cooldowns?.optInt(skillNumber.toString(), 0) ?: 0
+        fun waves(skillNumber: Int): List<String> {
+            val labels = wavePriority?.optJSONArray(skillNumber.toString()) ?: return emptyList()
+            return (0 until labels.length()).map { labels.optString(it) }
+        }
+
+        val skillNumbers = listOf(1, 2, 3)
+        val spamNumbers = servant.optJSONArray("spam_skills")?.let { tokens ->
+            (0 until tokens.length())
+                .mapNotNull { skillNumberForToken(tokens.optString(it).firstOrNull()) }
+        } ?: emptyList()
+        val everyWave = listOf("1", "2", "3")
+
+        fun waveLabel(labels: List<String>) =
+            labels.joinToString("/") { if (it == "final") "final wave" else "wave $it" }
+
+        val parts = mutableListOf<String>()
+        if (skillNumbers.all { waves(it) == listOf("final") }) {
+            val tokens = skillNumbers.joinToString("/") { token(it).toString() }
+            parts += "NEVER use $tokens except on the FINAL wave; NP token $npToken is also final-wave only"
+        } else {
+            if (spamNumbers.isNotEmpty()) {
+                parts +=
+                    "use " + spamNumbers.joinToString(" and ") { "${token(it)} (cd${cooldown(it)})" } + " every wave"
+            } else {
+                // No every-wave skill: compress skills sharing one wave label into a single hint.
+                val scheduled = skillNumbers.filter { waves(it).isNotEmpty() && waves(it) != everyWave }
+                val distinctLabels = scheduled.map { waves(it) }.distinct()
+                if (scheduled.isNotEmpty() && distinctLabels.size == 1) {
+                    val tokens = scheduled.joinToString("/") { token(it).toString() }
+                    parts += "use $tokens on ${waveLabel(distinctLabels.first())} only"
+                }
+            }
+            for (skillNumber in skillNumbers) {
+                if (skillNumber in spamNumbers) continue
+                val labels = waves(skillNumber)
+                if (labels.isEmpty() || labels == everyWave) continue
+                parts += "use ${token(skillNumber)} (cd${cooldown(skillNumber)}) on ${waveLabel(labels)}"
+            }
+        }
+        return "Slot $slot ($alias): ${parts.joinToString("; ")}."
     }
 
     // ---------------------------------------------------------------------------------------------

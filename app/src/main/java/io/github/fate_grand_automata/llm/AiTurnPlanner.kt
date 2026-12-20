@@ -42,7 +42,16 @@ class AiTurnPlanner(
         }
         val wavePosition = "Wave ${stage + 1} of $waveCount"
         val waveLabel = if (isFinalWave) "FINAL WAVE ($wavePosition)" else wavePosition
+        // Spam V2: per-servant skill guidance for the servants actually on the field this
+        // turn. npCardTypes carries Battle's servantNpTypes map (field slot -> enriched
+        // description like "Castoria (ArtsNP)"), so the context is built here instead of
+        // threading a new parameter through the scripts-side planner interface.
+        val spamV2Context = knowledgeBase.buildSpamV2Context(npCardTypes)
         val userPrompt = buildString {
+            if (spamV2Context.isNotBlank()) {
+                appendLine(spamV2Context)
+                appendLine()
+            }
             if (!learningContext.isNullOrBlank()) {
                 appendLine("Learning context: $learningContext")
                 appendLine()
