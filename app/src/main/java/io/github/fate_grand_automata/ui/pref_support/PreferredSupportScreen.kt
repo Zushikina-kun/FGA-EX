@@ -30,6 +30,7 @@ import io.github.fate_grand_automata.R
 import io.github.fate_grand_automata.prefs.core.Pref
 import io.github.fate_grand_automata.prefs.core.SupportPrefsCore
 import io.github.fate_grand_automata.scripts.enums.BondCEEffectEnum
+import io.github.fate_grand_automata.scripts.models.AutoSkillCommand
 import io.github.fate_grand_automata.ui.Heading
 import io.github.fate_grand_automata.ui.OnResume
 import io.github.fate_grand_automata.ui.icon
@@ -134,6 +135,9 @@ private fun PreferredSupport(config: SupportPrefsCore, vm: SupportViewModel) {
                         config.supportOverrideScript.EditTextPreference(
                             title = stringResource(R.string.support_override_script),
                             summary = { value -> value.ifEmpty { overrideScriptHint } },
+                            validate = { value ->
+                                value.isEmpty() || runCatching { AutoSkillCommand.parse(value) }.isSuccess
+                            },
                         )
 
                         Row(

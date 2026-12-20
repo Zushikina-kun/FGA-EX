@@ -227,4 +227,45 @@ class BattleFallbackTest {
         // executeCommand called once (from AI Auto Mode planner result).
         verify(exactly = 1) { autoSkill.executeCommand(any(), any(), any(), any()) }
     }
+
+    @Test
+    fun `when pendingScriptOverride is set, executeCommand is called with parsed override and execute is not called`() {
+        val prefs = basePrefs(useSpamV2 = false)
+        val overrideString = "a1b2"
+        every { prefs.pendingScriptOverride } returns overrideString
+
+        val expectedCommand = AutoSkillCommand.parse(overrideString)
+        val autoSkill = mockk<AutoSkill>()
+        every { autoSkill.executeCommand(any(), any(), any(), any()) } returns NPUsage.none
+
+        val card = baseCard()
+        val skillSpam = baseSkillSpam()
+        val battleConfig = mockk<IBattleConfig>(relaxed = true)
+        every { battleConfig.maxWaves } returns 3
+
+        buildBattle(null, prefs, autoSkill, card, skillSpam, battleConfig).performBattle()
+
+        // Override path: executeCommand called with the parsed override command, execute never called.
+        verify(exactly = 0) { autoSkill.execute(any(), any()) }
+        verify { autoSkill.executeCommand(expectedCommand, any(), any(), any()) }
+    }
+
+    @Test
+    fun `when pendingScriptOverride is null, autoSkill execute is called normally`() {
+        val prefs = basePrefs(useSpamV2 = false)
+        every { prefs.pendingScriptOverride } returns null
+
+        val autoSkill = mockk<AutoSkill>()
+        every { autoSkill.execute(any(), any()) } returns NPUsage.none
+
+        val card = baseCard()
+        val skillSpam = baseSkillSpam()
+        val battleConfig = mockk<IBattleConfig>(relaxed = true)
+        every { battleConfig.maxWaves } returns 3
+
+        buildBattle(null, prefs, autoSkill, card, skillSpam, battleConfig).performBattle()
+
+        verify { autoSkill.execute(any(), any()) }
+        verify(exactly = 0) { autoSkill.executeCommand(any(), any(), any(), any()) }
+    }
 }

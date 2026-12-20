@@ -127,7 +127,7 @@ Skills"</string>
     <string name="p_battle_config_support_prefer_min_np_level">"Min NP Level"</string>
     <string name="p_prefer_min_np_level_summary">"Min NP level for support (requires template capture — currently inactive)"</string>
     <string name="support_override_script">"Override Script"</string>
-    <string name="support_override_script_summary">"If preferred support is found, use this command string instead of the battle config\'s script."</string>
+    <string name="support_override_script_summary">"If preferred support is found, use this command string instead of the battle config\'s script. Has no effect when AI Auto Mode is on."</string>
     <string name="p_battle_config_support_friend_names">"Friend names"</string>
     <string name="p_battle_config_support_friends_only">"Friends Only"</string>
     <string name="p_battle_config_support_friend_name_hint">"Friend name images can be added using 'Support Image Maker' script"</string>
