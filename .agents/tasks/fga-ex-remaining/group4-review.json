@@ -1,0 +1,7 @@
+{
+  "verdict": "APPROVED",
+  "findings": [
+    "Override parse re-runs every turn — AutoSkillCommand.parse(overrideScript) is called on every performBattle() call for the life of the override run. Cache a pendingScriptOverrideCommand: AutoSkillCommand? alongside the string, or parse once at assignment time, to avoid repeated allocation across waves."
+  ],
+  "reviewDoc": "c:\\xampp\\htdocs\\FGA-EX\\.agents\\tasks\\fga-ex-remaining\\group4-review.md"
+}
