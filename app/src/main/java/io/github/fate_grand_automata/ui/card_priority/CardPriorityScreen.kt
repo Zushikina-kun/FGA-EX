@@ -6,8 +6,11 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 
 @Composable
 fun CardPriorityScreen(vm: CardPriorityViewModel = viewModel()) {
+    val useAiCardPicker = vm.battleConfig.useAiCardPicker.get()
+
     CardPriorityView(
         items = vm.cardPriorityItems,
+        useAiCardPicker = useAiCardPicker,
     )
 
     DisposableEffect(vm) {

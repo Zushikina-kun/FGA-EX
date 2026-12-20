@@ -80,6 +80,7 @@ class Card @Inject constructor(
                         servantNpTypes = servantNpTypes(),
                         isFinalWave = state.stage >= maxWaves - 1,
                         waveCount = maxWaves,
+                        braveChainEnum = battleConfig.braveChains.inCurrentWave(BraveChainEnum.None),
                     )
                     if (aiPick != null && aiPick.size == 3 && aiPick.all { it in cards.indices }) {
                         return aiPick.map { cards[it].card }

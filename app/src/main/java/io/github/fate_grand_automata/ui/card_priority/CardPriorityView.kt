@@ -25,7 +25,7 @@ import io.github.fate_grand_automata.ui.Heading
 import kotlinx.coroutines.launch
 
 @Composable
-fun CardPriorityView(items: SnapshotStateList<CardPriorityListItem>) {
+fun CardPriorityView(items: SnapshotStateList<CardPriorityListItem>, useAiCardPicker: Boolean = false) {
     val pagerState = rememberPagerState(pageCount = { items.size })
     val scope = rememberCoroutineScope()
 
@@ -66,7 +66,7 @@ fun CardPriorityView(items: SnapshotStateList<CardPriorityListItem>) {
                         Text(stringResource(R.string.card_priority_low))
                     }
 
-                    items.getOrNull(it)?.Render()
+                    items.getOrNull(it)?.Render(useAiCardPicker = useAiCardPicker)
                 }
             }
         }

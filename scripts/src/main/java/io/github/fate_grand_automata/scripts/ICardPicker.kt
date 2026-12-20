@@ -1,5 +1,6 @@
 package io.github.fate_grand_automata.scripts
 
+import io.github.fate_grand_automata.scripts.enums.BraveChainEnum
 import io.github.fate_grand_automata.scripts.models.ParsedCard
 
 interface ICardPicker {
@@ -11,6 +12,8 @@ interface ICardPicker {
      * [isFinalWave]/[waveCount] carry the same wave position the AI turn planner receives
      * (derived from the battle config's wave count), so both AI components agree instead of
      * the picker guessing finality from the stage index.
+     * [braveChainEnum] is the user's preferred chain mode — passed as a soft hint so the AI
+     * can prefer that chain type when available, but it is not a hard constraint.
      * This is called from the script thread — implementations must be blocking.
      */
     fun pick(
@@ -21,5 +24,6 @@ interface ICardPicker {
         servantNpTypes: Map<String, String> = emptyMap(),
         isFinalWave: Boolean = false,
         waveCount: Int = 3,
+        braveChainEnum: BraveChainEnum = BraveChainEnum.None,
     ): List<Int>?
 }

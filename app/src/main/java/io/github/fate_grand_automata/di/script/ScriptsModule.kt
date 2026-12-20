@@ -20,6 +20,7 @@ import io.github.fate_grand_automata.scripts.IAiSkillAdvisor
 import io.github.fate_grand_automata.scripts.IAiTurnPlanner
 import io.github.fate_grand_automata.scripts.ICardPicker
 import io.github.fate_grand_automata.scripts.IFgoAutomataApi
+import io.github.fate_grand_automata.scripts.enums.BraveChainEnum
 import io.github.fate_grand_automata.scripts.locations.IScriptAreaTransforms
 import io.github.fate_grand_automata.scripts.locations.ScriptAreaTransforms
 import io.github.fate_grand_automata.scripts.models.AutoSkillCommand
@@ -100,6 +101,7 @@ abstract class ScriptsModule {
                         servantNpTypes: Map<String, String>,
                         isFinalWave: Boolean,
                         waveCount: Int,
+                        braveChainEnum: BraveChainEnum,
                     ): List<Int>? = null
                 }
             }
