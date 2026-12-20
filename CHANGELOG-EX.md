@@ -1,5 +1,54 @@
 # FGA-EX Changelog
 
+## v3094-ex.5.2
+
+This release closes out the eight fixes from the post-ex.5 review round. Fix 1 shipped
+earlier as the v3094-ex.5.1 hotfix and is listed here for completeness.
+
+### Bug Fixes
+
+- **Fix 1** (v3094-ex.5.1 hotfix): Card picking now caps `pickedCards` to the face-card
+  slots actually remaining after NP cards, so a turn with two NP cards picks exactly one
+  face card and the run continues instead of stalling after the NP cards.
+- **Fix 2**: The per-support override script is parsed once per run in `resetState()`
+  instead of re-parsing the command string on every turn of `performBattle()`.
+- **Fix 3**: `ApplyBraveChains` avoid mode now separates stunned cards from playable ones
+  before grouping and selection, appends stunned cards at the end of the returned lists,
+  and skips the rearrange swap when fewer than three playable face cards exist.
+- **Fix 4**: New "Auto-create Blue Apples" option per refill resource — when Bronze is
+  selected, the AP recovery flow taps the in-game Exchange button before spending an
+  apple. The Exchange tap is also guarded: if the screen navigates away from the AP
+  recovery sheet, the refill returns early so the automation loop can recover instead of
+  tapping shop elements.
+- **Fix 5**: Spam V2 planner-null streak is reset between runs, and its unavailability
+  now raises a distinct `SpamV2PlannerUnavailable` notification with its own toast string
+  instead of being conflated with the AI Auto Mode planner notification.
+
+### Features
+
+- **Fix 6**: Laplace (Chaldea) integration stub — `laplaceBaseUrl` preference and a
+  settings entry in the AI / LLM tab; `LaplaceService` currently returns null from its
+  fetch methods pending Laplace API documentation.
+- **Fix 7**: Play Store metadata preparation — AD_ID opt-out meta-data added to the
+  manifest, and the fastlane short/full descriptions rewritten with the FGA-EX feature
+  list including the opt-in LLM disclosure and Accessibility Service explanation. A
+  signing keystore and developer account are still required before submission.
+- **Fix 8**: Per-servant skill guidance for Spam V2 — the farming knowledge base now
+  ships complete servant profiles (match names, spam skills with slot-aware tokens,
+  per-skill cooldown maxima, wave priorities, spam notes) for 12 support and 19 DPS
+  servants, including the previously missing Arash and Nitocris entries with corrected
+  cooldowns. `FgoKnowledgeBase.buildSpamV2Context()` matches the deployed servant
+  descriptions against those profiles, translates the stored skill tokens to the field
+  slot each servant actually occupies, renders compact per-slot guidance (including the
+  Oberon final-wave-only warning), and the AI turn planner prepends that guidance to its
+  prompt so Spam V2 turns follow the reference skill priorities.
+
+### Docs
+
+- Added the battle-config storage migration design document
+  (`docs/design/battle-config-storage-migration.md`), covering the move of configs from
+  prefs into an FGA folder layout and its blocking issues.
+
 ## v3094-ex.5
 
 ### Upstream Merges
