@@ -190,4 +190,22 @@ fun SettingsEntries.battleGroup(prefs: PrefsCore) {
             )
         }
     }
+
+    item {
+        val openRouterKey by prefs.llmOpenRouterKey.remember()
+        val geminiKey by prefs.llmGeminiKey.remember()
+        val groqKey by prefs.llmGroqKey.remember()
+        val customUrl by prefs.llmCustomUrl.remember()
+        val llmConfigured = ScriptsModuleGating.hasLlmKey(openRouterKey, geminiKey, groqKey, customUrl)
+
+        // Spam V2: AI fills in turns the AutoSkill command string does not cover.
+        // Only meaningful when an LLM is configured.
+        AnimatedVisibility(llmConfigured) {
+            prefs.useSpamV2.SwitchPreference(
+                title = stringResource(R.string.use_spam_v2),
+                summary = stringResource(R.string.use_spam_v2_summary),
+                icon = icon(Icons.Default.TouchApp),
+            )
+        }
+    }
 }

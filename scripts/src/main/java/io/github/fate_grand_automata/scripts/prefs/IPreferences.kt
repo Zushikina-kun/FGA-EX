@@ -68,6 +68,8 @@ interface IPreferences {
 
     val useAiAutoMode: Boolean
 
+    val useSpamV2: Boolean
+
     val llm: ILlmPreferences
 
     val servant: IServantEnhancementPreferences

@@ -125,6 +125,8 @@ class PreferencesImpl @Inject constructor(val prefs: PrefsCore, private val comp
 
     override val useAiAutoMode: Boolean get() = prefs.useAiAutoMode.get()
 
+    override val useSpamV2: Boolean get() = prefs.useSpamV2.get()
+
     override val llm = object : ILlmPreferences {
         override val llmOpenRouterKey by prefs.llmOpenRouterKey
         override val llmGeminiKey by prefs.llmGeminiKey

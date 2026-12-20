@@ -195,7 +195,7 @@ class Battle @Inject constructor(
                 }
             }
         } else {
-            try {
+            val autoSkillResult = try {
                 autoSkill.execute(state.stage, state.turn)
             } catch (e: Exception) {
                 // A fresh single-turn command string from the advisor is parsed and executed for
@@ -254,6 +254,47 @@ class Battle @Inject constructor(
                 }
 
                 fallbackNpUsage
+            }
+
+            // Spam V2: when the AutoSkill command string had no entry for this turn
+            // (returned NPUsage.none) and the user opted in, hand the turn to the AI planner.
+            if (prefs.useSpamV2 && autoSkillResult == NPUsage.none && aiTurnPlannerHolder.planner != null) {
+                val deployedMap = servantTracker.deployed.entries
+                    .associate { (slot, teamSlot) -> slot.name to teamSlot.name }
+                val maxWaves = battleConfig.maxWaves
+                val isFinalWave = state.stage >= maxWaves - 1
+                val spamV2Planner = aiTurnPlannerHolder.planner
+                val plannedCommand = try {
+                    spamV2Planner.planTurn(
+                        stage = state.stage,
+                        turn = state.turn,
+                        deployedServants = deployedMap,
+                        npCardTypes = npTypes,
+                        isFinalWave = isFinalWave,
+                        waveCount = maxWaves,
+                        availableSkills = availableTokens,
+                    )
+                } catch (e: Exception) {
+                    if (e is ScriptAbortException || e is AutoBattle.BattleExitException) throw e
+                    null
+                }
+                if (plannedCommand != null) {
+                    try {
+                        autoSkill.executeCommand(
+                            plannedCommand.withoutOnCooldownSkills(),
+                            0,
+                            0,
+                            cooldownTurn = cooldownTurn,
+                        )
+                    } catch (e: Exception) {
+                        if (e is ScriptAbortException || e is AutoBattle.BattleExitException) throw e
+                        NPUsage.none
+                    }
+                } else {
+                    NPUsage.none
+                }
+            } else {
+                autoSkillResult
             }
         }
         skillSpam.spamSkills()
