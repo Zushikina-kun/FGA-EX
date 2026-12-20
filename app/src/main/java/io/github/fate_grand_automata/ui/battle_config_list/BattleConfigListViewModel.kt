@@ -15,6 +15,8 @@ import io.github.fate_grand_automata.scripts.enums.GameServer
 import io.github.fate_grand_automata.scripts.enums.GameServers
 import io.github.fate_grand_automata.scripts.prefs.IBattleConfig
 import io.github.fate_grand_automata.scripts.prefs.IPreferences
+import io.github.fate_grand_automata.scripts.prefs.configTagsMatch
+import io.github.fate_grand_automata.scripts.prefs.parseConfigTags
 import io.github.fate_grand_automata.util.toggle
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -32,9 +34,19 @@ import javax.inject.Inject
 
 @HiltViewModel
 class BattleConfigListViewModel @Inject constructor(prefsCore: PrefsCore, val prefs: IPreferences) : ViewModel() {
-    /** A config with the server and name it is sorted by, and the notes it can be searched by. */
-    data class Item(val config: BattleConfigCore, val server: GameServer?, val name: String, val notes: String) {
+    /** A config with the server and name it is sorted by, and the notes and tags it can be searched by. */
+    data class Item(
+        val config: BattleConfigCore,
+        val server: GameServer?,
+        val name: String,
+        val notes: String,
+        val tags: String,
+    ) {
+        val tagList: List<String> get() = parseConfigTags(tags)
+
         fun matches(query: String) = name.contains(query, ignoreCase = true) || notes.contains(query, ignoreCase = true)
+
+        fun matchesTag(tag: String) = configTagsMatch(tags, tag)
     }
 
     // Configs without a server first, then NA, JP, CN, TW, KR
@@ -43,8 +55,8 @@ class BattleConfigListViewModel @Inject constructor(prefsCore: PrefsCore, val pr
     }.thenBy(String.CASE_INSENSITIVE_ORDER) { it.name }
 
     /**
-     * The configs sorted by server, then by name. It updates when a config's server, name or
-     * notes change too, such as in the editor beside the list on large screens.
+     * The configs sorted by server, then by name. It updates when a config's server, name, notes
+     * or tags change too, such as in the editor beside the list on large screens.
      */
     @OptIn(ExperimentalCoroutinesApi::class)
     val battleConfigItems: Flow<List<Item>> = prefsCore
@@ -54,8 +66,18 @@ class BattleConfigListViewModel @Inject constructor(prefsCore: PrefsCore, val pr
             val items = keys.map { key ->
                 val config = prefsCore.forBattleConfig(key)
 
-                combine(config.server.asFlow(), config.name.asFlow(), config.notes.asFlow()) { server, name, notes ->
-                    Item(config, server.asGameServer(), name, notes)
+                combine(
+                    config.server.asFlow(),
+                    config.name.asFlow(),
+                    config.notes.asFlow(),
+                    config.configTags.asFlow(),
+                ) {
+                        server,
+                        name,
+                        notes,
+                        tags,
+                    ->
+                    Item(config, server.asGameServer(), name, notes, tags)
                 }
             }
 

@@ -14,6 +14,7 @@
     <string name="support_imgs_extract_failed">"Couldn't extract support images"</string>
     <string name="battle_config_list_no_items">"No configs"</string>
     <string name="battle_config_list_no_matches">"No config names or notes contain “%1$s”"</string>
+    <string name="battle_config_list_no_tag_matches">"No configs are tagged “%1$s”"</string>
     <string name="battle_config_list_search">"Search"</string>
     <string name="battle_config_list_search_hint">"Search names and notes"</string>
     <string name="battle_config_list_search_close">"Close search"</string>
@@ -98,6 +99,8 @@ Skills"</string>
     <string name="p_roll_limit">"Limit number of rolls"</string>
     <string name="p_receive_embers">"Receive embers"</string>
     <string name="p_battle_config_name">"Name"</string>
+    <string name="p_battle_config_tags">"Tags"</string>
+    <string name="battle_config_tags_hint">"Comma-separated tags, like lotto, arash, 90++"</string>
     <string name="p_battle_config_cmd">"Command"</string>
     <string name="p_battle_config_notes">"Notes"</string>
     <string name="p_battle_config_party">"Party"</string>

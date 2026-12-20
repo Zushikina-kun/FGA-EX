@@ -231,8 +231,14 @@ private fun BattleConfigListContent(
     val search = query.trim()
     val matches = if (search.isEmpty()) items else items.filter { it.matches(search) }
 
-    val configs = matches.map { it.config }
-    val configsByServer = matches.groupBy({ it.server }, { it.config })
+    // Every tag on the configs that survived the search, so the chips can filter on top of it
+    val tags = matches.flatMap { it.tagList }.distinct().sorted()
+
+    var selectedTag by rememberSaveable { mutableStateOf<String?>(null) }
+    val tagged = selectedTag?.let { tag -> matches.filter { it.matchesTag(tag) } } ?: matches
+
+    val configs = tagged.map { it.config }
+    val configsByServer = tagged.groupBy({ it.server }, { it.config })
     // From every config, so that a search doesn't take away the page it is on
     val servers = items.mapNotNull { it.server }.distinct()
 
@@ -324,6 +330,17 @@ private fun BattleConfigListContent(
                             .padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
                     )
                 }
+
+                if (tags.isNotEmpty()) {
+                    TagFilterChips(
+                        tags = tags,
+                        selectedTag = selectedTag,
+                        onSelect = { selectedTag = it },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
+                    )
+                }
             }
 
             HorizontalPager(
@@ -333,13 +350,14 @@ private fun BattleConfigListContent(
                     .weight(1f),
             ) { page ->
                 val server = pages[page]
+                val tagFilter = selectedTag
 
                 ConfigGrid(
                     configs = configsOn(server),
-                    emptyText = if (search.isEmpty()) {
-                        stringResource(R.string.battle_config_list_no_items)
-                    } else {
-                        stringResource(R.string.battle_config_list_no_matches, search)
+                    emptyText = when {
+                        tagFilter != null -> stringResource(R.string.battle_config_list_no_tag_matches, tagFilter)
+                        search.isNotEmpty() -> stringResource(R.string.battle_config_list_no_matches, search)
+                        else -> stringResource(R.string.battle_config_list_no_items)
                     },
                     // Lets the last cards scroll out from under the buttons at the bottom
                     bottomPadding = floatingButtonClearance,
@@ -412,6 +430,32 @@ private fun SearchField(
         modifier = modifier
             .focusRequester(focusRequester),
     )
+}
+
+/** One chip per config tag; choosing one leaves only the configs that have it. */
+@Composable
+private fun TagFilterChips(
+    tags: List<String>,
+    selectedTag: String?,
+    onSelect: (String?) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val scrollState = rememberScrollState()
+
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = modifier
+            .horizontalScroll(scrollState),
+    ) {
+        tags.forEach { tag ->
+            FilterChip(
+                selected = tag == selectedTag,
+                // Tapping the selected chip again clears the tag filter
+                onClick = { onSelect(if (tag == selectedTag) null else tag) },
+                label = { Text(tag) },
+            )
+        }
+    }
 }
 
 /** One chip per page, "All" or a server, each with its number of configs in [counts]. */

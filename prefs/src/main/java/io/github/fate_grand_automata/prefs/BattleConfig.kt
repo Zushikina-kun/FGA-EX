@@ -9,6 +9,7 @@ internal class BattleConfig(override val id: String, prefsCore: PrefsCore) : IBa
     val prefs = prefsCore.forBattleConfig(id)
 
     override var name by prefs.name
+    override val configTags by prefs.configTags
     override var skillCommand by prefs.skillCommand
 
     override var cardPriority by prefs.cardPriority

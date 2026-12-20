@@ -49,6 +49,7 @@ class BattleConfigCore(val id: String, val context: Context) {
     val name = maker.string("autoskill_name", "--")
     val skillCommand = maker.string("autoskill_cmd")
     val notes = maker.string("autoskill_notes")
+    val configTags = maker.string("config_tags")
 
     val cardPriority = maker.serialized(
         "card_priority",

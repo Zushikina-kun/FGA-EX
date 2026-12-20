@@ -346,6 +346,16 @@ private fun NameAndNotesCard(config: BattleConfigCore, modifier: Modifier = Modi
 
             HorizontalDivider()
 
+            val tagsHint = stringResource(R.string.battle_config_tags_hint)
+
+            config.configTags.EditTextPreference(
+                title = stringResource(R.string.p_battle_config_tags),
+                summary = { it.ifBlank { tagsHint } },
+                singleLine = true,
+            )
+
+            HorizontalDivider()
+
             val notesHint = stringResource(R.string.battle_config_notes_hint)
 
             config.notes.EditTextPreference(

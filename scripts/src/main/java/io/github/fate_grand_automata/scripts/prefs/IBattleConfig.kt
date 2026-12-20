@@ -12,6 +12,9 @@ import io.github.fate_grand_automata.scripts.models.battle.ChainPriorityPerWave
 interface IBattleConfig {
     val id: String
     var name: String
+
+    /** Comma-separated tags used to filter the config list, like "lotto,arash,90++". */
+    val configTags: String
     var skillCommand: String
     var cardPriority: CardPriorityPerWave
 
@@ -57,6 +60,25 @@ interface IBattleConfig {
 
     fun import(map: Map<String, *>)
 }
+
+/**
+ * Splits comma-separated config tags, trimming whitespace and dropping empty entries.
+ */
+fun parseConfigTags(configTags: String): List<String> = configTags
+    .split(',')
+    .map { it.trim() }
+    .filter { it.isNotEmpty() }
+
+/**
+ * Whether any tag in [configTags] contains [filterTag], case-insensitively.
+ */
+fun configTagsMatch(configTags: String, filterTag: String): Boolean =
+    parseConfigTags(configTags).any { it.contains(filterTag.trim(), ignoreCase = true) }
+
+/**
+ * Whether this config has a tag matching [filterTag], for the tag filter in the config list.
+ */
+fun IBattleConfig.matchesTag(filterTag: String): Boolean = configTagsMatch(configTags, filterTag)
 
 /**
  * Returns the user-supplied name for the given field-slot label ("A", "B", or "C"),
