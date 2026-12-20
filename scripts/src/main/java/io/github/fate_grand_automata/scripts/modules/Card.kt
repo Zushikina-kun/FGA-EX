@@ -180,10 +180,17 @@ class Card @Inject constructor(
         }
 
         // Original upstream logic — pickCards already accounts for NP slots internally.
-        val pickedCards = pickCards(cards, npUsage).take(3)
+        // Cap to the actual number of face card slots remaining after NPs.
+        val faceCardSlots = (
+            3 - npUsage.cardsBeforeNP - allNps.size.coerceAtMost(
+                3 - npUsage.cardsBeforeNP,
+            )
+            ).coerceAtLeast(0)
+        val pickedCards = pickCards(cards, npUsage).take(npUsage.cardsBeforeNP + faceCardSlots)
 
-        // Reorder NPs for overcharge when dpsNpLast is enabled.
-        val orderedNps = orderNpsForOvercharge(
+        // Compute NP tap order — reorder for overcharge if dpsNpLast is enabled,
+        // otherwise preserve the natural set order. This only affects ORDER, not count.
+        val npsToTap = orderNpsForOvercharge(
             allNps = allNps,
             dpsNpLast = battleConfig.dpsNpLast,
             useServantPriority = battleConfig.useServantPriority,
@@ -200,14 +207,17 @@ class Card @Inject constructor(
                 .forEach { caster.use(it) }
         }
 
-        // 2. NPs
-        if (allNps.isNotEmpty()) {
-            orderedNps
+        // 2. NPs — tap in dpsNpLast order (or natural order when off)
+        if (npsToTap.isNotEmpty()) {
+            npsToTap
                 .also { messages.log(ScriptLog.ClickingNPs(allNps)) }
                 .forEach { caster.use(it) }
         }
 
-        // 3. Remaining face cards after NP — identical to upstream original.
+        // 3. Remaining face cards after NP — drop the ones already tapped before NP.
+        // pickedCards.drop(cardsBeforeNP) is EXACTLY the upstream original: pickCards
+        // returned enough cards for all face-card slots; the ones before NP are consumed
+        // in step 1, the rest go here. Total taps = cardsBeforeNP + NPs + remaining = correct.
         pickedCards
             .drop(npUsage.cardsBeforeNP)
             .also { messages.log(ScriptLog.ClickingCards(it)) }
