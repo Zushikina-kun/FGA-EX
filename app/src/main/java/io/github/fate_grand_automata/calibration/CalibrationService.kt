@@ -1,5 +1,8 @@
 package io.github.fate_grand_automata.calibration
 
+// Option B calibration stubs. estimateNpGaugePercent() and detectEnemyClass() return null
+// until NP gauge coordinates are captured per docs/TODO-EX.md calibration checklist.
+
 import android.content.Context
 import android.graphics.Rect
 import dagger.hilt.android.qualifiers.ApplicationContext

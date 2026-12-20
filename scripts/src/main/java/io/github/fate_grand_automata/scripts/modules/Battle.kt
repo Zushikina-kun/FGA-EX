@@ -62,6 +62,8 @@ class Battle @Inject constructor(
         // fires once even if init is never called again.
         if (state.runs == 0) {
             state.applyStartOffset(battleConfig.startWave, battleConfig.startTurn)
+            // Note: SkillCooldownTracker starts empty on the first run. When startWave > 0, skills used in
+            // the skipped waves are not reflected — the AI may suggest skills that would have been on cooldown.
         }
     }
 

@@ -1,6 +1,7 @@
 package io.github.fate_grand_automata.llm
 
 import io.github.fate_grand_automata.scripts.ICardPicker
+import io.github.fate_grand_automata.scripts.enums.BraveChainEnum
 import io.github.fate_grand_automata.scripts.models.ParsedCard
 import timber.log.Timber
 
@@ -17,6 +18,7 @@ class AiCardPicker(
         servantNpTypes: Map<String, String>,
         isFinalWave: Boolean,
         waveCount: Int,
+        braveChainEnum: BraveChainEnum,
     ): List<Int>? = try {
         // Per-turn slot -> NP type context; the prompt renders "Unknown" for unmapped slots.
         val npTypes = servantNpTypes
@@ -35,8 +37,15 @@ class AiCardPicker(
         }
         val userPromptBase =
             "Wave ${stage + 1} of $waveCount ($waveLabel), Turn ${turn + 1}. Cards: [$cardDescriptions]." +
-                " NP slots active: $npCards." +
+                " NP slots active this turn: ${if (npCards.isEmpty()) {
+                    "none"
+                } else {
+                    npCards.map {
+                        ('A' + it).toString()
+                    }.joinToString(", ")
+                }}." +
                 " $waveHint" +
+                " User's preferred chain mode: ${braveChainEnum.name}. Prefer this chain type when available." +
                 " Return a JSON array of exactly 3 card indices (0-4) to tap."
         val userPrompt = if (!learningContext.isNullOrBlank()) {
             "Learning context: $learningContext\n$userPromptBase"

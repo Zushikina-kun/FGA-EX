@@ -122,7 +122,7 @@ Skills"</string>
     <string name="p_battle_config_support_mlb_fallback">"MLB CE Fallback"</string>
     <string name="p_battle_config_support_mlb_fallback_summary">"If no MLB CE is found, retry without the MLB requirement."</string>
     <string name="p_battle_config_support_prefer_min_np_level">"Min NP Level"</string>
-    <string name="p_battle_config_support_prefer_min_np_level_summary">"Skip preferred supports whose NP level is below this. 0 accepts any NP level. Reading the NP badge is not available yet, so this has no effect until NP level detection is added."</string>
+    <string name="p_prefer_min_np_level_summary">"Min NP level for support (requires template capture — currently inactive)"</string>
     <string name="p_battle_config_support_friend_names">"Friend names"</string>
     <string name="p_battle_config_support_friends_only">"Friends Only"</string>
     <string name="p_battle_config_support_friend_name_hint">"Friend name images can be added using 'Support Image Maker' script"</string>
@@ -742,6 +742,7 @@ If your FGO version isn't recognized or runs inside an app cloner, select your s
     <!-- AI Card Picker -->
     <string name="p_ai_card_picker">AI Card Picker</string>
     <string name="p_ai_card_picker_summary">Use AI to select face cards each turn. Falls back to card priority if AI fails. Requires LLM to be configured.</string>
+    <string name="p_brave_chains_ai_override_warning">AI Card Picker is active — the chain mode setting is not applied when the AI picker succeeds.</string>
 
     <!-- AI Auto Mode -->
     <string name="p_use_ai_auto_mode">AI Auto Mode</string>

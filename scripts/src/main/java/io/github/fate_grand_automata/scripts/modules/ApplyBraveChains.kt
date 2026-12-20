@@ -168,7 +168,7 @@ object ApplyBraveChains {
         if (topServant != null) {
             val servantCards = cards.filter { it.servant == topServant && !it.isStunned }
             if (servantCards.size >= 3) {
-                val picked = servantCards.take(3)
+                val picked = rearrange(cards = servantCards.take(3), rearrange = rearrange, npUsage = npUsage)
                 val notPicked = cards - picked
                 return picked + notPicked
             }
@@ -188,8 +188,11 @@ object ApplyBraveChains {
         val busterCard = playable.firstOrNull { it.type == CardTypeEnum.Buster }
         if (quickCard != null && artsCard != null && busterCard != null) {
             // Preserve relative priority order from the sorted input (highest-priority card first).
-            val picked = listOf(quickCard, artsCard, busterCard)
-                .sortedBy { cards.indexOf(it) }
+            val picked = rearrange(
+                cards = listOf(quickCard, artsCard, busterCard).sortedBy { cards.indexOf(it) },
+                rearrange = rearrange,
+                npUsage = npUsage,
+            )
             val notPicked = cards - picked
             return picked + notPicked
         }
@@ -205,7 +208,11 @@ object ApplyBraveChains {
         val quickCard = cards.firstOrNull { it.type == CardTypeEnum.Quick && !it.isStunned }
         if (quickCard != null) {
             val remaining = (cards - quickCard).take(2)
-            val picked = listOf(quickCard) + remaining
+            val picked = rearrange(
+                cards = listOf(quickCard) + remaining,
+                rearrange = rearrange,
+                npUsage = npUsage,
+            )
             val notPicked = cards - picked
             return picked + notPicked
         }

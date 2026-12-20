@@ -33,7 +33,7 @@ import io.github.fate_grand_automata.ui.prefs.listDialog
 import io.github.fate_grand_automata.util.stringRes
 
 @Composable
-fun CardPriorityListItem.Render() {
+fun CardPriorityListItem.Render(useAiCardPicker: Boolean = false) {
     val isServantPriorityOn by useServantPriority
     val isChainPriorityOn by useChainPriority
 
@@ -68,6 +68,16 @@ fun CardPriorityListItem.Render() {
                 state = braveChains,
                 isChainPriorityOn = isChainPriorityOn,
             )
+
+            val currentBraveChain by braveChains
+            if (useAiCardPicker && currentBraveChain != BraveChainEnum.None) {
+                Text(
+                    text = stringResource(R.string.p_brave_chains_ai_override_warning),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                )
+            }
 
             CheckboxItem(
                 title = stringResource(R.string.p_rearrange_cards),

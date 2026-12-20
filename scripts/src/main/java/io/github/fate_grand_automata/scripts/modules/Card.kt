@@ -74,12 +74,13 @@ class Card @Inject constructor(
                     val maxWaves = battleConfig.maxWaves
                     val aiPick = aiCardPicker.pick(
                         cards = cards,
-                        npCards = emptySet(),
+                        npCards = npUsage.nps.map { it.toFieldSlot().position - 1 }.toSet(),
                         stage = state.stage,
                         turn = state.turn,
                         servantNpTypes = servantNpTypes(),
                         isFinalWave = state.stage >= maxWaves - 1,
                         waveCount = maxWaves,
+                        braveChainEnum = battleConfig.braveChains.inCurrentWave(BraveChainEnum.None),
                     )
                     if (aiPick != null && aiPick.size == 3 && aiPick.all { it in cards.indices }) {
                         return aiPick.map { cards[it].card }
@@ -111,11 +112,26 @@ class Card @Inject constructor(
 
             val npTypes = npUsageToUse.nps.associate { it.toFieldSlot() to it.type() }
             val chainPriority = battleConfig.chainPriority.enabledAtWave(state.stage)
+            val effectiveBraveChain = braveChainsPerWave.inCurrentWave(BraveChainEnum.None)
+            // MightyChainPriority, QuickFirst, and BraveChainPriority are not fully handled
+            // inside AttackPriorityHandler; delegate to ApplyBraveChains for those values so
+            // they work consistently whether or not chain priority is enabled.
+            if (effectiveBraveChain == BraveChainEnum.MightyChainPriority ||
+                effectiveBraveChain == BraveChainEnum.QuickFirst ||
+                effectiveBraveChain == BraveChainEnum.BraveChainPriority
+            ) {
+                return ApplyBraveChains.pick(
+                    cards = cardsOrderedByPriority,
+                    braveChains = effectiveBraveChain,
+                    rearrange = rearrangeCardsPerWave.inCurrentWave(false),
+                    npUsage = npUsageToUse,
+                ).map { it.card }
+            }
             return AttackPriorityHandler.pick(
                 cards = cards,
                 priorityOrder = cardsOrderedByPriority,
                 npUsage = npUsageToUse,
-                braveChainEnum = braveChainsPerWave.inCurrentWave(BraveChainEnum.None),
+                braveChainEnum = effectiveBraveChain,
                 chainPriority = chainPriority,
                 rearrange = rearrangeCardsPerWave.inCurrentWave(false),
                 npTypes = npTypes,

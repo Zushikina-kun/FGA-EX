@@ -125,7 +125,7 @@ private fun PreferredSupport(config: SupportPrefsCore, vm: SupportViewModel) {
                         config.preferMinNpLevel.ListPreference(
                             title = stringResource(R.string.p_battle_config_support_prefer_min_np_level),
                             entries = (0..5).associateWith { it.toString() },
-                            summary = stringResource(R.string.p_battle_config_support_prefer_min_np_level_summary),
+                            summary = stringResource(R.string.p_prefer_min_np_level_summary),
                         )
 
                         Row(
