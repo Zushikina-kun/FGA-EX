@@ -1,0 +1,8 @@
+{
+  "verdict": "CHANGES_REQUESTED",
+  "findings": [
+    "Non-reactive AI warning in CardPriorityScreen — CardPriorityScreen.kt reads vm.battleConfig.useAiCardPicker.get() once at composition; the warning in Render.kt will not appear if the AI picker is enabled after navigating into Card Priority. Change to vm.battleConfig.useAiCardPicker.remember() collected as a Compose state delegate.",
+    "Stale duplicate string key — localized.xml contains both p_battle_config_support_prefer_min_np_level_summary and p_prefer_min_np_level_summary with identical text; the old key is unreferenced from any call site but will be pushed to all language files by POEditor sync. Remove p_battle_config_support_prefer_min_np_level_summary or restore the reference to it and drop the new key."
+  ],
+  "reviewDoc": "c:\\xampp\\htdocs\\FGA-EX\\.agents\\tasks\\synergy-fixes\\app-review.md"
+}
