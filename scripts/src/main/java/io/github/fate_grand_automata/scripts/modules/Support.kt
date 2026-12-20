@@ -27,6 +27,7 @@ class Support @Inject constructor(
             if (supportPrefs.mlb && supportPrefs.mlbFallback && provider === preferredSupportSelection) {
                 preferredSupportSelection.mlbFallbackMode = true
                 try {
+                    // preferMinNpLevel is intentionally enforced during the MLB fallback retry — both filters apply.
                     if (loop.select(provider)) return
                 } finally {
                     preferredSupportSelection.mlbFallbackMode = false
