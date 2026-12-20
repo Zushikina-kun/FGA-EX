@@ -29,6 +29,11 @@ class Refill @Inject constructor(api: IFgoAutomataApi) : IFgoAutomataApi by api 
             messages.notify(ScriptNotify.CreatingBlueApples)
             locations.staminaExchangeClick.click()
             2.seconds.wait()
+            // Guard: if Exchange navigated away from the AP recovery screen,
+            // bail so the caller's loop can handle the unexpected screen.
+            if (images[Images.Stamina] !in locations.staminaScreenRegion) {
+                return
+            }
         }
 
         if (perServerConfigPref.resources.isNotEmpty() &&
