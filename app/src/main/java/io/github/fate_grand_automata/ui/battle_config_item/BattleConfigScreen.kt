@@ -55,6 +55,7 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import io.github.fate_grand_automata.R
 import io.github.fate_grand_automata.prefs.core.BattleConfigCore
+import io.github.fate_grand_automata.scripts.enums.BraveChainEnum
 import io.github.fate_grand_automata.scripts.enums.SpamEnum
 import io.github.fate_grand_automata.scripts.models.CardPriorityPerWave
 import io.github.fate_grand_automata.scripts.models.CardScore
@@ -382,6 +383,17 @@ private fun CommandCard(
                 title = stringResource(R.string.p_ai_card_picker),
                 summary = stringResource(R.string.p_ai_card_picker_summary),
             )
+
+            val useAiCardPicker by config.useAiCardPicker.remember()
+            val braveChains by config.braveChains.remember()
+            if (useAiCardPicker && braveChains.any { it != BraveChainEnum.None }) {
+                Text(
+                    text = stringResource(R.string.p_brave_chains_ai_override_warning),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                )
+            }
 
             val aiRunsLearned by vm.aiRunsLearned.collectAsState()
             if (aiRunsLearned > 0) {
