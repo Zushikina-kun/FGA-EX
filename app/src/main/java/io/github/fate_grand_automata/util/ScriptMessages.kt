@@ -168,6 +168,12 @@ class ScriptMessages @Inject constructor(
             )
         }
 
+        is ScriptNotify.SpamV2PlannerUnavailable -> {
+            toast(
+                context.getString(R.string.spam_v2_planner_unavailable, action.streak),
+            )
+        }
+
         is ScriptNotify.ManualRecoveryNeeded -> {
             runBlocking {
                 withContext(scope.coroutineContext) {

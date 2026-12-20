@@ -22,6 +22,9 @@ sealed class ScriptNotify {
 
     /** AI Auto Mode planner yielded null [consecutiveTurns] turns in a row — warn the user. */
     class AiPlannerUnavailable(val consecutiveTurns: Int) : ScriptNotify()
+
+    /** Spam V2 AI planner yielded null [streak] turns in a row — warn the user. */
+    class SpamV2PlannerUnavailable(val streak: Int) : ScriptNotify()
 }
 
 sealed class ScriptLog {
