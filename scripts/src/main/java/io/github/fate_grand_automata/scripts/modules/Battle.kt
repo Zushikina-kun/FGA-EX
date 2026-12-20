@@ -125,29 +125,28 @@ class Battle @Inject constructor(
 
         servantTracker.beginTurn()
 
-        // Field-slot name -> NP card type, so AI prompts describe real per-slot context
-        // instead of raw TeamSlot labels. Field slots match the AutoSkill grammar slots.
+        // Field-slot name -> enriched NP description (e.g. "Arjuna Alter (BusterNP)").
+        // Keys are "A"/"B"/"C" = current field positions (3 on-field servants).
+        // Used by the AI skill advisor for per-slot context.
         val servantNpTypes = servantTracker.deployed.entries.associate { (fieldSlot, teamSlot) ->
             fieldSlot.name to
                 battleConfig.enrichNpDescription(fieldSlot.name, servantTracker.getNpCardType(teamSlot).name)
         }
 
-        // Monotonic per-run turn index and cooldown-gated token list for this turn. The token list
-        // includes the always-usable NP (4/5/6) and command-spell (o) tokens, so instructing the
-        // AI to only use tokens from this list never narrows the grammar the executor accepts.
+        // Same map used by the AI turn planner — reuse servantNpTypes for consistency.
+        // Previously used teamSlot keys which differed from the field-slot keys above;
+        // unified here to avoid mixing schemes in AI prompts.
+        val npTypes = servantNpTypes
+
+        // Monotonic per-run turn index and cooldown-gated token list for this turn.
         val cooldownTurn = skillCooldownTracker.currentTurn
         val availableTokens = skillCooldownTracker.availableTokens()
 
         val npUsage: NPUsage = if (prefs.useAiAutoMode && aiTurnPlannerHolder.planner != null) {
             // AI Auto Mode: LLM decides skills each turn without a pre-written script.
-            // Slot keys use the stable .name labels ("A".."F") that match the AutoSkill grammar.
+            // Field-slot keys ("A"/"B"/"C") used throughout — matches AutoSkill grammar.
             val deployedMap = servantTracker.deployed.entries
                 .associate { (slot, teamSlot) -> slot.name to teamSlot.name }
-            val npTypes = servantTracker.deployed.entries
-                .associate { (fieldSlot, teamSlot) ->
-                    teamSlot.name to
-                        battleConfig.enrichNpDescription(fieldSlot.name, servantTracker.getNpCardType(teamSlot).name)
-                }
             val maxWaves = battleConfig.maxWaves
             val isFinalWave = state.stage >= maxWaves - 1
             val plannedCommand = aiTurnPlannerHolder.planner.planTurn(
@@ -201,8 +200,10 @@ class Battle @Inject constructor(
                 // this turn, then the turn continues with the normal attack flow below. "0" parses
                 // to a skill-less no-op turn, so it needs no special case.
                 val fallbackNpUsage = if (prefs.useAiSkillFallback) {
-                    aiSkillAdvisor
-                        .suggestFallback(
+                    // Defensive wrap: IAiSkillAdvisor contract says never throw, but guard anyway
+                    // so an advisor exception doesn't displace the original error 'e'.
+                    val suggestion = try {
+                        aiSkillAdvisor.suggestFallback(
                             stage = state.stage,
                             turn = state.turn,
                             deployedSlots = servantTracker.deployed.size,
@@ -210,22 +211,30 @@ class Battle @Inject constructor(
                             servantNpTypes = servantNpTypes,
                             availableSkills = availableTokens,
                         )
-                        ?.let { parsedCommand ->
-                            try {
-                                autoSkill.executeCommand(
-                                    parsedCommand.withoutOnCooldownSkills(),
-                                    0,
-                                    0,
-                                    cooldownTurn = cooldownTurn,
-                                )
-                            } catch (e: Exception) {
-                                // The AI command failed too — fall through to the normal error handling,
-                                // but never swallow stop/pause or battle-exit signals.
-                                if (e is ScriptAbortException || e is AutoBattle.BattleExitException) throw e
-
-                                null
-                            }
+                    } catch (advisorEx: Exception) {
+                        if (advisorEx is ScriptAbortException ||
+                            advisorEx is AutoBattle.BattleExitException
+                        ) {
+                            throw advisorEx
                         }
+                        null
+                    }
+                    suggestion?.let { parsedCommand ->
+                        try {
+                            autoSkill.executeCommand(
+                                parsedCommand.withoutOnCooldownSkills(),
+                                0,
+                                0,
+                                cooldownTurn = cooldownTurn,
+                            )
+                        } catch (e: Exception) {
+                            // The AI command failed too — fall through to the normal error handling,
+                            // but never swallow stop/pause or battle-exit signals.
+                            if (e is ScriptAbortException || e is AutoBattle.BattleExitException) throw e
+
+                            null
+                        }
+                    }
                 } else {
                     null
                 }
@@ -280,7 +289,7 @@ class Battle @Inject constructor(
             // History collection must never stop a run.
         }
 
-        0.3.seconds.wait()
+        0.5.seconds.wait()
     }
 
     /**
