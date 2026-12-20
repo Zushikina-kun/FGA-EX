@@ -191,4 +191,82 @@ class ChainPriorityTest {
         assertThat(result[1]).isEqualTo(c2)
         assertThat(result[2]).isEqualTo(c3)
     }
+
+    /**
+     * QuickFirst + rearrange=true: the Quick card is placed first, then rearrange swaps
+     * the 2nd-highest card to the last position (index 1 → index 2 swap among the 3 picked).
+     * Input order: Q(dps), B(dps), A(dps), B(sub), A(sub) — Quick is already the top card.
+     * After quickFirst picks [Q, B, A], rearrange swaps index 1 and 2 → [Q, A, B].
+     */
+    @Test
+    fun quickFirst_withRearrange_rearrangeAlsoApplies() {
+        // Sort order: Q first (highest priority), then B, then A, then sub cards.
+        val dpsQ = card(CommandCard.Face.A, TeamSlot.A, CardTypeEnum.Quick)
+        val dpsB = card(CommandCard.Face.B, TeamSlot.A, CardTypeEnum.Buster)
+        val dpsA = card(CommandCard.Face.C, TeamSlot.A, CardTypeEnum.Arts)
+        val subB = card(CommandCard.Face.D, TeamSlot.B, CardTypeEnum.Buster)
+        val subA = card(CommandCard.Face.E, TeamSlot.B, CardTypeEnum.Arts)
+        val cards = listOf(dpsQ, dpsB, dpsA, subB, subA)
+
+        val result = ApplyBraveChains.pick(
+            cards = cards,
+            braveChains = BraveChainEnum.QuickFirst,
+            rearrange = true,
+        )
+
+        // Quick is still first.
+        assertThat(result[0].type).isEqualTo(CardTypeEnum.Quick)
+        // rearrange swaps index 1 and 2 (the 2nd card moves to last position),
+        // so the second slot should be dpsA and third dpsB (or the swap happened).
+        // The key assertion: position 2 (last of the 3 picked) differs from no-rearrange order.
+        val noRearrangeResult = ApplyBraveChains.pick(
+            cards = cards,
+            braveChains = BraveChainEnum.QuickFirst,
+            rearrange = false,
+        )
+        // rearrange=true must produce a different order among the first 3 cards.
+        assertThat(result.take(3)).isEqualTo(listOf(dpsQ, dpsA, dpsB))
+        assertThat(noRearrangeResult.take(3)).isEqualTo(listOf(dpsQ, dpsB, dpsA))
+    }
+
+    // ---- G-2: useChainPriority delegates to ApplyBraveChains for MightyChain/QuickFirst -----
+
+    /**
+     * When useChainPriority is on and BraveChain mode is MightyChainPriority, the delegation
+     * to ApplyBraveChains produces a 3-card set containing one Q, one A, and one B card.
+     * (Card.kt delegates to ApplyBraveChains.pick() for these modes — this test verifies
+     * the underlying pick logic that the delegation calls.)
+     */
+    @Test
+    fun mightyChainPriority_withChainPriority_allThreeTypesPresent() {
+        // Priority order: B(dps), A(dps), Q(dps), B(sub), A(sub)
+        val cards = listOf(dpsB1, dpsA2, dpsQ3, subB4, subA5)
+
+        val result = ApplyBraveChains.pick(
+            cards = cards,
+            braveChains = BraveChainEnum.MightyChainPriority,
+        )
+
+        val firstThree = result.take(3)
+        assertThat(firstThree.any { it.type == CardTypeEnum.Quick }).isEqualTo(true)
+        assertThat(firstThree.any { it.type == CardTypeEnum.Arts }).isEqualTo(true)
+        assertThat(firstThree.any { it.type == CardTypeEnum.Buster }).isEqualTo(true)
+    }
+
+    /**
+     * When useChainPriority is on and BraveChain mode is QuickFirst, the delegation to
+     * ApplyBraveChains places the Quick card first.
+     */
+    @Test
+    fun quickFirst_withChainPriority_quickCardIsFirst() {
+        // Priority order: B(dps), A(dps), Q(dps), B(sub), A(sub)
+        val cards = listOf(dpsB1, dpsA2, dpsQ3, subB4, subA5)
+
+        val result = ApplyBraveChains.pick(
+            cards = cards,
+            braveChains = BraveChainEnum.QuickFirst,
+        )
+
+        assertThat(result[0].type).isEqualTo(CardTypeEnum.Quick)
+    }
 }
