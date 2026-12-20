@@ -35,7 +35,13 @@ class AiCardPicker(
         }
         val userPromptBase =
             "Wave ${stage + 1} of $waveCount ($waveLabel), Turn ${turn + 1}. Cards: [$cardDescriptions]." +
-                " NP slots active: $npCards." +
+                " NP slots active this turn: ${if (npCards.isEmpty()) {
+                    "none"
+                } else {
+                    npCards.map {
+                        ('A' + it).toString()
+                    }.joinToString(", ")
+                }}." +
                 " $waveHint" +
                 " Return a JSON array of exactly 3 card indices (0-4) to tap."
         val userPrompt = if (!learningContext.isNullOrBlank()) {
