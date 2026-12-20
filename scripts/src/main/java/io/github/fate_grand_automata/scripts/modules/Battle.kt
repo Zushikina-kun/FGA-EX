@@ -205,7 +205,7 @@ class Battle @Inject constructor(
                 val overrideScript = prefs.pendingScriptOverride
                 if (overrideScript != null) {
                     val overrideCommand = AutoSkillCommand.parse(overrideScript)
-                    autoSkill.executeCommand(overrideCommand, state.stage, state.turn)
+                    autoSkill.executeCommand(overrideCommand, state.stage, state.turn, cooldownTurn)
                 } else {
                     autoSkill.execute(state.stage, state.turn)
                 }

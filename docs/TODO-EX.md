@@ -4,11 +4,7 @@ Items intentionally deferred. Update this file as things land.
 
 ## Assets needing real-device capture
 
-- [ ] **KR `support_region_tool.png`** — currently the Jp copy (88×42) as a placeholder.
-      Works for template matching but a real KR-server capture at 720p (88×43) is the
-      proper fix. Requires a KR FGO account and the process in
-      `docs/agents/servers-and-assets.md` + `docs/agents/coordinates.md`.
-      Upstream PR #2357 has the reference screenshot if a KR account becomes available. ✅ DONE (upstream PR #2357, merged v3094-ex.3)
+- ✅ **DONE** — **KR `support_region_tool.png`** — real KR-server capture at 720p landed via upstream PR #2357, merged in v3094-ex.3.
 - [ ] **NP level templates (NP1–NP5 badges)** — support-selection NP level detection is
       wired up with a `preferMinNpLevel` pref, but detection returns null until digit
       templates for the NP badge region are captured from support list screenshots.
@@ -17,13 +13,19 @@ Items intentionally deferred. Update this file as things land.
 
 - [ ] **PaddleOCR-based NP level reading** — rejected for now due to ~20–40MB per ABI
       APK size cost; revisit if a lighter binding appears or size budget grows.
-- [ ] **Config tags + filter tags** at the battle launcher for easier config search.
-- [ ] **Spam V2** — servant-profile-driven skill usage once the command list is empty.
+- ✅ **DONE** — **Config tags + filter chips** at the battle launcher — implemented in Group 2 (v3094-ex.5).
+- ✅ **DONE** — **Spam V2 stub** — global toggle added, AI takes over uncovered turns when AutoSkill has no actions; servant-profile-driven full Spam V2 is still TODO (see below).
+- ✅ **DONE** — **Per-support scripts** — "Override Script" field added to support settings; the override command string replaces the battle config's AutoSkill script when the preferred servant is found.
+- [ ] **Spam V2 (full)** — servant-profile-driven skill spam (per-servant skill profiles, not just AI fallback for uncovered turns) is still TODO.
+- [ ] **Multi-mapping support scripts** — multiple script overrides mapped to different possible support picks is still TODO.
 - [ ] **Laplace (Chaldea) integration** — pull data from Laplace into the command editor.
 - [ ] **Battle-config storage migration** — move configs from prefs into an FGA folder
       layout so users can organize/backup them as files.
 - [ ] **Auto-create Blue Apples** when the option is available in-game.
-- [ ] **Per-support scripts** — different scripts depending on the support actually picked.
+
+## Upstream merge status
+
+- upstream v3100-v3101 merges done.
 
 ## Release engineering
 

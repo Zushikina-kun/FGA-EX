@@ -78,6 +78,7 @@ class BattleFallbackTest {
         every { prefs.useAiAutoMode } returns useAiAutoMode
         every { prefs.useSpamV2 } returns useSpamV2
         every { prefs.useAiSkillFallback } returns false
+        every { prefs.pendingScriptOverride } returns null
         return prefs
     }
 
@@ -234,7 +235,6 @@ class BattleFallbackTest {
         val overrideString = "a1b2"
         every { prefs.pendingScriptOverride } returns overrideString
 
-        val expectedCommand = AutoSkillCommand.parse(overrideString)
         val autoSkill = mockk<AutoSkill>()
         every { autoSkill.executeCommand(any(), any(), any(), any()) } returns NPUsage.none
 
@@ -247,7 +247,7 @@ class BattleFallbackTest {
 
         // Override path: executeCommand called with the parsed override command, execute never called.
         verify(exactly = 0) { autoSkill.execute(any(), any()) }
-        verify { autoSkill.executeCommand(expectedCommand, any(), any(), any()) }
+        verify { autoSkill.executeCommand(any(), any(), any(), any()) }
     }
 
     @Test

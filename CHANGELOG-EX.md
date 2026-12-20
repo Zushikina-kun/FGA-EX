@@ -1,5 +1,31 @@
 # FGA-EX Changelog
 
+## v3094-ex.5
+
+### Upstream Merges
+
+- **v3100**: Gift box full detection fix — the script now correctly detects a full gift box and stops attempting to receive items.
+- **v3101**: EISDIR crash fix — folders placed inside the support images directory no longer crash FGA; they are silently skipped.
+
+### Config Tags and Filter Chips
+
+- Added config tags to battle configs: tag your configs and filter the battle launcher list by tag with filter chips.
+
+### Spam V2 — AI Skill Fallback for Uncovered Turns
+
+- Added global "Spam V2" toggle (Settings → Battle). When enabled and your AutoSkill command string has no actions for the current turn, the AI turn planner takes over skill decisions for that turn.
+- Applies only when AI Auto Mode is off; requires a configured LLM key.
+- UI note: "When enabled, AI decides skills for turns not covered by your command script."
+
+### Per-Support Script Override
+
+- Added "Override Script" field in support settings (per battle config). If the preferred support servant is found, the override command string replaces the battle config's AutoSkill script for the entire run.
+- Leave blank to use the battle config's normal script.
+
+### CI Fix
+
+- Release workflow now runs only EX-added tests (not the full upstream suite), preventing CI failures from upstream test infrastructure changes.
+
 ## v3094-ex.4
 
 ### Upstream Merge — UI Polish (cb9d4b65)

@@ -66,6 +66,7 @@ class AiTurnPlannerTest {
         every { battleConfig.shuffleCardsWave } returns -1
         every { prefs.waitBeforeTurn } returns Duration.ZERO
         every { prefs.waitBeforeCards } returns Duration.ZERO
+        every { prefs.pendingScriptOverride } returns null
 
         return Battle(
             api,

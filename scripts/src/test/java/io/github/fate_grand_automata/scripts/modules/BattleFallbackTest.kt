@@ -63,6 +63,8 @@ class BattleFallbackTest {
         every { battleConfig.shuffleCardsWave } returns -1
         every { prefs.waitBeforeTurn } returns Duration.ZERO
         every { prefs.waitBeforeCards } returns Duration.ZERO
+        // Relaxed mock returns "" for String? properties; pin to null so the override path is not taken.
+        every { prefs.pendingScriptOverride } returns null
 
         Battle(
             api,
