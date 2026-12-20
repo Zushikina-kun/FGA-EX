@@ -1,6 +1,7 @@
 package io.github.fate_grand_automata.scripts.modules
 
 import io.github.fate_grand_automata.scripts.enums.BraveChainEnum
+import io.github.fate_grand_automata.scripts.enums.CardTypeEnum
 import io.github.fate_grand_automata.scripts.models.NPUsage
 import io.github.fate_grand_automata.scripts.models.ParsedCard
 import io.github.fate_grand_automata.scripts.models.toFieldSlot
@@ -161,6 +162,58 @@ object ApplyBraveChains {
         return pickedCards
     }
 
+    private fun braveFirst(cards: List<ParsedCard>, rearrange: Boolean, npUsage: NPUsage): List<ParsedCard> {
+        // The top-priority servant is the owner of cards[0] (already sorted by FaceCardPriority).
+        val topServant = cards.firstOrNull()?.servant
+        if (topServant != null) {
+            val servantCards = cards.filter { it.servant == topServant && !it.isStunned }
+            if (servantCards.size >= 3) {
+                val picked = servantCards.take(3)
+                val notPicked = cards - picked
+                return picked + notPicked
+            }
+        }
+        // Top-priority servant cannot form a brave chain — fall through to WithNP behavior.
+        return withNp(cards = cards, rearrange = rearrange, npUsage = npUsage)
+            .let { picked ->
+                val notPicked = cards - picked
+                picked + notPicked
+            }
+    }
+
+    private fun mightyFirst(cards: List<ParsedCard>, rearrange: Boolean, npUsage: NPUsage): List<ParsedCard> {
+        val playable = cards.filter { !it.isStunned && it.type != CardTypeEnum.Unknown }
+        val quickCard = playable.firstOrNull { it.type == CardTypeEnum.Quick }
+        val artsCard = playable.firstOrNull { it.type == CardTypeEnum.Arts }
+        val busterCard = playable.firstOrNull { it.type == CardTypeEnum.Buster }
+        if (quickCard != null && artsCard != null && busterCard != null) {
+            // Preserve relative priority order from the sorted input (highest-priority card first).
+            val picked = listOf(quickCard, artsCard, busterCard)
+                .sortedBy { cards.indexOf(it) }
+            val notPicked = cards - picked
+            return picked + notPicked
+        }
+        // Mighty chain not possible — fall through to WithNP behavior.
+        return withNp(cards = cards, rearrange = rearrange, npUsage = npUsage)
+            .let { picked ->
+                val notPicked = cards - picked
+                picked + notPicked
+            }
+    }
+
+    private fun quickFirst(cards: List<ParsedCard>, rearrange: Boolean, npUsage: NPUsage): List<ParsedCard> {
+        val quickCard = cards.firstOrNull { it.type == CardTypeEnum.Quick && !it.isStunned }
+        if (quickCard != null) {
+            val remaining = (cards - quickCard).take(2)
+            val picked = listOf(quickCard) + remaining
+            val notPicked = cards - picked
+            return picked + notPicked
+        }
+        // No Quick card — fall through to None (rearrange) behavior.
+        return rearrange(cards = cards.take(3), rearrange = rearrange, npUsage = npUsage)
+            .let { picked -> picked + (cards - picked) }
+    }
+
     fun pick(
         cards: List<ParsedCard>,
         braveChains: BraveChainEnum,
@@ -186,6 +239,12 @@ object ApplyBraveChains {
                 cards = cards,
                 rearrange = rearrange,
             )
+
+            BraveChainEnum.BraveChainPriority -> return braveFirst(cards, rearrange, npUsage)
+
+            BraveChainEnum.MightyChainPriority -> return mightyFirst(cards, rearrange, npUsage)
+
+            BraveChainEnum.QuickFirst -> return quickFirst(cards, rearrange, npUsage)
         }
 
         val notPicked = cards - picked

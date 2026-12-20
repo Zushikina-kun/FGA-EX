@@ -217,6 +217,8 @@ class BattleConfigCore(val id: String, val context: Context) {
 
     val skipBattleIntro = maker.bool("skip_battle_intro", true)
 
+    val dpsNpLast = maker.bool("dps_np_last", false)
+
     val startWave = maker.int("start_wave", 0)
     val startTurn = maker.int("start_turn", 0)
 }

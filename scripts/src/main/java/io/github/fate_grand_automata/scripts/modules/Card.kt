@@ -9,6 +9,7 @@ import io.github.fate_grand_automata.scripts.models.CommandCard
 import io.github.fate_grand_automata.scripts.models.FieldSlot
 import io.github.fate_grand_automata.scripts.models.NPUsage
 import io.github.fate_grand_automata.scripts.models.ParsedCard
+import io.github.fate_grand_automata.scripts.models.ServantPriorityPerWave
 import io.github.fate_grand_automata.scripts.models.SpamConfigPerTeamSlot
 import io.github.fate_grand_automata.scripts.models.TeamSlot
 import io.github.fate_grand_automata.scripts.models.battle.BattleState
@@ -148,14 +149,32 @@ class Card @Inject constructor(
 
         // G1 optimisation: when NPs fill all 3 slots, skip card reads entirely.
         if (npUsage.cardsBeforeNP == 0 && allNps.size >= 3) {
-            allNps.take(3)
-                .also { messages.log(ScriptLog.ClickingNPs(it.toSet())) }
+            val orderedForThreePath = orderNpsForOvercharge(
+                allNps = allNps,
+                dpsNpLast = battleConfig.dpsNpLast,
+                useServantPriority = battleConfig.useServantPriority,
+                servantPriority = battleConfig.servantPriority,
+                deployed = servantTracker.deployed,
+                waveIndex = state.stage,
+            )
+            orderedForThreePath.take(3)
+                .also { messages.log(ScriptLog.ClickingNPs(allNps)) }
                 .forEach { caster.use(it) }
             return
         }
 
         // Original upstream logic — pickCards already accounts for NP slots internally.
         val pickedCards = pickCards(cards, npUsage).take(3)
+
+        // Reorder NPs for overcharge when dpsNpLast is enabled.
+        val orderedNps = orderNpsForOvercharge(
+            allNps = allNps,
+            dpsNpLast = battleConfig.dpsNpLast,
+            useServantPriority = battleConfig.useServantPriority,
+            servantPriority = battleConfig.servantPriority,
+            deployed = servantTracker.deployed,
+            waveIndex = state.stage,
+        )
 
         // 1. Face cards before NP
         if (npUsage.cardsBeforeNP > 0) {
@@ -167,8 +186,8 @@ class Card @Inject constructor(
 
         // 2. NPs
         if (allNps.isNotEmpty()) {
-            allNps
-                .also { messages.log(ScriptLog.ClickingNPs(allNps.toSet())) }
+            orderedNps
+                .also { messages.log(ScriptLog.ClickingNPs(allNps)) }
                 .forEach { caster.use(it) }
         }
 
@@ -202,4 +221,51 @@ class Card @Inject constructor(
             .filter { it in npCardsDetected }
             .toSet()
     }
+}
+
+/**
+ * When [dpsNpLast] is true and 2+ NPs are queued, moves the highest-priority servant's NP
+ * to the end of the firing order so it receives maximum overcharge (OC2 or OC3).
+ *
+ * This is a pure function so it can be unit-tested without the full Hilt/Android wiring.
+ *
+ * @param allNps       the full set of NPs to fire this turn (scripted + spam)
+ * @param dpsNpLast    value of the config toggle
+ * @param useServantPriority  per-wave list of "is servant priority enabled?" flags
+ * @param servantPriority  the per-wave TeamSlot priority order
+ * @param deployed     current FieldSlot → TeamSlot mapping
+ * @param waveIndex    0-based current wave index (state.stage)
+ */
+fun orderNpsForOvercharge(
+    allNps: Set<CommandCard.NP>,
+    dpsNpLast: Boolean,
+    useServantPriority: List<Boolean>,
+    servantPriority: ServantPriorityPerWave,
+    deployed: Map<FieldSlot, TeamSlot>,
+    waveIndex: Int,
+): List<CommandCard.NP> {
+    if (!dpsNpLast || allNps.size < 2) return allNps.toList()
+
+    // Determine whether servant priority is enabled for this wave.
+    val priorityEnabled = if (useServantPriority.isNotEmpty()) {
+        useServantPriority[waveIndex.coerceIn(useServantPriority.indices)]
+    } else {
+        false
+    }
+
+    // Build field-slot firing order: either from servant priority or the default A, B, C order.
+    val fieldSlotOrder: List<FieldSlot> = if (priorityEnabled) {
+        val teamToField = deployed.entries.associate { (field, team) -> team to field }
+        servantPriority.atWave(waveIndex).mapNotNull { teamSlot -> teamToField[teamSlot] }
+    } else {
+        FieldSlot.list
+    }
+
+    // The DPS field slot is the first slot in priority order that has a queued NP.
+    val npByFieldSlot = allNps.associateBy { it.toFieldSlot() }
+    val dpsFieldSlot = fieldSlotOrder.firstOrNull { it in npByFieldSlot } ?: return allNps.toList()
+    val dpsNp = npByFieldSlot[dpsFieldSlot]!!
+
+    // All other NPs first (preserve original Set iteration order), DPS NP last.
+    return allNps.filter { it != dpsNp } + listOf(dpsNp)
 }

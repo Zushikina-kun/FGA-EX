@@ -48,6 +48,8 @@ interface IBattleConfig {
 
     val skipBattleIntro: Boolean
 
+    val dpsNpLast: Boolean
+
     val startWave: Int
     val startTurn: Int
 

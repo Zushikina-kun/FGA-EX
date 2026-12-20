@@ -29,6 +29,9 @@ val BraveChainEnum.stringRes
         BraveChainEnum.WithNP -> R.string.p_brave_chains_with_np
         BraveChainEnum.Always -> R.string.p_brave_chains_always
         BraveChainEnum.Avoid -> R.string.p_brave_chains_avoid
+        BraveChainEnum.BraveChainPriority -> R.string.p_brave_chain_priority
+        BraveChainEnum.MightyChainPriority -> R.string.p_mighty_chain_priority
+        BraveChainEnum.QuickFirst -> R.string.p_quick_first
     }
 
 val ChainTypeEnum.stringRes

@@ -254,6 +254,12 @@ NOTE: You might have to use 'Show Internal Storage' in your device's file picker
     <string name="p_brave_chains_with_np">"With NP"</string>
     <string name="p_brave_chains_always">"Always"</string>
     <string name="p_brave_chains_avoid">"Avoid"</string>
+    <string name="p_brave_chain_priority">"Brave Chain Priority"</string>
+    <string name="p_brave_chain_priority_summary">"Brave chain with top-priority servant when available"</string>
+    <string name="p_mighty_chain_priority">"Mighty Chain (Q+A+B)"</string>
+    <string name="p_mighty_chain_priority_summary">"One of each type for +20% ATK/NP/Stars/Crit to all cards"</string>
+    <string name="p_quick_first">"Quick First"</string>
+    <string name="p_quick_first_summary">"Quick card first for +20% crit star drop to all cards"</string>
     <string name="p_chain_type_quick">"Quick"</string>
     <string name="p_chain_type_arts">"Arts"</string>
     <string name="p_chain_type_buster">"Buster"</string>
@@ -745,6 +751,10 @@ If your FGO version isn't recognized or runs inside an app cloner, select your s
     <!-- Skip Battle Intro -->
     <string name="p_skip_battle_intro">Skip Battle Intro</string>
     <string name="p_skip_battle_intro_summary">Tap the screen to skip the raid/quest opening cutscene after selecting support. Saves 1–4 seconds per run on nodes with skippable intros.</string>
+
+    <!-- DPS NP Last (overcharge ordering) -->
+    <string name="p_dps_np_last">DPS NP Last</string>
+    <string name="p_dps_np_last_summary">Fires DPS NP last in multi-NP turns for maximum overcharge</string>
 
     <!-- AI Passive Learning badge -->
     <string name="ai_runs_learned">AI: %d runs learned</string>
