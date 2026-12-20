@@ -1,6 +1,19 @@
-Don't give up on your life grinding FGO. Automate your farming battles with this app. This app doesn't tamper with the game in any way and just looks at the screen to decide what to tap on just like what a real user would do.
+FGA-EX is an enhanced fork of Fate/Grand Automata (FGA) — a farming automation app for Fate/Grand Order on Android.
 
-This app uses an Android Accessibility Service to simulate touch screen inputs for the Fate/Grand Order app. Please only install the app if you're okay with that.
+The app reads the game screen using Android's MediaProjection API and taps/swipes through an Accessibility Service. It never modifies the game process, injects code, or reads game memory — it only observes what a human player would see on screen.
 
-Tutorial: https://www.youtube.com/watch?v=JOwupZ4W8AQ
-Discord: https://tinyurl.com/2z2d6wuz
+Key features:
+• Automated farming: auto-battle, refill, support selection, card priority, and skill commands
+• AI/LLM smart card selection (opt-in): uses a user-provided API key (OpenRouter, Gemini, Groq, or a local Ollama/LM Studio server) to pick command cards intelligently when no AutoSkill command covers the current turn — no key is bundled with the app
+• Spam V2 AI fallback: when AutoSkill has no actions for a turn the AI takes over automatically
+• Per-support script overrides: assign a different AutoSkill command string per support servant
+• Config tags and filter chips for quick battle-config switching
+• Auto Blue Apple creation when AP recovery is needed
+• GitHub Gist backup/restore of all battle configs
+• Root and Shizuku screenshot paths for devices where MediaProjection is unreliable
+
+Accessibility permission is required to simulate touch inputs. The app targets the Fate/Grand Order app only and does not interact with any other app on the device.
+
+LLM/AI features are entirely opt-in and require the user to supply their own API key. No network calls are made unless a key is configured. Keys are stored locally on the device and are never transmitted to the app developer.
+
+This app is not affiliated with Aniplex, Delightworks, or Lasengle.

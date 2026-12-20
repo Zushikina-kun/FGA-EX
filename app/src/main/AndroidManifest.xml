@@ -21,6 +21,15 @@
         android:theme="@style/AppTheme">
 
         <!--
+            Opt out of Advertising ID usage. Required for apps targeting API 33+ that do not
+            use ads; prevents the Play Store from flagging the app as using the ad ID when it
+            doesn't. See https://support.google.com/googleplay/android-developer/answer/6048248
+        -->
+        <meta-data
+            android:name="com.google.android.gms.permission.AD_ID"
+            android:value="false" />
+
+        <!--
             Android 16 (targetSdk 36) ignores android:screenOrientation, resizeableActivity
             and aspect-ratio restrictions on displays >= 600dp. This property opts out and
             keeps SkillMakerActivity landscape-locked there.

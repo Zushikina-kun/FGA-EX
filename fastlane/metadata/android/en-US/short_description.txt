@@ -1,1 +1,1 @@
-Auto-battle app for FGO
+FGA enhanced with AI/LLM: smart card selection, auto-recovery, farming assistant

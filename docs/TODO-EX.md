@@ -32,6 +32,10 @@ Items intentionally deferred. Update this file as things land.
 
 - [ ] Consider an F-Droid-style metadata file if distribution beyond GitHub is wanted.
 - [ ] Play Store readiness: signing config + privacy disclosure for opt-in LLM calls.
+      Fastlane metadata (title, short/full description, AD_ID opt-out meta-data) is now in
+      place. **Still needed before actual submission**: a signing keystore and a Play Store
+      developer account — these are outside the scope of code changes and must be set up
+      by the developer manually.
 
 ## Housekeeping
 
