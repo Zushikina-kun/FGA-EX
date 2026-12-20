@@ -56,6 +56,8 @@ internal class BattleConfig(override val id: String, prefsCore: PrefsCore) : IBa
 
     override val skipBattleIntro by prefs.skipBattleIntro
 
+    override val dpsNpLast by prefs.dpsNpLast
+
     override val startWave by prefs.startWave
     override val startTurn by prefs.startTurn
 

@@ -410,6 +410,13 @@ private fun CommandCard(
             title = stringResource(R.string.p_skip_battle_intro),
             summary = stringResource(R.string.p_skip_battle_intro_summary),
         )
+
+        HorizontalDivider()
+
+        config.dpsNpLast.SwitchPreference(
+            title = stringResource(R.string.p_dps_np_last),
+            summary = stringResource(R.string.p_dps_np_last_summary),
+        )
     }
 }
 

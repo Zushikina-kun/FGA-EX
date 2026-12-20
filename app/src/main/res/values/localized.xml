@@ -752,6 +752,10 @@ If your FGO version isn't recognized or runs inside an app cloner, select your s
     <string name="p_skip_battle_intro">Skip Battle Intro</string>
     <string name="p_skip_battle_intro_summary">Tap the screen to skip the raid/quest opening cutscene after selecting support. Saves 1–4 seconds per run on nodes with skippable intros.</string>
 
+    <!-- DPS NP Last (overcharge ordering) -->
+    <string name="p_dps_np_last">DPS NP Last</string>
+    <string name="p_dps_np_last_summary">Fires DPS NP last in multi-NP turns for maximum overcharge</string>
+
     <!-- AI Passive Learning badge -->
     <string name="ai_runs_learned">AI: %d runs learned</string>
 
