@@ -79,17 +79,15 @@ object ApplyBraveChains {
     }
 
     private fun avoid(cards: List<ParsedCard>, rearrange: Boolean): List<ParsedCard> {
-        // TODO: Both paths can pick stunned cards, and the rearranged path assumes three faces exist.
-        // A safe fix requires separating playable and stunned faces before grouping, then appending
-        // stunned faces at the end, and skipping the rearranged path when fewer than three playable
-        // faces are available. This restructuring touches all branch return sites and needs
-        // real-device verification to confirm stunned servants are detected reliably during avoid mode.
-        val cardsGroupedByServant = cards.groupBy { it.servant }.values
+        val playableCards = cards.filter { !it.isStunned }
+        val stunnedCards = cards.filter { it.isStunned }
+
+        val cardsGroupedByServant = playableCards.groupBy { it.servant }.values
 
         if (cardsGroupedByServant.size > 1) {
-            if (rearrange) {
-                // Top 3 priority cards grouped by servant
-                val topGrouped = cards
+            if (rearrange && playableCards.size >= 3) {
+                // Top 3 priority playable cards grouped by servant
+                val topGrouped = playableCards
                     .take(3)
                     .groupBy { it.servant }
                     .map { it.value }
@@ -100,7 +98,7 @@ object ApplyBraveChains {
                         val group = cardsGroupedByServant.first { topGrouped[0][0] in it }
 
                         // Check if there's another servant
-                        val otherCard = cards
+                        val otherCard = playableCards
                             .firstOrNull { it !in group }
 
                         // If there's no other servant, this will fallback to default card picker
@@ -109,7 +107,7 @@ object ApplyBraveChains {
                                 topGrouped[0][0],
                                 otherCard,
                                 topGrouped[0][1],
-                            )
+                            ) + stunnedCards
                         }
                     }
 
@@ -123,7 +121,7 @@ object ApplyBraveChains {
                             topSorted[0][0],
                             topSorted[1][0],
                             topSorted[0][1],
-                        )
+                        ) + stunnedCards
                     }
 
                     // Brave chain will already be avoided, but we can rearrange to optimize
@@ -132,11 +130,11 @@ object ApplyBraveChains {
                             topGrouped[0][0],
                             topGrouped[2][0],
                             topGrouped[1][0],
-                        )
+                        ) + stunnedCards
                     }
                 }
-            } else {
-                return legacyAvoidBraveChains(cards, cardsGroupedByServant)
+            } else if (!rearrange) {
+                return legacyAvoidBraveChains(playableCards, cardsGroupedByServant) + stunnedCards
             }
         }
 
