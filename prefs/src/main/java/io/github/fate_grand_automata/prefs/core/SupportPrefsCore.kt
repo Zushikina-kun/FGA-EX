@@ -42,4 +42,5 @@ class SupportPrefsCore(maker: PrefMaker) {
         BondCEEffectEnum.Ignore,
     )
     val requireBothNormalAndRewardMatch = maker.bool("support_require_both_normal_and_reward_match")
+    val supportOverrideScript = maker.string("support_override_script", "")
 }

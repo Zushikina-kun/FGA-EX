@@ -34,6 +34,7 @@ class SupportNpLevelSelectionTest {
         override val grandServant = false
         override val bondCEEffect = BondCEEffectEnum.Ignore
         override val requireBothNormalAndRewardMatch = false
+        override val supportOverrideScript = ""
     }
 
     @Test

@@ -93,6 +93,14 @@ interface IPreferences {
 
     fun updateCompletedRuns(runs: Int)
     fun resetCompletedRuns()
+
+    /**
+     * Set by [PreferredSupportSelection] when a preferred support servant is found and the
+     * servant's [ISupportPreferences.supportOverrideScript] is non-empty. The override replaces
+     * the battle config's AutoSkill command string for the entire run. Cleared at run start.
+     * Not persisted — lives only for the duration of the current script session.
+     */
+    var pendingScriptOverride: String?
 }
 
 val IPreferences.wantsMediaProjectionToken get() = !useRootForScreenshots && !useShizuku

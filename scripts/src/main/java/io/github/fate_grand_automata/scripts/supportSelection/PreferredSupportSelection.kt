@@ -59,6 +59,9 @@ class PreferredSupportSelection @Inject constructor(
 
             if (matched != null) {
                 matched.click()
+                if (supportPrefs.supportOverrideScript.isNotEmpty()) {
+                    prefs.pendingScriptOverride = supportPrefs.supportOverrideScript
+                }
                 SupportSelectionResult.Done
             } else {
                 val scrollBarState = readScrollBarState()

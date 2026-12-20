@@ -31,4 +31,10 @@ interface ISupportPreferences {
     val grandServant: Boolean
     val bondCEEffect: BondCEEffectEnum
     val requireBothNormalAndRewardMatch: Boolean
+
+    /**
+     * If set, use this AutoSkill command string for the entire battle when the preferred
+     * support servant is found, instead of the battle config's script.
+     */
+    val supportOverrideScript: String
 }

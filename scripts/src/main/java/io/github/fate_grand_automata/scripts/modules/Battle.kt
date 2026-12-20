@@ -87,6 +87,9 @@ class Battle @Inject constructor(
             prefs.updateCompletedRuns(state.runs)
         }
 
+        // Clear any override set when the preferred support servant was found in the previous run.
+        prefs.pendingScriptOverride = null
+
         if (prefs.stopAfterThisRun) {
             prefs.stopAfterThisRun = false
             throw AutoBattle.BattleExitException(AutoBattle.ExitReason.StopAfterThisRun)
@@ -199,7 +202,13 @@ class Battle @Inject constructor(
             }
         } else {
             val autoSkillResult = try {
-                autoSkill.execute(state.stage, state.turn)
+                val overrideScript = prefs.pendingScriptOverride
+                if (overrideScript != null) {
+                    val overrideCommand = AutoSkillCommand.parse(overrideScript)
+                    autoSkill.executeCommand(overrideCommand, state.stage, state.turn)
+                } else {
+                    autoSkill.execute(state.stage, state.turn)
+                }
             } catch (e: Exception) {
                 // A fresh single-turn command string from the advisor is parsed and executed for
                 // this turn, then the turn continues with the normal attack flow below. "0" parses

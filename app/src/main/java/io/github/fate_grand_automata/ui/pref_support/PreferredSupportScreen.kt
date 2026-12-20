@@ -33,6 +33,7 @@ import io.github.fate_grand_automata.scripts.enums.BondCEEffectEnum
 import io.github.fate_grand_automata.ui.Heading
 import io.github.fate_grand_automata.ui.OnResume
 import io.github.fate_grand_automata.ui.icon
+import io.github.fate_grand_automata.ui.prefs.EditTextPreference
 import io.github.fate_grand_automata.ui.prefs.ListPreference
 import io.github.fate_grand_automata.ui.prefs.Preference
 import io.github.fate_grand_automata.ui.prefs.PreferenceGroupHeader
@@ -126,6 +127,13 @@ private fun PreferredSupport(config: SupportPrefsCore, vm: SupportViewModel) {
                             title = stringResource(R.string.p_battle_config_support_prefer_min_np_level),
                             entries = (0..5).associateWith { it.toString() },
                             summary = stringResource(R.string.p_prefer_min_np_level_summary),
+                        )
+
+                        val overrideScriptHint = stringResource(R.string.support_override_script_summary)
+
+                        config.supportOverrideScript.EditTextPreference(
+                            title = stringResource(R.string.support_override_script),
+                            summary = { value -> value.ifEmpty { overrideScriptHint } },
                         )
 
                         Row(
