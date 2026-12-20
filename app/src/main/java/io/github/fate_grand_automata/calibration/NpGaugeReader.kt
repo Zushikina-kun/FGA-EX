@@ -1,5 +1,8 @@
 package io.github.fate_grand_automata.calibration
 
+// Option B calibration stubs. estimateNpGaugePercent() returns null
+// until NP gauge coordinates are captured per docs/TODO-EX.md calibration checklist.
+
 import timber.log.Timber
 import javax.inject.Inject
 import javax.inject.Singleton
