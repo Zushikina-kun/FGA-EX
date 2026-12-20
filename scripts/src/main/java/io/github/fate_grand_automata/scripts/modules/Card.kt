@@ -142,26 +142,20 @@ class Card @Inject constructor(
     }
 
     fun clickCommandCards(cards: List<ParsedCard>, npUsage: NPUsage) {
-        // Snapshot spamNps once — it's a getter that re-evaluates every access,
-        // so capturing it here ensures consistent state across the whole method.
+        // Snapshot spamNps once to ensure consistent state across the method.
         val spamNpsSnapshot = spamNps
         val allNps = npUsage.nps + spamNpsSnapshot
 
-        // When NPs cover all 3 card slots there are no face-card slots to fill,
-        // so skip pickCards() (which would invoke CardParser.parse()) entirely.
+        // G1 optimisation: when NPs fill all 3 slots, skip card reads entirely.
         if (npUsage.cardsBeforeNP == 0 && allNps.size >= 3) {
-            val npsToClick = allNps.take(3)
-            messages.log(ScriptLog.ClickingNPs(npsToClick.toSet()))
-            npsToClick.forEach { caster.use(it) }
+            allNps.take(3)
+                .also { messages.log(ScriptLog.ClickingNPs(it.toSet())) }
+                .forEach { caster.use(it) }
             return
         }
 
-        val pickedCards = pickCards(cards, npUsage)
-            .take(3)
-
-        // Compute exact slot budget: 3 total = cardsBeforeNP + npSlotsUsed + faceCardsAfterNp
-        val npSlotsUsed = allNps.size.coerceAtMost((3 - npUsage.cardsBeforeNP).coerceAtLeast(0))
-        val faceCardsAfterNp = (3 - npUsage.cardsBeforeNP - npSlotsUsed).coerceAtLeast(0)
+        // Original upstream logic — pickCards already accounts for NP slots internally.
+        val pickedCards = pickCards(cards, npUsage).take(3)
 
         // 1. Face cards before NP
         if (npUsage.cardsBeforeNP > 0) {
@@ -174,38 +168,15 @@ class Card @Inject constructor(
         // 2. NPs
         if (allNps.isNotEmpty()) {
             allNps
-                .take(npSlotsUsed)
-                .also { messages.log(ScriptLog.ClickingNPs(it.toSet())) }
+                .also { messages.log(ScriptLog.ClickingNPs(allNps.toSet())) }
                 .forEach { caster.use(it) }
         }
 
-        // 3. Face cards after NP — EXACTLY faceCardsAfterNp slots, no more.
-        // Over-tapping (more than 3 total) leaves the game waiting for input that never comes.
-        if (faceCardsAfterNp > 0) {
-            val afterNpCards = pickedCards.drop(npUsage.cardsBeforeNP).take(faceCardsAfterNp)
-            if (afterNpCards.isNotEmpty()) {
-                afterNpCards
-                    .also { messages.log(ScriptLog.ClickingCards(it)) }
-                    .forEach { caster.use(it) }
-                // If pickCards returned fewer cards than needed, fill remaining slots
-                // from whatever other cards are available on screen.
-                val remaining = faceCardsAfterNp - afterNpCards.size
-                if (remaining > 0 && cards.isNotEmpty()) {
-                    val usedCards = afterNpCards.toSet()
-                    cards.map { it.card }
-                        .filter { it !in usedCards && it !in pickedCards.take(npUsage.cardsBeforeNP) }
-                        .take(remaining)
-                        .also { messages.log(ScriptLog.ClickingCards(it)) }
-                        .forEach { caster.use(it) }
-                }
-            } else if (cards.isNotEmpty()) {
-                // pickedCards was empty — tap any available cards
-                cards.map { it.card }
-                    .take(faceCardsAfterNp)
-                    .also { messages.log(ScriptLog.ClickingCards(it)) }
-                    .forEach { caster.use(it) }
-            }
-        }
+        // 3. Remaining face cards after NP — identical to upstream original.
+        pickedCards
+            .drop(npUsage.cardsBeforeNP)
+            .also { messages.log(ScriptLog.ClickingCards(it)) }
+            .forEach { caster.use(it) }
     }
 
     fun CommandCard.NP.type(): CardTypeEnum {
