@@ -21,7 +21,7 @@ Items intentionally deferred. Update this file as things land.
 - [ ] **Laplace (Chaldea) integration** — pull data from Laplace into the command editor.
 - [ ] **Battle-config storage migration** — move configs from prefs into an FGA folder
       layout so users can organize/backup them as files.
-- [ ] **Auto-create Blue Apples** when the option is available in-game.
+- ✅ **DONE** — **Auto-create Blue Apples** when the option is available in-game — `autoCreateBlueApples` toggle added to the battle launcher; when Blue (Bronze) is the selected refill resource and this option is enabled, FGA taps the Exchange button on the AP recovery screen before spending an apple.
 
 ## Upstream merge status
 

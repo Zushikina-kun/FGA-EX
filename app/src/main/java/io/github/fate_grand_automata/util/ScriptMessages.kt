@@ -146,6 +146,10 @@ class ScriptMessages @Inject constructor(
             )
         }
 
+        ScriptNotify.CreatingBlueApples -> {
+            toast(context.getString(R.string.creating_blue_apples_toast))
+        }
+
         is ScriptNotify.BetweenRuns -> {
             val msg = makeRefillAndRunsMessage(
                 timesRefilled = action.refills,

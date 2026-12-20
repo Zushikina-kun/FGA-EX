@@ -4,6 +4,7 @@ import io.github.fate_grand_automata.scripts.IFgoAutomataApi
 import io.github.fate_grand_automata.scripts.Images
 import io.github.fate_grand_automata.scripts.ScriptNotify
 import io.github.fate_grand_automata.scripts.entrypoints.AutoBattle
+import io.github.fate_grand_automata.scripts.enums.RefillResourceEnum
 import io.github.lib_automata.dagger.ScriptScope
 import javax.inject.Inject
 import kotlin.time.Duration.Companion.seconds
@@ -19,6 +20,16 @@ class Refill @Inject constructor(api: IFgoAutomataApi) : IFgoAutomataApi by api 
      */
     private fun refillOnce() {
         val perServerConfigPref = prefs.selectedServerConfigPref
+
+        // If the user wants to create Blue Apples and Bronze is a selected resource,
+        // tap the Exchange button first so newly synthesised apples become available.
+        if (perServerConfigPref.autoCreateBlueApples &&
+            RefillResourceEnum.Bronze in perServerConfigPref.resources
+        ) {
+            messages.notify(ScriptNotify.CreatingBlueApples)
+            locations.staminaExchangeClick.click()
+            2.seconds.wait()
+        }
 
         if (perServerConfigPref.resources.isNotEmpty() &&
             timesRefilled < perServerConfigPref.currentAppleCount

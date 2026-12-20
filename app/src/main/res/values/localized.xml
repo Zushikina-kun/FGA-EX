@@ -157,6 +157,9 @@ Skills"</string>
     <string name="p_skip_servant_face_checks_summary">"Don't open each Servant's details at the start of a battle to learn which cards are theirs. Faster, but Brave Chains, Servant Priority and NP-matching card shuffle won't work."</string>
     <string name="p_wait_ap_regen_text">"Wait for AP Regeneration"</string>
     <string name="wait_ap_regen_toast_message">"Waiting for AP regeneration. Rechecking in %d minute(s)."</string>
+    <string name="p_auto_create_blue_apples">"Auto-create Blue Apples"</string>
+    <string name="p_auto_create_blue_apples_summary">"When the AP recovery screen appears and Blue Apple is selected as the refill resource, tap Exchange to synthesise more Blue Apples from bronze medals before spending them."</string>
+    <string name="creating_blue_apples_toast">"Creating Blue Apples…"</string>
     <string name="p_storage">"Storage"</string>
     <string name="p_folder">"Change folder used for Support images, drops images, etc."</string>
     <string name="p_choose_folder_title">"Choose Folder"</string>

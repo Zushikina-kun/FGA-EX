@@ -70,6 +70,14 @@ class Locations @Inject constructor(
     val staminaOkClick = Location(370, 1120).xFromCenter()
     val staminaCloseClick = Location(0, 1240).xFromCenter()
 
+    /**
+     * The "Exchange" (合成) button on the AP-recovery screen. Tapping it opens the
+     * Blue Apple synthesis dialog where bronze medals can be exchanged for
+     * Bronzed Cobalt Fruits (Blue Apples). Coordinate measured from the En reference
+     * image at 720p (ap-recovery.png); expressed at 1440p with xFromCenter().
+     */
+    val staminaExchangeClick = Location(476, 1234).xFromCenter()
+
     val withdrawRegion = Region(-880, 540, 1800, 333).xFromCenter()
     val withdrawAcceptClick = Location(485, 720).xFromCenter()
     val withdrawCloseClick = Location(-10, 1140).xFromCenter()

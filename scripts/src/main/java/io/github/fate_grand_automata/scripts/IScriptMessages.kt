@@ -10,6 +10,7 @@ sealed class ScriptNotify {
     data object CEGet : ScriptNotify()
     data object CEDropped : ScriptNotify()
     class WaitForAPRegen(val minutes: Int = 1) : ScriptNotify()
+    data object CreatingBlueApples : ScriptNotify()
     class FailedToDetermineCards(
         val cards: List<CommandCard.Face>,
         val unknownCardTypes: Boolean,

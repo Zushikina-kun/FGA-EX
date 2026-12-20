@@ -15,6 +15,14 @@ interface IPerServerConfigPrefs {
 
     var waitForAPRegen: Boolean
 
+    /**
+     * When true and [RefillResourceEnum.Bronze] is a selected refill resource, FGA will tap
+     * the in-game Exchange button on the AP-recovery screen to synthesize Blue Apples from
+     * bronze medals before spending them. This runs once per refill attempt, before the apple
+     * click, so newly created apples are immediately available.
+     */
+    var autoCreateBlueApples: Boolean
+
     var selectedApple: RefillResourceEnum
 
     var currentAppleCount: Int

@@ -120,6 +120,7 @@ fun battleLauncher(prefs: IPreferences, modifier: Modifier = Modifier): ScriptLa
     var shouldLimitCEs by remember { mutableStateOf(perServerConfigPref.shouldLimitCEs) }
     var limitCEs by remember { mutableIntStateOf(perServerConfigPref.limitCEs) }
     var waitApRegen by remember { mutableStateOf(perServerConfigPref.waitForAPRegen) }
+    var autoCreateBlueApples by remember { mutableStateOf(perServerConfigPref.autoCreateBlueApples) }
 
     var resetAllButton by remember { mutableStateOf(false) }
 
@@ -137,6 +138,7 @@ fun battleLauncher(prefs: IPreferences, modifier: Modifier = Modifier): ScriptLa
             perServerConfigPref.goldApple = goldApple
             perServerConfigPref.rainbowApple = rainbowApple
             perServerConfigPref.waitForAPRegen = waitApRegen
+            perServerConfigPref.autoCreateBlueApples = autoCreateBlueApples
             if (refillResources.isNotEmpty()) {
                 perServerConfigPref.selectedApple = refillResources.first()
             }
@@ -287,6 +289,27 @@ fun battleLauncher(prefs: IPreferences, modifier: Modifier = Modifier): ScriptLa
                         stringResource(R.string.p_wait_ap_regen_text),
                         style = MaterialTheme.typography.bodyMedium,
                     )
+                }
+
+                if (RefillResourceEnum.Bronze in refillResources) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier
+                            .clickable { autoCreateBlueApples = !autoCreateBlueApples },
+                    ) {
+                        Checkbox(
+                            checked = autoCreateBlueApples,
+                            onCheckedChange = { autoCreateBlueApples = it },
+                            modifier = Modifier
+                                .alpha(if (autoCreateBlueApples) 1f else 0.7f)
+                                .padding(end = 5.dp),
+                        )
+
+                        Text(
+                            stringResource(R.string.p_auto_create_blue_apples),
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                    }
                 }
 
                 HorizontalDivider(modifier = Modifier.padding(top = 10.dp, bottom = 16.dp))

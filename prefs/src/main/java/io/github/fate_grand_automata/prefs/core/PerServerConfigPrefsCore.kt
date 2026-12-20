@@ -24,6 +24,8 @@ class PerServerConfigPrefsCore(val server: GameServer, val context: Context) {
 
     val waitAPRegen = maker.bool("wait_for_ap_regeneration")
 
+    val autoCreateBlueApples = maker.bool("auto_create_blue_apples")
+
     val selectedApple = maker.serialized(
         "selected_apple",
         serializer = object : Serializer<RefillResourceEnum> {
