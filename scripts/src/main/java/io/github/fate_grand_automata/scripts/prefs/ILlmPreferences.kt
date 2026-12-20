@@ -9,4 +9,11 @@ interface ILlmPreferences {
     val llmCustomUrl: String
     val llmCustomModel: String
     val llmCustomKey: String
+
+    /**
+     * Base URL for the Laplace (Chaldea) quest/team-comp API.
+     * Default: "https://laplace.chaldea.center/api/"
+     * Used by [LaplaceService] once the integration is fully implemented.
+     */
+    val laplaceBaseUrl: String
 }

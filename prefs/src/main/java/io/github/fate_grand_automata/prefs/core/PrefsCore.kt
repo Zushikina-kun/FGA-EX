@@ -113,6 +113,10 @@ class PrefsCore @Inject constructor(maker: PrefMaker, @param:ApplicationContext 
     val llmCustomModel = maker.string("llm_custom_model", default = "")
     val llmCustomKey = maker.string("llm_custom_key", default = "")
 
+    // Laplace (Chaldea) integration — base URL for the quest/team-comp API.
+    // Full implementation requires Laplace API documentation; LaplaceService is a stub for now.
+    val laplaceBaseUrl = maker.string("laplace_base_url", default = "https://laplace.chaldea.center/api/")
+
     val playBtnLocation = maker.serialized(
         "play_btn_location",
         serializer = object : Serializer<Location> {

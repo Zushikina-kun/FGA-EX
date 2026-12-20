@@ -2,12 +2,14 @@ package io.github.fate_grand_automata.ui.settings
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Key
+import androidx.compose.material.icons.filled.Link
 import androidx.compose.material.icons.filled.SmartToy
 import androidx.compose.ui.res.stringResource
 import io.github.fate_grand_automata.R
 import io.github.fate_grand_automata.prefs.core.PrefsCore
 import io.github.fate_grand_automata.ui.icon
 import io.github.fate_grand_automata.ui.prefs.EditTextPreference
+import io.github.fate_grand_automata.ui.prefs.Preference
 
 fun SettingsEntries.llmGroup(prefs: PrefsCore) {
     // ── Provider keys ──────────────────────────────────────────────────────
@@ -60,6 +62,28 @@ fun SettingsEntries.llmGroup(prefs: PrefsCore) {
             title = stringResource(R.string.p_llm_custom_key),
             icon = icon(Icons.Default.Key),
             summary = { it.ifBlank { customKeyHint } },
+        )
+    }
+
+    // ── Laplace / Chaldea integration ──────────────────────────────────────
+    item {
+        val laplaceHint = stringResource(R.string.p_laplace_url_hint)
+
+        prefs.laplaceBaseUrl.EditTextPreference(
+            title = stringResource(R.string.p_laplace_url),
+            icon = icon(Icons.Default.Link),
+            summary = { it.ifBlank { laplaceHint } },
+        )
+    }
+
+    item {
+        // Placeholder — full implementation requires Laplace API documentation.
+        // See app/llm/LaplaceService.kt.
+        Preference(
+            title = stringResource(R.string.p_laplace_fetch_team),
+            icon = icon(Icons.Default.Link),
+            summary = "Not yet implemented",
+            enabled = false,
         )
     }
 }

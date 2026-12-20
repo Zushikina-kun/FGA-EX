@@ -735,6 +735,9 @@ If your FGO version isn't recognized or runs inside an app cloner, select your s
     <string name="p_llm_custom_model">Local LLM Model Name</string>
     <string name="p_llm_custom_key">Local LLM API Key</string>
     <string name="p_llm_custom_key_hint">Leave blank for Ollama</string>
+    <string name="p_laplace_url">Laplace Base URL</string>
+    <string name="p_laplace_url_hint">https://laplace.chaldea.center/api/</string>
+    <string name="p_laplace_fetch_team">Fetch Team Comp (placeholder)</string>
 
     <!-- AI Skill Generator dialog -->
     <string name="ai_skill_generator_title">Generate Skill Command</string>

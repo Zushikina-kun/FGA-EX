@@ -19,6 +19,8 @@ Items intentionally deferred. Update this file as things land.
 - [ ] **Spam V2 (full)** — servant-profile-driven skill spam (per-servant skill profiles, not just AI fallback for uncovered turns) is still TODO.
 - [ ] **Multi-mapping support scripts** — multiple script overrides mapped to different possible support picks is still TODO.
 - [ ] **Laplace (Chaldea) integration** — pull data from Laplace into the command editor.
+      Stub done: `LaplaceService.kt` and `laplaceBaseUrl` pref added; settings entry visible
+      in AI / LLM tab. Full implementation requires Laplace API documentation.
 - [ ] **Battle-config storage migration** — move configs from prefs into an FGA folder
       layout so users can organize/backup them as files.
       See [`docs/design/battle-config-storage-migration.md`](design/battle-config-storage-migration.md) for the full design and blocking issues.
