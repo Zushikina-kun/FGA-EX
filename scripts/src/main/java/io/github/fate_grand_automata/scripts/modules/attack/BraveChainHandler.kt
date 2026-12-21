@@ -61,16 +61,23 @@ object BraveChainHandler {
         }
 
         if (npUsage.nps.size == 1) {
-            // Permit brave chain with NP only
+            // WithNP / Always: permit brave chain when servant has 2 face cards + their NP
             val npFieldSlot = npUsage.nps.firstOrNull()?.toFieldSlot()
             if (npFieldSlot != null) {
                 return cardsPerFieldSlotMap.getOrElse(npFieldSlot) { 0 } >= 3
             }
         }
 
-        // Sort by most number of cards
-        val highestTotalCardCount = cardsPerFieldSlotMap.values.sorted().reversed().first()
-
-        return highestTotalCardCount >= 3
+        // BraveChainPriority and other modes: require 3 actual face cards from one servant.
+        // Do NOT count the NP as a face card here — build a face-cards-only count by
+        // subtracting NP contributions from the map.
+        val npContributions = npUsage.nps.associate { np ->
+            np.toFieldSlot() to 1
+        }
+        val faceCardOnlyMap = cardsPerFieldSlotMap.mapValues { (slot, total) ->
+            total - (npContributions[slot] ?: 0)
+        }
+        val highestFaceCardCount = faceCardOnlyMap.values.maxOrNull() ?: 0
+        return highestFaceCardCount >= 3
     }
 }

@@ -344,15 +344,14 @@ class Battle @Inject constructor(
         }
         skillSpam.spamSkills()
 
-        val cards = if (card.allSlotsCoveredByNps(npUsage)) {
-            // All 3 slots are covered by NPs — skip the card read and face-card parse entirely.
-            clickAttackWithoutRead()
-            emptyList()
-        } else {
-            clickAttack()
-                .takeUnless { shouldShuffle(it, npUsage) }
-                ?: shuffleCards()
-        }
+        // Always read the face cards — the G1 fast-path inside clickCommandCards handles
+        // the 3-NP case using a single consistent spamNps snapshot, eliminating the race
+        // condition that occurred when allSlotsCoveredByNps() and clickCommandCards both
+        // evaluated spamNps independently (2-scripted + 1-spam NP could cause emptyList
+        // to be passed into clickCommandCards, resulting in zero face cards tapped).
+        val cards = clickAttack()
+            .takeUnless { shouldShuffle(it, npUsage) }
+            ?: shuffleCards()
 
         card.clickCommandCards(cards, npUsage)
 
