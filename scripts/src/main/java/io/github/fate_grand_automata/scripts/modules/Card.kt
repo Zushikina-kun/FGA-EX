@@ -80,15 +80,13 @@ class Card @Inject constructor(
                         waveCount = maxWaves,
                         braveChainEnum = battleConfig.braveChains.inCurrentWave(BraveChainEnum.None),
                     )
-                    // AI picker returns 3 indices. Only use as many as there are face-card slots.
-                    // Face-card slots = 3 - cardsBeforeNP - NPs-that-will-fire.
-                    // npUsage.nps is what the script queued; spamNps adds more from spam config.
-                    // We use npUsage.nps here (not allNps which includes spamNps) because
-                    // spamNps are not known at pickCards time — they are added in clickCommandCards.
-                    val npCount = npUsage.nps.size
-                    val faceCardSlots = (3 - npUsage.cardsBeforeNP - npCount).coerceAtLeast(0)
+                    // AI picker returns up to 3 indices. Return them in AI-priority order
+                    // followed by remaining cards — SAME structure as ApplyBraveChains.pick()
+                    // so that clickCommandCards.take(3) and .drop(cardsBeforeNP) work correctly.
                     if (aiPick != null && aiPick.isNotEmpty() && aiPick.all { it in cards.indices }) {
-                        return aiPick.take(faceCardSlots).map { cards[it].card }
+                        val aiChosen = aiPick.map { cards[it] }
+                        val remaining = cards - aiChosen.toSet()
+                        return (aiChosen + remaining).map { it.card }
                     }
                 } catch (e: Exception) {
                     // any error from AI picker falls through to existing logic
