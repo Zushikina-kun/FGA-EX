@@ -133,6 +133,25 @@ class Battle @Inject constructor(
         prefs.waitBeforeCards.wait()
     }
 
+    /**
+     * Executes one battle turn. Decision priority — the preset command string is
+     * authoritative; AI features only assist:
+     *
+     * 1. **AI Auto Mode** (`useAiAutoMode` + planner): the LLM turn planner replaces the
+     *    preset command string entirely. If the planner keeps returning null, the preset
+     *    takes back over so an LLM outage cannot disable skills for the whole run
+     *    (see `aiPlannerNullStreak`).
+     * 2. **Preset command string** (`autoSkill.execute` / support-override command): runs
+     *    whenever AI Auto Mode is off (or its planner is unavailable). This is what the
+     *    user configured, so it wins over every AI path below.
+     * 3. **Spam V2**: only when the preset returned `NPUsage.none` for this turn — the AI
+     *    fills in exactly the turns the preset does not cover, never overrides covered ones.
+     * 4. **AI skill fallback**: only when preset execution threw an exception; the advisor
+     *    suggests a recovery command for the same turn, and the original error still
+     *    propagates when it cannot help.
+     * 5. **AI card picker**: runs after all skills and NPs are decided, inside
+     *    `card.clickCommandCards`, to choose the face cards.
+     */
     fun performBattle() {
         prefs.waitBeforeTurn.wait()
 

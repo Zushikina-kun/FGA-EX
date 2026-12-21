@@ -92,6 +92,10 @@ class PrefsCore @Inject constructor(maker: PrefMaker, @param:ApplicationContext 
 
     val manualRecoveryOnScriptFailure = maker.bool("manual_recovery_on_script_failure")
 
+    // Stuck-screen watchdog: recover from screens the main loop has no handler for.
+    val enableStuckDetection = maker.bool("enable_stuck_detection", true)
+    val stuckDetectionThreshold = maker.int("stuck_detection_threshold", 10)
+
     val useAiSkillFallback = maker.bool("use_ai_skill_fallback")
 
     val useAiAutoMode = maker.bool("use_ai_auto_mode", false)

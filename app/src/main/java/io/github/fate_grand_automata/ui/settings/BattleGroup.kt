@@ -20,6 +20,7 @@ import io.github.fate_grand_automata.prefs.core.PrefsCore
 import io.github.fate_grand_automata.scripts.enums.GameServers
 import io.github.fate_grand_automata.ui.icon
 import io.github.fate_grand_automata.ui.prefs.ListPreference
+import io.github.fate_grand_automata.ui.prefs.StepperPreference
 import io.github.fate_grand_automata.ui.prefs.SwitchPreference
 import io.github.fate_grand_automata.ui.prefs.remember
 import io.github.fate_grand_automata.util.stringRes
@@ -161,6 +162,28 @@ fun SettingsEntries.battleGroup(prefs: PrefsCore) {
         prefs.manualRecoveryOnScriptFailure.SwitchPreference(
             title = stringResource(R.string.p_manual_recovery_on_script_failure),
             summary = stringResource(R.string.p_manual_recovery_on_script_failure_summary),
+            icon = icon(Icons.Default.TouchApp),
+        )
+    }
+
+    item(
+        // Threshold stepper is indented below the toggle and hidden while detection is off.
+        below = {
+            val enableStuckDetection by prefs.enableStuckDetection.remember()
+
+            AnimatedVisibility(enableStuckDetection) {
+                prefs.stuckDetectionThreshold.StepperPreference(
+                    title = stringResource(R.string.p_stuck_detection_threshold),
+                    valueRange = 1..60,
+                    modifier = Modifier
+                        .padding(start = 40.dp),
+                )
+            }
+        },
+    ) {
+        prefs.enableStuckDetection.SwitchPreference(
+            title = stringResource(R.string.p_enable_stuck_detection),
+            summary = stringResource(R.string.p_enable_stuck_detection_summary),
             icon = icon(Icons.Default.TouchApp),
         )
     }

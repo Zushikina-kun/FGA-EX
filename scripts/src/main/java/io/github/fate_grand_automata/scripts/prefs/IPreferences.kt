@@ -64,6 +64,12 @@ interface IPreferences {
 
     val manualRecoveryOnScriptFailure: Boolean
 
+    /** Stuck-screen watchdog: whether self-recovery is attempted when no screen matches. */
+    val enableStuckDetection: Boolean
+
+    /** Stuck-screen watchdog: unmatched main-loop iterations before recovery is attempted. */
+    val stuckDetectionThreshold: Int
+
     val useAiSkillFallback: Boolean
 
     val useAiAutoMode: Boolean

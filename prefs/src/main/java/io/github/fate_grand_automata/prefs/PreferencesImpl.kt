@@ -121,6 +121,10 @@ class PreferencesImpl @Inject constructor(val prefs: PrefsCore, private val comp
 
     override val manualRecoveryOnScriptFailure by prefs.manualRecoveryOnScriptFailure
 
+    override val enableStuckDetection: Boolean get() = prefs.enableStuckDetection.get()
+
+    override val stuckDetectionThreshold: Int get() = prefs.stuckDetectionThreshold.get()
+
     override val useAiSkillFallback: Boolean get() = prefs.useAiSkillFallback.get()
 
     override val useAiAutoMode: Boolean get() = prefs.useAiAutoMode.get()

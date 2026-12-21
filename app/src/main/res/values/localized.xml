@@ -765,6 +765,10 @@ If your FGO version isn't recognized or runs inside an app cloner, select your s
     <string name="use_spam_v2">Spam V2</string>
     <string name="use_spam_v2_summary">When enabled, AI decides skills for turns not covered by your command script.</string>
 
+    <!-- Stuck-screen watchdog -->
+    <string name="p_enable_stuck_detection">Stuck-Screen Recovery</string>
+    <string name="p_enable_stuck_detection_summary">When no known screen is detected for several consecutive checks, tap the screen and the Attack button to try to unstick the run, then ask for manual recovery.</string>
+    <string name="p_stuck_detection_threshold">Stuck Detection Threshold</string>
     <!-- Skip Battle Intro -->
     <string name="p_skip_battle_intro">Skip Battle Intro</string>
     <string name="p_skip_battle_intro_summary">Tap the screen to skip the raid/quest opening cutscene after selecting support. Saves 1–4 seconds per run on nodes with skippable intros.</string>

@@ -94,6 +94,16 @@ class AutoBattle @Inject constructor(
 
     private var isQuestClose = false
 
+    // Stuck-screen watchdog: consecutive main-loop iterations in which no known screen
+    // matched, i.e. the game sits on a screen FGA has no handler for (e.g. idling after
+    // NP taps with no face cards following). Reset to 0 whenever a screen matches.
+    private var stuckCounter = 0
+
+    // Index of the screen that last matched the loop's detector map. Only assigned when a
+    // screen matches; a change in this value means the run advanced to a different screen,
+    // which also counts as progress for the watchdog.
+    private var lastScreenHash = 0
+
     override fun script(): Nothing {
         try {
             loop()
@@ -206,18 +216,82 @@ class AutoBattle @Inject constructor(
 
         // Loop through SCREENS until a Validator returns true
         while (true) {
-            val actor = useSameSnapIn {
-                screens
+            // Index of the matched entry — lets the watchdog tell "the same screen keeps
+            // matching" apart from "a new screen came up" (stuckCounter / lastScreenHash).
+            val matched = useSameSnapIn {
+                screens.entries
                     .asSequence()
-                    .filter { (validator, _) -> validator() }
-                    .map { (_, actor) -> actor }
-                    .firstOrNull()
+                    .mapIndexed { index, entry -> index to entry }
+                    .firstOrNull { (_, entry) -> entry.key() }
             }
 
-            actor?.invoke()
+            if (matched != null) {
+                matched.second.value.invoke()
+
+                // Progress: a known screen matched this iteration, so the run is moving.
+                stuckCounter = 0
+                lastScreenHash = matched.first
+            } else if (prefs.enableStuckDetection) {
+                // No known screen matched — count it and fire recovery once the
+                // configured threshold of consecutive unmatched iterations is reached.
+                stuckCounter++
+
+                if (stuckCounter >= prefs.stuckDetectionThreshold) {
+                    attemptStuckRecovery(screens)
+                }
+            }
 
             0.5.seconds.wait()
         }
+    }
+
+    /**
+     * Stuck-screen watchdog recovery. Attempted after [IPreferences.stuckDetectionThreshold]
+     * consecutive main-loop iterations matched no known screen. Tries, in order:
+     * 1. a single safe-center tap (sometimes unsticks a frozen UI layer),
+     * 2. a 2s wait followed by a screen re-check,
+     * 3. an Attack-button tap, in case the game waits on attack input,
+     * 4. a [ScriptNotify.ManualRecoveryNeeded] notification asking the user to intervene.
+     *
+     * The counter restarts after the notification so the watchdog keeps watching rather
+     * than spamming recovery taps every iteration.
+     */
+    private fun attemptStuckRecovery(screens: Map<() -> Boolean, () -> Unit>) {
+        val threshold = prefs.stuckDetectionThreshold
+
+        locations.battle.battleSafeMiddleOfScreenClick.click()
+
+        2.seconds.wait()
+
+        if (anyScreenMatched(screens)) {
+            stuckCounter = 0
+            return
+        }
+
+        locations.battle.attackClick.click()
+
+        1.seconds.wait()
+
+        if (anyScreenMatched(screens)) {
+            stuckCounter = 0
+            return
+        }
+
+        messages.notify(
+            ScriptNotify.ManualRecoveryNeeded(
+                "App appears stuck — screen unchanged for $threshold consecutive checks. Please intervene.",
+            ),
+        )
+
+        stuckCounter = 0
+    }
+
+    /**
+     * Fresh-snapshot check of whether any known screen is currently up. Only the validators
+     * run here; the matched screen's action is left to the next loop iteration.
+     */
+    private fun anyScreenMatched(screens: Map<() -> Boolean, () -> Unit>) = useSameSnapIn {
+        screens.keys.asSequence().any { it() }
     }
 
     /**
