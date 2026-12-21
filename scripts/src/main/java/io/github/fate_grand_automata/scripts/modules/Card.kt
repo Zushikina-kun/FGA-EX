@@ -69,8 +69,6 @@ class Card @Inject constructor(
             // AI card picker: attempt, fall back to existing priority on null or any error
             if (battleConfig.useAiCardPicker) {
                 try {
-                    // Same final-wave derivation the AI turn planner uses, so both AI prompt
-                    // paths agree on wave position for 2-wave and 4+-wave quests.
                     val maxWaves = battleConfig.maxWaves
                     val aiPick = aiCardPicker.pick(
                         cards = cards,
@@ -82,8 +80,15 @@ class Card @Inject constructor(
                         waveCount = maxWaves,
                         braveChainEnum = battleConfig.braveChains.inCurrentWave(BraveChainEnum.None),
                     )
-                    if (aiPick != null && aiPick.size == 3 && aiPick.all { it in cards.indices }) {
-                        return aiPick.map { cards[it].card }
+                    // AI picker returns 3 indices. Only use as many as there are face-card slots.
+                    // Face-card slots = 3 - cardsBeforeNP - NPs-that-will-fire.
+                    // npUsage.nps is what the script queued; spamNps adds more from spam config.
+                    // We use npUsage.nps here (not allNps which includes spamNps) because
+                    // spamNps are not known at pickCards time — they are added in clickCommandCards.
+                    val npCount = npUsage.nps.size
+                    val faceCardSlots = (3 - npUsage.cardsBeforeNP - npCount).coerceAtLeast(0)
+                    if (aiPick != null && aiPick.isNotEmpty() && aiPick.all { it in cards.indices }) {
+                        return aiPick.take(faceCardSlots).map { cards[it].card }
                     }
                 } catch (e: Exception) {
                     // any error from AI picker falls through to existing logic
@@ -179,17 +184,12 @@ class Card @Inject constructor(
             return
         }
 
-        // Original upstream logic — pickCards already accounts for NP slots internally.
-        // Cap to the actual number of face card slots remaining after NPs.
-        val faceCardSlots = (
-            3 - npUsage.cardsBeforeNP - allNps.size.coerceAtMost(
-                3 - npUsage.cardsBeforeNP,
-            )
-            ).coerceAtLeast(0)
-        val pickedCards = pickCards(cards, npUsage).take(npUsage.cardsBeforeNP + faceCardSlots)
+        // UPSTREAM ORIGINAL — pickCards (via ApplyBraveChains/AttackPriorityHandler) already
+        // returns the correct number of face cards for the available slots given npUsage.
+        // Do NOT cap pickedCards — the upstream take(3) is a safety upper-bound only.
+        val pickedCards = pickCards(cards, npUsage).take(3)
 
-        // Compute NP tap order — reorder for overcharge if dpsNpLast is enabled,
-        // otherwise preserve the natural set order. This only affects ORDER, not count.
+        // NP tap order — only affected by dpsNpLast, not by count.
         val npsToTap = orderNpsForOvercharge(
             allNps = allNps,
             dpsNpLast = battleConfig.dpsNpLast,
@@ -199,7 +199,7 @@ class Card @Inject constructor(
             waveIndex = state.stage,
         )
 
-        // 1. Face cards before NP
+        // 1. Face cards before NP (upstream original)
         if (npUsage.cardsBeforeNP > 0) {
             pickedCards
                 .take(npUsage.cardsBeforeNP)
@@ -207,17 +207,14 @@ class Card @Inject constructor(
                 .forEach { caster.use(it) }
         }
 
-        // 2. NPs — tap in dpsNpLast order (or natural order when off)
+        // 2. NPs (upstream original, with optional dpsNpLast reordering)
         if (npsToTap.isNotEmpty()) {
             npsToTap
                 .also { messages.log(ScriptLog.ClickingNPs(allNps)) }
                 .forEach { caster.use(it) }
         }
 
-        // 3. Remaining face cards after NP — drop the ones already tapped before NP.
-        // pickedCards.drop(cardsBeforeNP) is EXACTLY the upstream original: pickCards
-        // returned enough cards for all face-card slots; the ones before NP are consumed
-        // in step 1, the rest go here. Total taps = cardsBeforeNP + NPs + remaining = correct.
+        // 3. Remaining face cards (upstream original — drop cardsBeforeNP from pickedCards)
         pickedCards
             .drop(npUsage.cardsBeforeNP)
             .also { messages.log(ScriptLog.ClickingCards(it)) }
