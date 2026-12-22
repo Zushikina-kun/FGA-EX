@@ -577,6 +577,10 @@ Please turn on accessibility for this app from System settings. If it is already
     <string name="p_battle_history">Battle History</string>
     <string name="p_battle_history_refresh">Refresh</string>
     <string name="p_battle_history_empty">No history yet. Run a battle to record entries.</string>
+    <string name="p_battle_history_storing_in">"Storing in: %s"</string>
+    <string name="p_battle_history_internal_storage">"Internal app storage"</string>
+    <string name="p_battle_history_clear">"Clear History"</string>
+    <string name="p_battle_history_run_count">"%d runs recorded"</string>
     <string name="p_hide_sq_in_resource">Hide SQ in AP Resources</string>
     <string name="p_hide_sq_in_resource_summary">"Leave Saint Quartz out of the AP refill choices when you start a Battle, so you can't pick it by accident"</string>
 

@@ -233,4 +233,44 @@ class BattleHistoryManager @Inject constructor(
             0
         }
     }
+
+    /** Total number of recorded entries across all configs. */
+    fun countEntries(): Int = try {
+        // Check user folder first, then internal storage
+        val historyDir = storageProvider.findHistoryDir()
+        val file = historyDir?.findFile(HISTORY_FILE)
+        if (file != null) {
+            storageProvider.resolver.openInputStream(file.uri)?.use { stream ->
+                stream.bufferedReader(Charsets.UTF_8).readLines().count { it.isNotBlank() }
+            } ?: 0
+        } else {
+            val internalFile = File(File(context.filesDir, HISTORY_DIR), HISTORY_FILE)
+            if (internalFile.exists()) {
+                internalFile.readLines(Charsets.UTF_8).count { it.isNotBlank() }
+            } else {
+                0
+            }
+        }
+    } catch (e: Exception) {
+        Timber.w(e, "Failed to count history entries")
+        0
+    }
+
+    /** Deletes the JSONL history file from both internal storage and the user folder. */
+    fun clearHistory() {
+        try {
+            val historyDir = storageProvider.findHistoryDir()
+            historyDir?.findFile(HISTORY_FILE)?.delete()
+        } catch (e: Exception) {
+            Timber.w(e, "Failed to delete history from user folder")
+        }
+        try {
+            val internalFile = File(File(context.filesDir, HISTORY_DIR), HISTORY_FILE)
+            if (internalFile.exists()) {
+                internalFile.delete()
+            }
+        } catch (e: Exception) {
+            Timber.w(e, "Failed to delete history from internal storage")
+        }
+    }
 }

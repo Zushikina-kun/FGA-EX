@@ -29,13 +29,26 @@ class SettingsViewModel @Inject constructor(
     val storageSummary: MutableState<String?> = mutableStateOf(null)
     val extractSummary: MutableState<String> = mutableStateOf("")
     val historyEntries: MutableState<List<BattleHistoryEntry>> = mutableStateOf(emptyList())
+    val historyCount: MutableState<Int> = mutableStateOf(0)
+
+    /** The name of the user-selected folder, or null when none is set (falls back to internal storage). */
+    val historyStorageLabel: MutableState<String?> = mutableStateOf(null)
 
     init {
         storageSummary.value = storageProvider.rootDirName
+        historyStorageLabel.value = storageProvider.rootDirName
     }
 
     fun loadHistory() = viewModelScope.launch {
         historyEntries.value = battleHistoryManager.readLast()
+        historyCount.value = battleHistoryManager.countEntries()
+        historyStorageLabel.value = storageProvider.rootDirName
+    }
+
+    fun clearHistory() = viewModelScope.launch {
+        battleHistoryManager.clearHistory()
+        historyEntries.value = emptyList()
+        historyCount.value = 0
     }
 
     fun performSupportImageExtraction(context: Context) = viewModelScope.launch {

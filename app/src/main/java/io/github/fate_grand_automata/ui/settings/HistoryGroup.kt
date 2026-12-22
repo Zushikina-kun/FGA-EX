@@ -5,7 +5,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Card
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -28,11 +30,27 @@ fun SettingsEntries.historyGroup(vm: SettingsViewModel) {
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp, vertical = 8.dp),
         ) {
-            Text(
-                stringResource(R.string.p_battle_history),
-                style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.weight(1f),
-            )
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    stringResource(R.string.p_battle_history),
+                    style = MaterialTheme.typography.titleMedium,
+                )
+                val storageLabel by vm.historyStorageLabel
+                Text(
+                    stringResource(
+                        R.string.p_battle_history_storing_in,
+                        storageLabel ?: stringResource(R.string.p_battle_history_internal_storage),
+                    ),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            IconButton(onClick = { vm.clearHistory() }) {
+                Icon(
+                    Icons.Default.Delete,
+                    contentDescription = stringResource(R.string.p_battle_history_clear),
+                )
+            }
             IconButton(onClick = { vm.loadHistory() }) {
                 Icon(
                     Icons.Default.Refresh,
@@ -40,6 +58,17 @@ fun SettingsEntries.historyGroup(vm: SettingsViewModel) {
                 )
             }
         }
+    }
+
+    item {
+        val count by vm.historyCount
+        AssistChip(
+            onClick = {},
+            label = {
+                Text(stringResource(R.string.p_battle_history_run_count, count))
+            },
+            modifier = Modifier.padding(horizontal = 16.dp),
+        )
     }
 
     item {
