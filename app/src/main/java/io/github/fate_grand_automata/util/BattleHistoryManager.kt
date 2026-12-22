@@ -234,26 +234,34 @@ class BattleHistoryManager @Inject constructor(
         }
     }
 
-    /** Total number of recorded entries across all configs. */
-    fun countEntries(): Int = try {
-        // Check user folder first, then internal storage
-        val historyDir = storageProvider.findHistoryDir()
-        val file = historyDir?.findFile(HISTORY_FILE)
-        if (file != null) {
-            storageProvider.resolver.openInputStream(file.uri)?.use { stream ->
-                stream.bufferedReader(Charsets.UTF_8).readLines().count { it.isNotBlank() }
-            } ?: 0
-        } else {
+    /** Total number of recorded entries across all configs.
+     *
+     * Counts entries from both the user-selected folder and the internal-storage fallback.
+     * Both can contain entries when a user folder is set after some runs were already written
+     * to internal storage, so the two counts are summed to avoid underreporting.
+     */
+    fun countEntries(): Int {
+        var total = 0
+        try {
+            val historyDir = storageProvider.findHistoryDir()
+            val file = historyDir?.findFile(HISTORY_FILE)
+            if (file != null) {
+                total += storageProvider.resolver.openInputStream(file.uri)?.use { stream ->
+                    stream.bufferedReader(Charsets.UTF_8).readLines().count { it.isNotBlank() }
+                } ?: 0
+            }
+        } catch (e: Exception) {
+            Timber.w(e, "Failed to count history entries from user folder")
+        }
+        try {
             val internalFile = File(File(context.filesDir, HISTORY_DIR), HISTORY_FILE)
             if (internalFile.exists()) {
-                internalFile.readLines(Charsets.UTF_8).count { it.isNotBlank() }
-            } else {
-                0
+                total += internalFile.readLines(Charsets.UTF_8).count { it.isNotBlank() }
             }
+        } catch (e: Exception) {
+            Timber.w(e, "Failed to count history entries from internal storage")
         }
-    } catch (e: Exception) {
-        Timber.w(e, "Failed to count history entries")
-        0
+        return total
     }
 
     /** Deletes the JSONL history file from both internal storage and the user folder. */

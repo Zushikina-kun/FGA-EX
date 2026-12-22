@@ -40,8 +40,11 @@ class SettingsViewModel @Inject constructor(
     }
 
     fun loadHistory() = viewModelScope.launch {
-        historyEntries.value = battleHistoryManager.readLast()
-        historyCount.value = battleHistoryManager.countEntries()
+        val (entries, count) = withContext(Dispatchers.IO) {
+            battleHistoryManager.readLast() to battleHistoryManager.countEntries()
+        }
+        historyEntries.value = entries
+        historyCount.value = count
         historyStorageLabel.value = storageProvider.rootDirName
     }
 
