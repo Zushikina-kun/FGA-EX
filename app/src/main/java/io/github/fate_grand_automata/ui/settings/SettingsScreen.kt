@@ -49,7 +49,7 @@ fun SettingsScreen(
             val entries = SettingsEntries()
                 .apply {
                     when (it) {
-                        SettingsTab.Battle -> battleGroup(vm.prefsCore)
+                        SettingsTab.Battle -> battleGroup(vm)
 
                         SettingsTab.Storage -> storageGroup(vm, downloadVm, onPickDirectory = {
                             pickDirectory.launch(Uri.EMPTY)

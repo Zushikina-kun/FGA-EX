@@ -25,7 +25,8 @@ import io.github.fate_grand_automata.ui.prefs.SwitchPreference
 import io.github.fate_grand_automata.ui.prefs.remember
 import io.github.fate_grand_automata.util.stringRes
 
-fun SettingsEntries.battleGroup(prefs: PrefsCore) {
+fun SettingsEntries.battleGroup(vm: SettingsViewModel) {
+    val prefs = vm.prefsCore
     item {
         prefs.gameServerRaw.ListPreference(
             title = stringResource(R.string.p_game_server),
@@ -89,9 +90,16 @@ fun SettingsEntries.battleGroup(prefs: PrefsCore) {
             }
         },
     ) {
+        val rootDirName by vm.storageSummary
+        val screenshotDropsSummary = if (rootDirName != null) {
+            stringResource(R.string.p_screenshot_drops_summary_with_path, rootDirName!!)
+        } else {
+            stringResource(R.string.p_screenshot_drops_summary_no_storage)
+        }
+
         prefs.screenshotDrops.SwitchPreference(
             title = stringResource(R.string.p_screenshot_drops),
-            summary = stringResource(R.string.p_screenshot_drops_summary),
+            summary = screenshotDropsSummary,
             icon = icon(Icons.Default.Inventory2),
         )
     }

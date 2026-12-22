@@ -146,6 +146,8 @@ Skills"</string>
     <string name="p_stop_on_out_of_command_spell">Ran out of Command Spell(s).</string>
     <string name="p_screenshot_drops">"Screenshot Drops"</string>
     <string name="p_screenshot_drops_summary">"Save a screenshot of the drops after every battle, to the 'drops' folder"</string>
+    <string name="p_screenshot_drops_summary_with_path">"Saves PNG screenshots to %1$s/drops/ after each battle."</string>
+    <string name="p_screenshot_drops_summary_no_storage">"No storage folder selected — set one in Storage settings first."</string>
     <string name="p_screenshot_drops_unmodified">"Save unmodified screenshots"</string>
     <string name="p_screenshot_drops_unmodified_summary">"Save unmodified full-screen screenshots instead of cropped and rescaled screenshots"</string>
     <string name="p_servant_priority">"Servant Priority"</string>
