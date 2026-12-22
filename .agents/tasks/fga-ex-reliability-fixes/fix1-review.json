@@ -1,0 +1,11 @@
+{
+  "verdict": "APPROVED",
+  "findings": [
+    "No escalation for repeated AutoSkill failures (likely): a skill command that fails every turn now logs warnings and farms skill-less indefinitely; add a consecutive-failure streak that toasts (like AiPlannerUnavailable) or stops the run after N turns.",
+    "Stuck watchdog never terminates a hopeless run (likely): after the third failed recovery the dialog blocks, then both counters reset and the cycle repeats forever; consider a one-shot notify plus continued silent retry, or a terminal exit reason after several failed cycles.",
+    "Stuck-dialog threshold untested (confirmed): attemptStuckRecovery and the stuckRecoveryFailures escalation are private to AutoBattle and have no unit test; extract the counter logic so the 1-2-dialog-reset progression is covered.",
+    "Persistent AutoSkill failures shift a Spam V2 run onto AI planning silently (likely): the silent path returns NPUsage.none, which is the Spam V2 trigger, so a broken preset hands every failed turn to the AI planner with no user-visible signal.",
+    "Recovery events are logcat-only (confirmed): ScriptLog.AutoRecovered maps to Timber.w with no toast counterpart, so persistent failures are invisible to users who do not read logcat."
+  ],
+  "reviewDoc": "c:\\xampp\\htdocs\\FGA-EX\\.agents\\tasks\\fga-ex-reliability-fixes\\fix1-review.md"
+}
