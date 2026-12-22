@@ -64,6 +64,14 @@ sealed class ScriptLog {
         val scores: Map<CardTypeEnum, Double>,
         val minSimilarity: Double,
     ) : ScriptLog()
+
+    /**
+     * Summary emitted after all card taps in a turn are complete.
+     *
+     * @param npCount Number of NPs tapped this turn.
+     * @param faceCardCount Number of face cards tapped this turn.
+     */
+    class TurnComplete(val npCount: Int, val faceCardCount: Int) : ScriptLog()
 }
 
 interface IScriptMessages {

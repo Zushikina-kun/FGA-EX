@@ -76,11 +76,15 @@ class ScriptMessages @Inject constructor(
         }
 
         is ScriptLog.ClickingNPs -> {
-            Timber.d("Clicking NP(s): ${item.nps}")
+            val npList = item.nps.joinToString(", ")
+            val count = item.nps.count()
+            Timber.w("Clicking $count NP(s): [$npList]")
         }
 
         is ScriptLog.ClickingCards -> {
-            Timber.d("Clicking cards: ${item.cards}")
+            val cardList = item.cards.joinToString(", ")
+            val count = item.cards.count()
+            Timber.w("Clicking $count face card(s): [$cardList]")
         }
 
         is ScriptLog.NPsGroupedByFaceCards -> {
@@ -117,6 +121,10 @@ class ScriptMessages @Inject constructor(
                     item.minSimilarity,
                 ),
             )
+        }
+
+        is ScriptLog.TurnComplete -> {
+            Timber.w("Turn complete: ${item.npCount} NP(s) + ${item.faceCardCount} face card(s) tapped")
         }
     }
 

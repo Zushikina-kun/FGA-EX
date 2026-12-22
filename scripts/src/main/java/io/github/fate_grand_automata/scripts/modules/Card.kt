@@ -179,9 +179,10 @@ class Card @Inject constructor(
                 deployed = servantTracker.deployed,
                 waveIndex = state.stage,
             )
-            npsToTap.take(3)
-                .also { messages.log(ScriptLog.ClickingNPs(allNps)) }
-                .forEach { caster.use(it) }
+            val tapped = npsToTap.take(3)
+            messages.log(ScriptLog.ClickingNPs(tapped))
+            tapped.forEach { caster.use(it) }
+            messages.log(ScriptLog.TurnComplete(npCount = tapped.size, faceCardCount = 0))
             return
         }
 
@@ -200,26 +201,27 @@ class Card @Inject constructor(
         )
 
         // Step 1: face cards before NP (upstream original)
-        if (npUsage.cardsBeforeNP > 0) {
-            pickedCards
-                .take(npUsage.cardsBeforeNP)
-                .also { messages.log(ScriptLog.ClickingCards(it)) }
-                .forEach { caster.use(it) }
+        val cardsBeforeNp = pickedCards.take(npUsage.cardsBeforeNP)
+        if (cardsBeforeNp.isNotEmpty()) {
+            messages.log(ScriptLog.ClickingCards(cardsBeforeNp))
+            cardsBeforeNp.forEach { caster.use(it) }
         }
 
         // Step 2: NPs (upstream original structure, EX adds dpsNpLast ordering)
         if (npsToTap.isNotEmpty()) {
-            npsToTap
-                .also { messages.log(ScriptLog.ClickingNPs(allNps)) }
-                .forEach { caster.use(it) }
+            messages.log(ScriptLog.ClickingNPs(npsToTap))
+            npsToTap.forEach { caster.use(it) }
         }
 
         // Step 3: remaining face cards (upstream original)
         // drop(cardsBeforeNP) gives exactly the face cards that go after the NP.
-        pickedCards
-            .drop(npUsage.cardsBeforeNP)
-            .also { messages.log(ScriptLog.ClickingCards(it)) }
-            .forEach { caster.use(it) }
+        val cardsAfterNp = pickedCards.drop(npUsage.cardsBeforeNP)
+        if (cardsAfterNp.isNotEmpty()) {
+            messages.log(ScriptLog.ClickingCards(cardsAfterNp))
+            cardsAfterNp.forEach { caster.use(it) }
+        }
+
+        messages.log(ScriptLog.TurnComplete(npCount = npsToTap.size, faceCardCount = pickedCards.size))
         // ── END UPSTREAM ORIGINAL ──────────────────────────────────────────────────────────
     }
 
