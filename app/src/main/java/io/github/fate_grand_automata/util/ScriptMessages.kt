@@ -105,6 +105,11 @@ class ScriptMessages @Inject constructor(
         }
 
         // Warning level, so that it also shows up in release and CI builds
+        is ScriptLog.AutoRecovered -> {
+            Timber.w("Auto-recovered: ${item.reason}")
+        }
+
+        // Warning level, so that it also shows up in release and CI builds
         is ScriptLog.NpCardTypeNotDetected -> {
             val scores = item.scores.entries.joinToString { (type, score) -> "$type: %.2f".format(score) }
             Timber.w(

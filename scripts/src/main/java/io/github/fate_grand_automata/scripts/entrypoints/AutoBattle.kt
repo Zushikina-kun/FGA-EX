@@ -2,6 +2,7 @@ package io.github.fate_grand_automata.scripts.entrypoints
 
 import io.github.fate_grand_automata.scripts.IFgoAutomataApi
 import io.github.fate_grand_automata.scripts.Images
+import io.github.fate_grand_automata.scripts.ScriptLog
 import io.github.fate_grand_automata.scripts.ScriptNotify
 import io.github.fate_grand_automata.scripts.enums.GameServer
 import io.github.fate_grand_automata.scripts.enums.GameServers
@@ -103,6 +104,16 @@ class AutoBattle @Inject constructor(
     // screen matches; a change in this value means the run advanced to a different screen,
     // which also counts as progress for the watchdog.
     private var lastScreenHash = 0
+
+    // Consecutive stuck-recovery attempts that did not free the screen either. Reset together
+    // with stuckCounter whenever a known screen matches again. Only when this reaches
+    // STUCK_RECOVERY_NOTIFY_THRESHOLD does the watchdog escalate to the blocking dialog.
+    private var stuckRecoveryFailures = 0
+
+    private companion object {
+        /** Consecutive failed stuck-recovery attempts after which the blocking dialog appears. */
+        const val STUCK_RECOVERY_NOTIFY_THRESHOLD = 3
+    }
 
     override fun script(): Nothing {
         try {
@@ -230,6 +241,7 @@ class AutoBattle @Inject constructor(
 
                 // Progress: a known screen matched this iteration, so the run is moving.
                 stuckCounter = 0
+                stuckRecoveryFailures = 0
                 lastScreenHash = matched.first
             } else if (prefs.enableStuckDetection) {
                 // No known screen matched — count it and fire recovery once the
@@ -251,9 +263,12 @@ class AutoBattle @Inject constructor(
      * 1. a single safe-center tap (sometimes unsticks a frozen UI layer),
      * 2. a 2s wait followed by a screen re-check,
      * 3. an Attack-button tap, in case the game waits on attack input,
-     * 4. a [ScriptNotify.ManualRecoveryNeeded] notification asking the user to intervene.
+     * 4. when still stuck: a logged warning — the counter restarts and the loop keeps
+     *    trying, so transient freezes heal themselves. Only after
+     *    [STUCK_RECOVERY_NOTIFY_THRESHOLD] consecutive failed recovery attempts does a
+     *    [ScriptNotify.ManualRecoveryNeeded] notification ask the user to intervene.
      *
-     * The counter restarts after the notification so the watchdog keeps watching rather
+     * The counters restart after the notification so the watchdog keeps watching rather
      * than spamming recovery taps every iteration.
      */
     private fun attemptStuckRecovery(screens: Map<() -> Boolean, () -> Unit>) {
@@ -265,6 +280,7 @@ class AutoBattle @Inject constructor(
 
         if (anyScreenMatched(screens)) {
             stuckCounter = 0
+            stuckRecoveryFailures = 0
             return
         }
 
@@ -274,16 +290,34 @@ class AutoBattle @Inject constructor(
 
         if (anyScreenMatched(screens)) {
             stuckCounter = 0
+            stuckRecoveryFailures = 0
             return
         }
 
-        messages.notify(
-            ScriptNotify.ManualRecoveryNeeded(
-                "App appears stuck — screen unchanged for $threshold consecutive checks. Please intervene.",
-            ),
-        )
-
         stuckCounter = 0
+        stuckRecoveryFailures++
+
+        if (stuckRecoveryFailures >= STUCK_RECOVERY_NOTIFY_THRESHOLD) {
+            messages.notify(
+                ScriptNotify.ManualRecoveryNeeded(
+                    "App appears stuck — screen unchanged for $threshold consecutive checks " +
+                        "and $stuckRecoveryFailures recovery attempts failed. Please intervene.",
+                ),
+            )
+
+            stuckRecoveryFailures = 0
+        } else {
+            // Silent auto-recovery: the taps did not free the screen yet, but escalating to the
+            // blocking dialog after a single failed attempt stops runs that would have recovered
+            // on their own. Log it and let the loop keep trying.
+            messages.log(
+                ScriptLog.AutoRecovered(
+                    "Stuck screen recovery attempt $stuckRecoveryFailures/" +
+                        "$STUCK_RECOVERY_NOTIFY_THRESHOLD failed to free the screen " +
+                        "after $threshold unmatched checks; continuing to retry",
+                ),
+            )
+        }
     }
 
     /**

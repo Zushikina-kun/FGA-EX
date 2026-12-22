@@ -4,6 +4,7 @@ import io.github.fate_grand_automata.scripts.AiTurnPlannerHolder
 import io.github.fate_grand_automata.scripts.IAiSkillAdvisor
 import io.github.fate_grand_automata.scripts.IFgoAutomataApi
 import io.github.fate_grand_automata.scripts.Images
+import io.github.fate_grand_automata.scripts.ScriptLog
 import io.github.fate_grand_automata.scripts.ScriptNotify
 import io.github.fate_grand_automata.scripts.entrypoints.AutoBattle
 import io.github.fate_grand_automata.scripts.models.AutoSkillAction
@@ -147,8 +148,9 @@ class Battle @Inject constructor(
      * 3. **Spam V2**: only when the preset returned `NPUsage.none` for this turn — the AI
      *    fills in exactly the turns the preset does not cover, never overrides covered ones.
      * 4. **AI skill fallback**: only when preset execution threw an exception; the advisor
-     *    suggests a recovery command for the same turn, and the original error still
-     *    propagates when it cannot help.
+     *    suggests a recovery command for the same turn. When it cannot help either (or is
+     *    disabled), the turn continues skill-less instead of stopping the run — unless
+     *    `manualRecoveryOnScriptFailure` is set, which keeps the blocking dialog.
      * 5. **AI card picker**: runs after all skills and NPs are decided, inside
      *    `card.clickCommandCards`, to choose the face cards.
      */
@@ -288,12 +290,24 @@ class Battle @Inject constructor(
                                 "Unexpected battle state detected. Please recover manually.",
                             ),
                         )
+
+                        throw e
                     }
 
-                    throw e
-                }
+                    // Silent auto-recovery: neither the preset command nor the AI fallback could
+                    // run this turn's skills. Log it and continue the turn without skills — the
+                    // face-card selection below still happens, so the run keeps progressing.
+                    messages.log(
+                        ScriptLog.AutoRecovered(
+                            "AutoSkill failed on stage ${state.stage} turn ${state.turn}: " +
+                                "${e.message}; continuing the turn without skills",
+                        ),
+                    )
 
-                fallbackNpUsage
+                    NPUsage.none
+                } else {
+                    fallbackNpUsage
+                }
             }
 
             // Spam V2: when the AutoSkill command string had no entry for this turn

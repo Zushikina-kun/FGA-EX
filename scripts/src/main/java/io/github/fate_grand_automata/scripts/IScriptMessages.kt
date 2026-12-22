@@ -48,6 +48,12 @@ sealed class ScriptLog {
     ) : ScriptLog()
 
     /**
+     * A failure the script recovered from on its own — the run continues instead of stopping.
+     * Logged at warning level so it stays visible in logcat for release builds too.
+     */
+    class AutoRecovered(val reason: String) : ScriptLog()
+
+    /**
      * No NP card type matched in the Servant details dialog.
      *
      * @param scores Best match score per type, 0 when the template couldn't be matched at all.

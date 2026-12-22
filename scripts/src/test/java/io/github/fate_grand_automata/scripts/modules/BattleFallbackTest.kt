@@ -10,6 +10,7 @@ import io.github.fate_grand_automata.scripts.IAiSkillAdvisor
 import io.github.fate_grand_automata.scripts.IFgoAutomataApi
 import io.github.fate_grand_automata.scripts.IImageLoader
 import io.github.fate_grand_automata.scripts.IScriptMessages
+import io.github.fate_grand_automata.scripts.ScriptLog
 import io.github.fate_grand_automata.scripts.ScriptNotify
 import io.github.fate_grand_automata.scripts.locations.Locations
 import io.github.fate_grand_automata.scripts.models.AutoSkillAction
@@ -194,6 +195,22 @@ class BattleFallbackTest {
     }
 
     @Test
+    fun `null advice with manual recovery off continues skill-less without a dialog`() {
+        every { prefs.useAiSkillFallback } returns true
+        every { prefs.manualRecoveryOnScriptFailure } returns false
+        every { autoSkill.execute(any(), any()) } throws RuntimeException("boom")
+        every { advisor.suggestFallback(any(), any(), any(), any()) } returns null
+        expectNormalAttackFlow()
+
+        battle.performBattle()
+
+        verify(exactly = 0) { messages.notify(any<ScriptNotify.ManualRecoveryNeeded>()) }
+        verify { messages.log(any<ScriptLog.AutoRecovered>()) }
+        verify { skillSpam.spamSkills() }
+        verify { card.clickCommandCards(any(), any()) }
+    }
+
+    @Test
     fun `null advice surfaces the failure and can request manual recovery`() {
         every { prefs.useAiSkillFallback } returns true
         every { prefs.manualRecoveryOnScriptFailure } returns true
@@ -209,26 +226,34 @@ class BattleFallbackTest {
     }
 
     @Test
-    fun `a suggested command that also fails rethrows the original error`() {
+    fun `a suggested command that also fails continues the turn skill-less`() {
         every { prefs.useAiSkillFallback } returns true
         every { autoSkill.execute(any(), any()) } throws RuntimeException("boom")
         every { advisor.suggestFallback(any(), any(), any(), any()) } returns AutoSkillCommand.parse("a1b2")
         every { autoSkill.executeCommand(any(), any(), any(), any()) } throws RuntimeException("worse")
+        expectNormalAttackFlow()
 
-        assertFailsWith<RuntimeException> { battle.performBattle() }
+        battle.performBattle()
 
-        verify(exactly = 0) { card.clickCommandCards(any(), any()) }
+        verify { autoSkill.executeCommand(any(), any(), any(), any()) }
+        verify { messages.log(any<ScriptLog.AutoRecovered>()) }
+        verify(exactly = 0) { messages.notify(any<ScriptNotify.ManualRecoveryNeeded>()) }
+        verify { card.clickCommandCards(any(), any()) }
     }
 
     @Test
     fun `a disabled fallback never consults the advisor`() {
         every { prefs.useAiSkillFallback } returns false
+        every { prefs.manualRecoveryOnScriptFailure } returns false
         every { autoSkill.execute(any(), any()) } throws RuntimeException("boom")
         every { advisor.suggestFallback(any(), any(), any(), any()) } returns AutoSkillCommand.parse("a1b2")
+        expectNormalAttackFlow()
 
-        assertFailsWith<RuntimeException> { battle.performBattle() }
+        battle.performBattle()
 
         verify(exactly = 0) { advisor.suggestFallback(any(), any(), any(), any()) }
         verify(exactly = 0) { autoSkill.executeCommand(any(), any(), any(), any()) }
+        verify { messages.log(any<ScriptLog.AutoRecovered>()) }
+        verify { card.clickCommandCards(any(), any()) }
     }
 }
