@@ -1,5 +1,7 @@
 package io.github.fate_grand_automata.util
 
+import android.content.Context
+import dagger.hilt.android.qualifiers.ApplicationContext
 import io.github.fate_grand_automata.scripts.entrypoints.AutoBattle
 import io.github.fate_grand_automata.scripts.enums.MaterialEnum
 import io.github.fate_grand_automata.scripts.models.TurnRecord
@@ -7,6 +9,7 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import timber.log.Timber
+import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -38,7 +41,10 @@ data class BattleHistoryEntry(
 )
 
 @Singleton
-class BattleHistoryManager @Inject constructor(private val storageProvider: StorageProvider) {
+class BattleHistoryManager @Inject constructor(
+    private val storageProvider: StorageProvider,
+    @ApplicationContext private val context: Context,
+) {
     companion object {
         private const val HISTORY_DIR = "history"
         private const val HISTORY_FILE = "battle_history.jsonl"
@@ -111,28 +117,54 @@ class BattleHistoryManager @Inject constructor(private val storageProvider: Stor
 
     private fun appendEntry(entry: BattleHistoryEntry) {
         val line = json.encodeToString(entry) + "\n"
-        val historyDir = storageProvider.getOrCreateHistoryDir()
-        val file = historyDir.findFile(HISTORY_FILE)
-            ?: historyDir.createFile("application/json", HISTORY_FILE)
-            ?: run {
-                Timber.w("Could not create battle history file")
-                return
-            }
 
-        // DocumentFile append: open in append mode ("wa")
-        storageProvider.resolver.openOutputStream(file.uri, "wa")?.use { out ->
-            out.write(line.toByteArray(Charsets.UTF_8))
+        // Prefer the user-selected folder; fall back to internal app storage so history
+        // always works even when no folder has been picked in Settings → Storage.
+        try {
+            val historyDir = storageProvider.getOrCreateHistoryDir()
+            val file = historyDir.findFile(HISTORY_FILE)
+                ?: historyDir.createFile("application/json", HISTORY_FILE)
+                ?: run {
+                    Timber.w("Could not create battle history file in storage folder — using internal storage")
+                    appendToInternalFile(line)
+                    return
+                }
+            storageProvider.resolver.openOutputStream(file.uri, "wa")?.use { out ->
+                out.write(line.toByteArray(Charsets.UTF_8))
+            }
+        } catch (e: Exception) {
+            // Storage folder not set or unavailable — write to internal app storage instead
+            Timber.w(e, "Storage folder unavailable for battle history — writing to internal storage")
+            appendToInternalFile(line)
+        }
+    }
+
+    private fun appendToInternalFile(line: String) {
+        try {
+            val dir = File(context.filesDir, HISTORY_DIR).also { it.mkdirs() }
+            File(dir, HISTORY_FILE).appendText(line, Charsets.UTF_8)
+        } catch (e: Exception) {
+            Timber.w(e, "Failed to write battle history to internal storage")
         }
     }
 
     fun readLast(n: Int = MAX_DISPLAY_ENTRIES): List<BattleHistoryEntry> {
         return try {
-            val historyDir = storageProvider.findHistoryDir() ?: return emptyList()
-            val file = historyDir.findFile(HISTORY_FILE) ?: return emptyList()
-
-            val lines = storageProvider.resolver.openInputStream(file.uri)?.use { stream ->
-                stream.bufferedReader(Charsets.UTF_8).readLines()
-            } ?: return emptyList()
+            // Try user-selected storage folder first, fall back to internal storage
+            val lines: List<String> = run {
+                val historyDir = storageProvider.findHistoryDir()
+                val file = historyDir?.findFile(HISTORY_FILE)
+                if (file != null) {
+                    storageProvider.resolver.openInputStream(file.uri)?.use { stream ->
+                        stream.bufferedReader(Charsets.UTF_8).readLines()
+                    } ?: emptyList()
+                } else {
+                    // Try internal storage fallback
+                    val internalFile = File(File(context.filesDir, HISTORY_DIR), HISTORY_FILE)
+                    if (internalFile.exists()) internalFile.readLines(Charsets.UTF_8) else emptyList()
+                }
+            }
+            if (lines.isEmpty()) return emptyList()
 
             lines.asReversed()
                 .take(n)
