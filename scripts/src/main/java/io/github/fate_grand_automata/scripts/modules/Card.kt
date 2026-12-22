@@ -43,7 +43,6 @@ class Card @Inject constructor(
                 .mapNotNull { (servantSlot, np) ->
                     val teamSlot = servantTracker.deployed[servantSlot] ?: return@mapNotNull null
                     val npSpamConfig = spamConfig[teamSlot].np
-
                     if (caster.canSpam(npSpamConfig.spam) && (state.stage + 1) in npSpamConfig.waves) {
                         np
                     } else {
@@ -52,11 +51,22 @@ class Card @Inject constructor(
                 }
                 .toSet()
 
+    // EX addition: servant NP types for AI prompts. Pure read, no side effects.
     private fun servantNpTypes(): Map<String, String> =
         servantTracker.deployed.entries.associate { (fieldSlot, teamSlot) ->
             teamSlot.name to
                 battleConfig.enrichNpDescription(fieldSlot.name, servantTracker.getNpCardType(teamSlot).name)
         }
+
+    /**
+     * Kept for test compatibility. Battle.kt no longer calls this directly — it always passes
+     * real cards to clickCommandCards, which handles the G1 fast-path internally using one
+     * consistent spamNps snapshot (eliminating the race condition that caused freezes).
+     */
+    fun allSlotsCoveredByNps(npUsage: NPUsage): Boolean {
+        val allNps = npUsage.nps + spamNps
+        return npUsage.cardsBeforeNP == 0 && allNps.size >= 3
+    }
 
     private fun pickCards(cards: List<ParsedCard>, npUsage: NPUsage): List<CommandCard.Face> {
         fun <T> List<T>.inCurrentWave(default: T) = if (isNotEmpty()) {
@@ -65,8 +75,10 @@ class Card @Inject constructor(
             default
         }
 
+        // EX addition: AI card picker as optional override for cardsOrderedByPriority.
+        // When it succeeds, returns aiChosen + remaining (same 5-item contract as ApplyBraveChains).
+        // When it fails or is off, falls through to priority.sort() exactly as upstream.
         val cardsOrderedByPriority = run {
-            // AI card picker: attempt, fall back to existing priority on null or any error
             if (battleConfig.useAiCardPicker) {
                 try {
                     val maxWaves = battleConfig.maxWaves
@@ -80,19 +92,18 @@ class Card @Inject constructor(
                         waveCount = maxWaves,
                         braveChainEnum = battleConfig.braveChains.inCurrentWave(BraveChainEnum.None),
                     )
-                    // AI picker returns up to 3 indices. Return them in AI-priority order
-                    // followed by remaining cards — SAME structure as ApplyBraveChains.pick()
-                    // so that clickCommandCards.take(3) and .drop(cardsBeforeNP) work correctly.
-                    if (aiPick != null && aiPick.isNotEmpty() && aiPick.all { it in cards.indices }) {
+                    // Must return ALL 5 items with AI-chosen first, same as ApplyBraveChains.pick().
+                    // This is critical: clickCommandCards uses take(3) + drop(cardsBeforeNP) which
+                    // requires the full list to work correctly.
+                    if (aiPick != null && aiPick.size == 3 && aiPick.all { it in cards.indices }) {
                         val aiChosen = aiPick.map { cards[it] }
                         val remaining = cards - aiChosen.toSet()
                         return (aiChosen + remaining).map { it.card }
                     }
-                } catch (e: Exception) {
-                    // any error from AI picker falls through to existing logic
+                } catch (_: Exception) {
+                    // Fall through to priority.sort()
                 }
             }
-
             priority.sort(
                 cards,
                 state.stage,
@@ -102,23 +113,20 @@ class Card @Inject constructor(
 
         val braveChainsPerWave = battleConfig.braveChains
         val rearrangeCardsPerWave = battleConfig.rearrangeCards
-
         val useChainPriority = battleConfig.useChainPriority.inCurrentWave(false)
+
         if (useChainPriority) {
-            // Only the NPs that fit after the cards clicked before them are part of the attack
             val npUsageToUse = NPUsage(
                 (npUsage.nps + spamNps.detected())
                     .take((3 - npUsage.cardsBeforeNP).coerceAtLeast(0))
                     .toSet(),
                 npUsage.cardsBeforeNP,
             )
-
             val npTypes = npUsageToUse.nps.associate { it.toFieldSlot() to it.type() }
             val chainPriority = battleConfig.chainPriority.enabledAtWave(state.stage)
             val effectiveBraveChain = braveChainsPerWave.inCurrentWave(BraveChainEnum.None)
-            // MightyChainPriority, QuickFirst, and BraveChainPriority are not fully handled
-            // inside AttackPriorityHandler; delegate to ApplyBraveChains for those values so
-            // they work consistently whether or not chain priority is enabled.
+
+            // EX addition: new chain modes live in ApplyBraveChains, not AttackPriorityHandler.
             if (effectiveBraveChain == BraveChainEnum.MightyChainPriority ||
                 effectiveBraveChain == BraveChainEnum.QuickFirst ||
                 effectiveBraveChain == BraveChainEnum.BraveChainPriority
@@ -130,6 +138,8 @@ class Card @Inject constructor(
                     npUsage = npUsageToUse,
                 ).map { it.card }
             }
+
+            // Upstream original AttackPriorityHandler path
             return AttackPriorityHandler.pick(
                 cards = cards,
                 priorityOrder = cardsOrderedByPriority,
@@ -141,7 +151,7 @@ class Card @Inject constructor(
             ).map { it.card }
         }
 
-        // Always is only offered with Chain Priority. Without it, a saved Always acts as With NP.
+        // Upstream original ApplyBraveChains path
         val braveChains = braveChainsPerWave.inCurrentWave(BraveChainEnum.None)
             .let { if (it == BraveChainEnum.Always) BraveChainEnum.WithNP else it }
         return ApplyBraveChains.pick(
@@ -152,23 +162,16 @@ class Card @Inject constructor(
         ).map { it.card }
     }
 
-    /**
-     * Returns true when scripted + spam NPs cover all 3 card slots and there are no face cards
-     * to pick before them. In that case [clickCommandCards] skips [pickCards]/[CardParser.parse].
-     */
-    fun allSlotsCoveredByNps(npUsage: NPUsage): Boolean {
-        val allNps = npUsage.nps + spamNps
-        return npUsage.cardsBeforeNP == 0 && allNps.size >= 3
-    }
-
     fun clickCommandCards(cards: List<ParsedCard>, npUsage: NPUsage) {
-        // Snapshot spamNps once to ensure consistent state across the method.
+        // Snapshot spamNps once so both the G1 check and the NP tap list use the same set.
         val spamNpsSnapshot = spamNps
         val allNps = npUsage.nps + spamNpsSnapshot
 
-        // G1 optimisation: when NPs fill all 3 slots, skip card reads entirely.
+        // G1: when all 3 slots are filled by NPs, skip face card read entirely.
+        // This is safe because spamNpsSnapshot is consistent throughout this method.
         if (npUsage.cardsBeforeNP == 0 && allNps.size >= 3) {
-            val orderedForThreePath = orderNpsForOvercharge(
+            // EX addition: optional dpsNpLast reordering. Pure reorder, count unchanged.
+            val npsToTap = orderNpsForOvercharge(
                 allNps = allNps,
                 dpsNpLast = battleConfig.dpsNpLast,
                 useServantPriority = battleConfig.useServantPriority,
@@ -176,18 +179,17 @@ class Card @Inject constructor(
                 deployed = servantTracker.deployed,
                 waveIndex = state.stage,
             )
-            orderedForThreePath.take(3)
+            npsToTap.take(3)
                 .also { messages.log(ScriptLog.ClickingNPs(allNps)) }
                 .forEach { caster.use(it) }
             return
         }
 
-        // UPSTREAM ORIGINAL — pickCards (via ApplyBraveChains/AttackPriorityHandler) already
-        // returns the correct number of face cards for the available slots given npUsage.
-        // Do NOT cap pickedCards — the upstream take(3) is a safety upper-bound only.
+        // pickCards returns all 5 input ParsedCard items as CommandCard.Face, chosen first.
+        // take(3) is the upstream safety cap — it correctly limits to 3 face cards.
         val pickedCards = pickCards(cards, npUsage).take(3)
 
-        // NP tap order — only affected by dpsNpLast, not by count.
+        // EX addition: optional dpsNpLast reordering. Does not change which NPs fire.
         val npsToTap = orderNpsForOvercharge(
             allNps = allNps,
             dpsNpLast = battleConfig.dpsNpLast,
@@ -197,7 +199,7 @@ class Card @Inject constructor(
             waveIndex = state.stage,
         )
 
-        // 1. Face cards before NP (upstream original)
+        // Step 1: face cards before NP (upstream original)
         if (npUsage.cardsBeforeNP > 0) {
             pickedCards
                 .take(npUsage.cardsBeforeNP)
@@ -205,18 +207,20 @@ class Card @Inject constructor(
                 .forEach { caster.use(it) }
         }
 
-        // 2. NPs (upstream original, with optional dpsNpLast reordering)
+        // Step 2: NPs (upstream original structure, EX adds dpsNpLast ordering)
         if (npsToTap.isNotEmpty()) {
             npsToTap
                 .also { messages.log(ScriptLog.ClickingNPs(allNps)) }
                 .forEach { caster.use(it) }
         }
 
-        // 3. Remaining face cards (upstream original — drop cardsBeforeNP from pickedCards)
+        // Step 3: remaining face cards (upstream original)
+        // drop(cardsBeforeNP) gives exactly the face cards that go after the NP.
         pickedCards
             .drop(npUsage.cardsBeforeNP)
             .also { messages.log(ScriptLog.ClickingCards(it)) }
             .forEach { caster.use(it) }
+        // ── END UPSTREAM ORIGINAL ──────────────────────────────────────────────────────────
     }
 
     fun CommandCard.NP.type(): CardTypeEnum {
@@ -227,15 +231,12 @@ class Card @Inject constructor(
     }
 
     // TODO: Use this to filter NPs for chain planning once NP card detection is reliable.
-    // This helper is intentionally unused for now. In pickCards, scripted NPs are assumed
-    // ready and only spam NPs are filtered by detection.
     fun NPUsage.detected(): NPUsage {
         val validNPs = (this.nps + spamNps).detected()
         return NPUsage(validNPs, this.cardsBeforeNP)
     }
 
     fun Set<CommandCard.NP>.detected(): Set<CommandCard.NP> {
-        // Matching the NP portraits is slow, so it is skipped when there are no NPs to check
         if (isEmpty()) return emptySet()
         val npCardsDetected = servantTracker.npCardsDetectedUsingServantFaces()
         return this
@@ -245,17 +246,9 @@ class Card @Inject constructor(
 }
 
 /**
- * When [dpsNpLast] is true and 2+ NPs are queued, moves the highest-priority servant's NP
- * to the end of the firing order so it receives maximum overcharge (OC2 or OC3).
- *
- * This is a pure function so it can be unit-tested without the full Hilt/Android wiring.
- *
- * @param allNps       the full set of NPs to fire this turn (scripted + spam)
- * @param dpsNpLast    value of the config toggle
- * @param useServantPriority  per-wave list of "is servant priority enabled?" flags
- * @param servantPriority  the per-wave TeamSlot priority order
- * @param deployed     current FieldSlot → TeamSlot mapping
- * @param waveIndex    0-based current wave index (state.stage)
+ * EX addition: when [dpsNpLast] is true and 2+ NPs are queued, moves the highest-priority
+ * servant's NP to the end so it fires last for maximum overcharge (OC2/OC3).
+ * Pure function — does not change which NPs fire, only their order.
  */
 fun orderNpsForOvercharge(
     allNps: Set<CommandCard.NP>,
@@ -267,26 +260,17 @@ fun orderNpsForOvercharge(
 ): List<CommandCard.NP> {
     if (!dpsNpLast || allNps.size < 2) return allNps.toList()
 
-    // Determine whether servant priority is enabled for this wave.
-    val priorityEnabled = if (useServantPriority.isNotEmpty()) {
-        useServantPriority[waveIndex.coerceIn(useServantPriority.indices)]
-    } else {
-        false
-    }
+    val priorityEnabled = useServantPriority.getOrElse(waveIndex.coerceIn(useServantPriority.indices)) { false }
 
-    // Build field-slot firing order: either from servant priority or the default A, B, C order.
     val fieldSlotOrder: List<FieldSlot> = if (priorityEnabled) {
         val teamToField = deployed.entries.associate { (field, team) -> team to field }
-        servantPriority.atWave(waveIndex).mapNotNull { teamSlot -> teamToField[teamSlot] }
+        servantPriority.atWave(waveIndex).mapNotNull { teamToField[it] }
     } else {
         FieldSlot.list
     }
 
-    // The DPS field slot is the first slot in priority order that has a queued NP.
     val npByFieldSlot = allNps.associateBy { it.toFieldSlot() }
     val dpsFieldSlot = fieldSlotOrder.firstOrNull { it in npByFieldSlot } ?: return allNps.toList()
     val dpsNp = npByFieldSlot[dpsFieldSlot]!!
-
-    // All other NPs first (preserve original Set iteration order), DPS NP last.
     return allNps.filter { it != dpsNp } + listOf(dpsNp)
 }
