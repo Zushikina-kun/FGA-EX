@@ -812,11 +812,11 @@ If your FGO version isn't recognized or runs inside an app cloner, select your s
     <string name="p_backup_never">Never backed up</string>
     <!-- AI Screen Calibration -->
     <string name="ai_calibration_section_title">AI Screen Calibration</string>
-    <string name="ai_calibration_status_not_calibrated">Not calibrated</string>
-    <string name="ai_calibration_status_calibrated">Calibrated: %s</string>
-    <string name="ai_calibration_run_button">Run Calibration</string>
+    <string name="ai_calibration_status_not_calibrated">Not configured. Saves screen dimensions for future NP gauge reading.</string>
+    <string name="ai_calibration_status_calibrated">Screen dimensions saved (%1$dx%2$d). NP gauge reading not yet active.</string>
+    <string name="ai_calibration_run_button">Save Screen Dimensions</string>
     <string name="ai_calibration_reset_button">Reset Calibration</string>
     <string name="ai_calibration_description">Saves your screen dimensions so coordinate scaling works on any device. Full NP gauge reading also requires a battle screenshot — tap Run during a battle for best results.</string>
-    <string name="ai_calibration_confirm_title">Run Calibration?</string>
-    <string name="ai_calibration_confirm_message">This will scan your screen to detect NP gauge and enemy regions. Run now?</string>
+    <string name="ai_calibration_confirm_title">Save Screen Dimensions?</string>
+    <string name="ai_calibration_confirm_message">This will save your screen dimensions for coordinate scaling. NP gauge reading is not yet active.</string>
 </resources>

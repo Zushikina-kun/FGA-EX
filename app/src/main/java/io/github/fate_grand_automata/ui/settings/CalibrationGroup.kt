@@ -28,8 +28,6 @@ import io.github.fate_grand_automata.calibration.CalibrationViewModel
 import io.github.fate_grand_automata.ui.icon
 import io.github.fate_grand_automata.ui.prefs.Preference
 import io.github.fate_grand_automata.ui.prefs.PreferenceGroupHeader
-import java.text.DateFormat
-import java.util.Date
 
 fun SettingsEntries.calibrationGroup() {
     item {
@@ -49,8 +47,7 @@ private fun CalibrationSection(vm: CalibrationViewModel = viewModel()) {
 
         // Status row
         val statusText = if (data != null) {
-            val dateStr = DateFormat.getDateTimeInstance().format(Date(data!!.calibratedAt))
-            stringResource(R.string.ai_calibration_status_calibrated, dateStr)
+            stringResource(R.string.ai_calibration_status_calibrated, data!!.deviceWidth, data!!.deviceHeight)
         } else {
             stringResource(R.string.ai_calibration_status_not_calibrated)
         }
