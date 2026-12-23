@@ -165,30 +165,10 @@ class Card @Inject constructor(
     fun clickCommandCards(cards: List<ParsedCard>, npUsage: NPUsage) {
         // Snapshot spamNps once so all checks in this method use the same set.
         val spamNpsSnapshot = spamNps
-        val allNpsFromCommand = npUsage.nps + spamNpsSnapshot
+        val allNps = npUsage.nps + spamNpsSnapshot
 
-        // EX fix: filter NPs to only those whose NP card is actually visible on screen.
-        // This prevents phantom taps when the script commands an NP whose gauge isn't
-        // charged — tapping empty space consumed a card slot and left the hand short.
-        // The .detected() extension calls npCardsDetectedUsingServantFaces() under the hood.
-        val allNps = allNpsFromCommand.detected()
-        val droppedNpCount = allNpsFromCommand.size - allNps.size
-        if (droppedNpCount > 0) {
-            messages.log(
-                ScriptLog.AutoRecovered(
-                    "Dropped $droppedNpCount NP(s) not detected on screen (gauge not charged?); " +
-                        "will fill slot(s) with face cards instead.",
-                ),
-            )
-        }
-
-        // Build an effective NPUsage that reflects only the detected NPs.
-        // Keep cardsBeforeNP from the original command — if the NP itself was dropped it
-        // just means more face cards will be needed, and the pad-to-3 step below handles that.
-        val effectiveNpUsage = NPUsage(allNps, npUsage.cardsBeforeNP)
-
-        // G1: when all 3 slots are filled by detected NPs, skip face card read entirely.
-        if (effectiveNpUsage.cardsBeforeNP == 0 && allNps.size >= 3) {
+        // G1: when all 3 slots are filled by NPs, skip face card read entirely.
+        if (npUsage.cardsBeforeNP == 0 && allNps.size >= 3) {
             val npsToTap = orderNpsForOvercharge(
                 allNps = allNps,
                 dpsNpLast = battleConfig.dpsNpLast,
@@ -204,10 +184,6 @@ class Card @Inject constructor(
             return
         }
 
-        // pickCards uses effectiveNpUsage so face card count is sized for the NPs
-        // that are actually going to fire (not phantom ones).
-        val pickedCards = pickCards(cards, effectiveNpUsage).take(3)
-
         val npsToTap = orderNpsForOvercharge(
             allNps = allNps,
             dpsNpLast = battleConfig.dpsNpLast,
@@ -217,49 +193,52 @@ class Card @Inject constructor(
             waveIndex = state.stage,
         )
 
-        // Step 1: face cards before NP.
-        val cardsBeforeNp = pickedCards.take(effectiveNpUsage.cardsBeforeNP)
+        // Face cards needed = 3 minus how many NP slots are actually being used.
+        // This is what determines how many cards we must tap — not cardsBeforeNP alone.
+        // cardsBeforeNP controls ordering (how many face cards fire before NPs), but the
+        // total face card count must fill whatever slots the NPs don't occupy.
+        val faceCardsNeeded = (3 - npsToTap.size).coerceAtLeast(0)
+
+        // pickCards is called with the original npUsage so its internal chain/brave logic
+        // stays consistent with what the user configured. We then cap to faceCardsNeeded.
+        val pickedCards = pickCards(cards, npUsage)
+            .take(faceCardsNeeded)
+
+        // Step 1: face cards before NP (up to cardsBeforeNP, but no more than we picked).
+        val cardsBeforeNp = pickedCards.take(npUsage.cardsBeforeNP)
         if (cardsBeforeNp.isNotEmpty()) {
             messages.log(ScriptLog.ClickingCards(cardsBeforeNp))
             cardsBeforeNp.forEach { caster.use(it) }
         }
 
-        // Step 2: NPs — only the detected ones, reordered for overcharge if dpsNpLast enabled.
+        // Step 2: all commanded NPs — tap unconditionally, same as upstream.
+        // The preset config is authoritative; we do not filter by gauge detection here.
         if (npsToTap.isNotEmpty()) {
             messages.log(ScriptLog.ClickingNPs(npsToTap))
             npsToTap.forEach { caster.use(it) }
         }
 
         // Step 3: remaining face cards after NP.
-        val cardsAfterNp = pickedCards.drop(effectiveNpUsage.cardsBeforeNP)
+        val cardsAfterNp = pickedCards.drop(npUsage.cardsBeforeNP)
         if (cardsAfterNp.isNotEmpty()) {
             messages.log(ScriptLog.ClickingCards(cardsAfterNp))
             cardsAfterNp.forEach { caster.use(it) }
         }
 
-        // Pad-to-3: if total taps are fewer than 3 (can happen when NPs were dropped or
-        // pickCards returned fewer cards), fill up to 3 from the remaining unused face cards.
-        // This ensures the game always receives a full 3-card selection, never getting stuck.
+        // Pad-to-3 safety net: if total taps are still under 3 (e.g. pickCards returned
+        // fewer than faceCardsNeeded because cards list was short), pull spares from the
+        // full available hand so the game always receives a complete 3-card selection.
         val tappedFaceCards = cardsBeforeNp + cardsAfterNp
-        val totalTaps = tappedFaceCards.size + npsToTap.size
+        val totalTaps = npsToTap.size + tappedFaceCards.size
         if (totalTaps < 3) {
             val alreadyTapped = tappedFaceCards.toSet()
-            val spareCards = pickedCards
+            val spareCards = pickCards(cards, NPUsage.none)
                 .filter { it !in alreadyTapped }
-                .let { remaining ->
-                    // If pickedCards is exhausted, pull from the full sorted face card list.
-                    if (remaining.size < 3 - totalTaps) {
-                        val allFaceCards = pickCards(cards, NPUsage.none)
-                        (remaining + allFaceCards.filter { it !in alreadyTapped }).distinct()
-                    } else {
-                        remaining
-                    }
-                }
                 .take(3 - totalTaps)
             if (spareCards.isNotEmpty()) {
                 messages.log(
                     ScriptLog.AutoRecovered(
-                        "Pad-to-3: tapping ${spareCards.size} extra face card(s) to complete 3-card selection.",
+                        "Pad-to-3: adding ${spareCards.size} face card(s) to complete 3-card selection.",
                     ),
                 )
                 messages.log(ScriptLog.ClickingCards(spareCards))
