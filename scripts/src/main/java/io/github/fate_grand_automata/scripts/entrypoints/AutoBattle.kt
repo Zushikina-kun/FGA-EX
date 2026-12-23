@@ -205,6 +205,7 @@ class AutoBattle @Inject constructor(
                 isInBattle = true
                 battle.performBattle()
             },
+            { isInQuestConfirmationScreen() } to { dismissQuestConfirmation() },
             { isInMenu() } to { menu() },
             { isStartingNp() } to { skipNp() },
             { isInBondScreen() } to { handleBondScreen() },
@@ -459,6 +460,27 @@ class AutoBattle @Inject constructor(
         findImage(locations.ordealCallConfirmPodUseRegion, Images.StartQuest)
 
     private fun isInOrdealCallOutOfPodsScreen(): Boolean = findImage(locations.ordealCallOutOfPodsRegion, Images.Close)
+
+    /**
+     * Detects the quest/node confirmation dialog — the OK-or-Cancel popup that appears when
+     * tapping certain quests (event nodes that consume items, story quests, etc.). Searches
+     * the lower-center of the screen for the Ok template. KR servers additionally carry a
+     * translated variant (ok-kr.png), so both are checked when the server is KR.
+     */
+    private fun isInQuestConfirmationScreen(): Boolean {
+        val region = locations.questConfirmationRegion
+        if (images[Images.Ok] in region) return true
+        if (prefs.gameServer is GameServer.Kr && images[Images.OkKR] in region) return true
+        return false
+    }
+
+    /**
+     * Clicks the OK button to accept the quest confirmation dialog.
+     * Uses the same location as [isInQuestConfirmationScreen] to avoid a second snapshot.
+     */
+    private fun dismissQuestConfirmation() {
+        locations.questConfirmationClick.click()
+    }
 
     private fun ordealCallOutOfPods() {
         locations.ordealCallOutOfPodsClick.click()

@@ -68,6 +68,17 @@ class Locations @Inject constructor(
 
     val staminaScreenRegion = Region(-680, 200, 300, 300).xFromCenter()
     val staminaOkClick = Location(370, 1120).xFromCenter()
+
+    /**
+     * Quest confirmation dialog — the OK button that appears when tapping certain
+     * quests or nodes (e.g. event nodes that warn about consuming items, or story
+     * quests that ask "Start quest?"). The button is centered on the right half of
+     * the dialog, typically around x=320..480, y=1090..1150 at 1440p.
+     * Region is kept wide so it also covers KR/TW layout shifts.
+     * Measured against the En ok.png template (60×30 px at 720p).
+     */
+    val questConfirmationRegion = Region(-400, 1050, 800, 150).xFromCenter()
+    val questConfirmationClick = Location(320, 1120).xFromCenter()
     val staminaCloseClick = Location(0, 1240).xFromCenter()
 
     /**
