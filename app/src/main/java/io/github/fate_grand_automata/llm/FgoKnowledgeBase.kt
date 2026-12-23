@@ -436,6 +436,11 @@ class FgoKnowledgeBase @Inject constructor(@ApplicationContext private val conte
         appendLine()
         appendLine("CLASS ADVANTAGE: attacking with advantage deals 2x damage; disadvantage 0.5x.")
         appendLine("Berserker deals and takes 1.5x from everything.")
+        appendLine("CLASS ADVANTAGE: Saber>Lancer>Archer>Saber. Rider>Caster>Assassin>Rider.")
+        appendLine("Berserker hits ALL for 1.5x but takes 2x from all.")
+        appendLine("Extra classes (Avenger, Ruler, Foreigner, Alter Ego, Moon Cancer, Pretender): neutral vs most.")
+        appendLine("Mighty Chain (Q+A+B any order): ALL cards get +20% ATK/NP/Stars/Crit.")
+        appendLine("Overkill bonus: 2x NP gain on hits after enemy dies — critical for NP looping.")
     }
 
     private val fallbackAdaptiveRecoveryContext: String = buildString {

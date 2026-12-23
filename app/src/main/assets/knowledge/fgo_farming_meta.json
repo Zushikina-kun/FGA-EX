@@ -1525,5 +1525,154 @@
       "order_change_then_continue": "x14,a1,5",
       "no_op_skip": "0"
     }
+  },
+
+  "complete_class_affinity": {
+    "class_triangle": {
+      "description": "2x damage dealt, 0.5x damage received when at advantage",
+      "knight_triangle": "Saber > Lancer > Archer > Saber",
+      "cavalry_triangle": "Rider > Caster > Assassin > Rider",
+      "berserker": {
+        "deals": "1.5x to ALL classes",
+        "takes": "2x from ALL classes except Shielder"
+      },
+      "shielder": "Neutral (1x) to and from everything"
+    },
+    "extra_class_interactions": {
+      "Ruler": {
+        "strong_vs": ["Avenger", "Moon Cancer", "Alter Ego"],
+        "takes_half_from": ["Saber", "Lancer", "Archer", "Rider", "Caster", "Assassin"],
+        "takes_double_from": ["Berserker"]
+      },
+      "Avenger": {
+        "strong_vs": ["Ruler", "Moon Cancer"],
+        "takes_half_from": ["Ruler"],
+        "takes_double_from": ["Berserker"]
+      },
+      "Moon Cancer": {
+        "strong_vs": ["Avenger"],
+        "takes_half_from": ["Avenger"],
+        "takes_double_from": ["Berserker"]
+      },
+      "Alter Ego": {
+        "strong_vs": ["Rider", "Caster", "Assassin"],
+        "takes_half_from": ["Saber", "Archer", "Lancer"],
+        "takes_double_from": ["Berserker"]
+      },
+      "Foreigner": {
+        "strong_vs": ["Alter Ego", "Pretender"],
+        "takes_half_from": ["Alter Ego"],
+        "takes_double_from": ["Berserker (except other Foreigners — 0.5x to Foreigner)"]
+      },
+      "Pretender": {
+        "strong_vs": ["Ruler", "Foreigner"],
+        "takes_double_from": ["Foreigner", "Berserker"]
+      },
+      "Beast": {
+        "note": "Varies by specific Beast; generally strong against specific classes"
+      }
+    },
+    "base_damage_multipliers": {
+      "Saber": 1.0,
+      "Archer": 0.95,
+      "Lancer": 1.05,
+      "Rider": 1.0,
+      "Caster": 0.9,
+      "Assassin": 0.9,
+      "Berserker": 1.1,
+      "Ruler": 1.1,
+      "Avenger": 1.1,
+      "Moon Cancer": 1.0,
+      "Alter Ego": 1.0,
+      "Foreigner": 1.0,
+      "Pretender": 1.0,
+      "Shielder": 1.0
+    },
+    "affinity_modifiers": {
+      "advantaged_strong": 2.0,
+      "disadvantaged_weak": 0.5,
+      "neutral": 1.0,
+      "special_resist": 0.5
+    }
+  },
+
+  "card_mechanics_detail": {
+    "per_card_base_multipliers": {
+      "Buster": { "damage": 1.5, "np_gain_per_hit": 0.0, "crit_stars_per_hit": 0.1 },
+      "Arts": { "damage": 1.0, "np_gain_per_hit": 3.0, "crit_stars_per_hit": 0.3, "note": "NP gain % approximate at 1.0 NP gain rate" },
+      "Quick": { "damage": 0.8, "np_gain_per_hit": 1.0, "crit_stars_per_hit": 1.3 }
+    },
+    "first_card_bonus": {
+      "Buster_first": "Adds +0.5 to the first Buster card's damage multiplier only",
+      "Arts_first": "+100% NP gain to the first Arts card only",
+      "Quick_first": "+20% critical star generation to ALL cards that turn"
+    },
+    "chain_bonuses": {
+      "Buster_chain": "Flat bonus damage to ALL enemies (roughly 20% of ATK)",
+      "Arts_chain": "+20% NP gauge to ALL party members",
+      "Quick_chain": "Extra 10 critical stars guaranteed",
+      "Mighty_chain": {
+        "condition": "Q+A+B any order",
+        "bonus": "ALL three cards get +20% ATK, +20% NP gain, +20% crit star rate, +20% crit chance"
+      },
+      "Brave_chain": {
+        "condition": "3 cards from same servant",
+        "bonus": "Extra Attack bonus hit at the end"
+      }
+    },
+    "extra_attack_multipliers": {
+      "Buster": 3.5,
+      "Arts": 3.5,
+      "Quick": 3.5,
+      "note": "Extra Attack type matches the first card type of the brave chain"
+    },
+    "np_overcharge": {
+      "OC1": "100% gauge — normal OC (1st NP in chain)",
+      "OC2": "+100% OC (2nd NP in chain)",
+      "OC3": "+200% OC (3rd NP in chain)",
+      "effect": "Higher OC = stronger secondary effects (defense down, damage multiplier, debuff chance)"
+    },
+    "overkill_bonus": {
+      "np_gain_multiplier": 2.0,
+      "crit_stars_multiplier": 2.0,
+      "description": "Hits after enemy dies give 2x NP gain and 2x crit stars per hit. Full-wave overkill significantly increases refund."
+    },
+    "enemy_class_np_gain_modifiers": {
+      "Caster": "+20% NP gain from attacks against them",
+      "Rider": "+10% NP gain",
+      "Berserker": "-10% NP gain (hardest to refund against)",
+      "Others": "neutral"
+    }
+  },
+
+  "strategy_decision_tree": {
+    "use_buster_cards_when": [
+      "Need raw damage this turn",
+      "Enemy will die from Buster chain",
+      "Support has Buster buffs active",
+      "DPS has Buster NP (maximize first-card bonus for extra attacks)"
+    ],
+    "use_arts_cards_when": [
+      "Need NP gain (DPS gauge below 100%, want to loop)",
+      "Arts chain available (+20% NP to whole party)",
+      "Support servant has Arts NP that feeds party NP (e.g. Castoria, Tamamo)"
+    ],
+    "use_quick_cards_when": [
+      "Need critical stars for next wave",
+      "Quick chain available (+10 stars guaranteed)",
+      "Quick first to get +20% star drop on ALL cards",
+      "DPS uses crits as main damage source"
+    ],
+    "class_advantage_decision": {
+      "priority": "Always prefer a servant with class advantage (2x damage)",
+      "berserker_fallback": "If class-disadvantaged (0.5x), Berserker hits everything for 1.5x but takes 2x damage in return",
+      "extra_class_note": "Extra class servants (Ruler, Avenger, Alter Ego, Foreigner) hit most enemies neutrally"
+    },
+    "farming_optimization_priority": [
+      "1. Clear all enemies each wave (1-turn per wave = 3-turn clear)",
+      "2. Fire NP when available (charge DPS via supports each turn)",
+      "3. Use class-advantaged servants for harder waves",
+      "4. Stack buffs before the highest HP wave (usually wave 3)"
+    ]
   }
 }
