@@ -1569,7 +1569,10 @@
         "takes_double_from": ["Foreigner", "Berserker"]
       },
       "Beast": {
-        "note": "Varies by specific Beast; generally strong against specific classes"
+        "note": "Each playable Beast has unique affinity. See beast_servants section for details.",
+        "Draco_Sodoms_Beast": "Strong vs ALL 7 main classes (Saber/Archer/Lancer/Rider/Caster/Assassin/Berserker = 2x). Weak vs Extra classes (Ruler/Avenger/Moon Cancer/Foreigner/Pretender = 0.5x).",
+        "Space_Ereshkigal": "1.5x damage to Ruler/Moon Cancer/Alter Ego/Foreigner/Pretender. Takes 0.5x from those. Weak vs Avenger only.",
+        "U_Olga_Marie": "Beast VII. Affinity similar to Extra class — neutral vs most. Specific interactions vary by ascension form."
       }
     },
     "base_damage_multipliers": {
@@ -1618,6 +1621,54 @@
       "Brave_chain": {
         "condition": "3 cards from same servant",
         "bonus": "Extra Attack bonus hit at the end"
+      }
+    },
+    "beast_servants": {
+      "note": "Beast is an Extra class with unique per-servant affinities. Currently 3 playable Beasts.",
+      "Draco_Sodoms_Beast": {
+        "id": 377,
+        "class": "Beast",
+        "card_deck": "QQQAB",
+        "np_type": "Arts AoE",
+        "np_hits": 8,
+        "np_gain_rate": "0.57% per hit",
+        "affinity": {
+          "strong_vs_2x": ["Saber", "Archer", "Lancer", "Rider", "Caster", "Assassin", "Berserker"],
+          "weak_vs_0_5x": ["Ruler", "Avenger", "Moon Cancer", "Foreigner", "Pretender"]
+        },
+        "farming_role": "AoE Arts DPS with broad class advantage over all 7 main classes. High hit count NP for Arts looping. Best used against Knight and Cavalry class nodes.",
+        "ideal_comp": "Double Castoria + Draco (Arts loop). Self-sufficient for most nodes via class advantage.",
+        "self_charge": "Has self NP charge skill",
+        "note": "Effectively counters most standard farming nodes. Weak only to Extra class enemies."
+      },
+      "Space_Ereshkigal": {
+        "id": 362,
+        "class": "Beast",
+        "card_deck": "AAAAB",
+        "np_type": "Arts AoE",
+        "affinity": {
+          "strong_vs_1_5x": ["Ruler", "Moon Cancer", "Alter Ego", "Foreigner", "Pretender"],
+          "takes_half_from": ["Ruler", "Moon Cancer", "Alter Ego", "Foreigner", "Pretender"],
+          "weak_vs_0_5x": ["Avenger"],
+          "neutral": ["Saber", "Archer", "Lancer", "Rider", "Caster", "Assassin", "Berserker"]
+        },
+        "farming_role": "AoE Arts DPS specializing in Extra class nodes. Strong vs challenge-quest-tier enemies. 9th Anniversary servant with unique Master Favorability mechanic.",
+        "ideal_comp": "Double Castoria + Space Ereshkigal for Extra class nodes.",
+        "note": "Neutral vs standard main classes — not ideal for most farming nodes. Shines on Extra class enemy nodes."
+      },
+      "U_Olga_Marie": {
+        "id": 444,
+        "class": "Beast",
+        "card_deck": "QQABB",
+        "np_type": "Quick AoE",
+        "np_level": 5,
+        "affinity": {
+          "note": "Beast VII unique affinity. Deals bonus damage to multiple classes depending on ascension form. Generally treats most classes as neutral or advantaged.",
+          "strong_vs": ["Multiple classes depending on form"]
+        },
+        "farming_role": "10th Anniversary welfare servant. Quick AoE DPS. NP5 welfare makes her accessible for all players.",
+        "ideal_comp": "Double Skadi + U-Olga Marie (Quick loop)",
+        "note": "Welfare servant — NP5 guaranteed. Powerful for Quick farming comps."
       }
     },
     "extra_attack_multipliers": {
