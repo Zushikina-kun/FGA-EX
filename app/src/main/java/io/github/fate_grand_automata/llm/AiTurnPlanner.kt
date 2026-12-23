@@ -17,6 +17,7 @@ class AiTurnPlanner(
         isFinalWave: Boolean,
         waveCount: Int,
         availableSkills: List<Char>,
+        npGauges: Map<String, Int?>,
     ): AutoSkillCommand? = try {
         val systemPrompt = buildString {
             appendLine(knowledgeBase.farmingContextSummary)
@@ -59,6 +60,13 @@ class AiTurnPlanner(
             appendLine("$waveLabel, Turn ${turn + 1}.")
             appendLine("Deployed servants (field slot -> team slot): $deployedServants")
             appendLine("Deployed servant NP card types (team slot -> Buster/Arts/Quick): $npCardTypes")
+            // NP gauge percentages — null means unreadable (coordinates not yet verified for this device)
+            if (npGauges.any { it.value != null }) {
+                val gaugeStr = npGauges.entries.joinToString(", ") { (slot, pct) ->
+                    "$slot=${if (pct != null) "$pct%" else "unknown"}"
+                }
+                appendLine("NP gauge: $gaugeStr. Servants at 100% can fire their NP this turn.")
+            }
             appendLine(
                 "Available skill tokens this turn: $availableSkills. " +
                     "Skill letters outside this list are on cooldown; " +

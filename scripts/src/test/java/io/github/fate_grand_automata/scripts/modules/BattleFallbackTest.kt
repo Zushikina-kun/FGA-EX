@@ -82,6 +82,7 @@ class BattleFallbackTest {
             advisor,
             noAiTurnPlanner,
             skillCooldownTracker,
+            mockk(relaxed = true), // npGaugeTracker — always returns null for tests
         )
     }
 

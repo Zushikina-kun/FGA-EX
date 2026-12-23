@@ -102,6 +102,19 @@ class BattleScreenLocations @Inject constructor(
     val extraInfoWindowCloseClick = Location(-300, 940).xFromRight()
     val skillUseRegion = Region(-210, 320, 420, 85).xFromCenter()
 
+    /**
+     * NP gauge regions — thin horizontal strips used for brightness-threshold
+     * percentage estimation. Measured from a 2048×921 landscape screenshot at 1440p scale.
+     * xFromCenter() handles aspect-ratio differences automatically.
+     *
+     * Coordinates measured from device pixel analysis:
+     *   y ≈ 1300 (1440p), gauge center x ≈ -1054 / 0 / +1057 from screen center
+     *   each gauge strip ≈ 300px wide, 10px tall at 1440p
+     */
+    val npGaugeRegionA = Region(-1204, 1295, 300, 10).xFromCenter()
+    val npGaugeRegionB = Region(-150, 1295, 300, 10).xFromCenter()
+    val npGaugeRegionC = Region(907, 1295, 300, 10).xFromCenter()
+
     fun servantOpenDetailsClick(slot: FieldSlot) = Location(locate(slot.skill2()).x, 810)
 
     fun servantChangeCheckRegion(slot: FieldSlot) = slot.skill2().let {

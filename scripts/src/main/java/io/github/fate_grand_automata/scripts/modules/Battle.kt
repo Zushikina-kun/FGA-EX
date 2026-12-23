@@ -37,6 +37,7 @@ class Battle @Inject constructor(
     private val aiSkillAdvisor: IAiSkillAdvisor,
     private val aiTurnPlannerHolder: AiTurnPlannerHolder,
     private val skillCooldownTracker: SkillCooldownTracker,
+    private val npGaugeTracker: NpGaugeTracker,
 ) : IFgoAutomataApi by api {
     /** Consecutive turns the AI Auto Mode planner returned null; reset on the first success. */
     private var aiPlannerNullStreak = 0
@@ -173,9 +174,12 @@ class Battle @Inject constructor(
                 battleConfig.enrichNpDescription(fieldSlot.name, servantTracker.getNpCardType(teamSlot).name)
         }
 
+        // Read NP gauge percentages. Returns null per slot when unreadable (gauge region
+        // outside screen, coordinates not yet verified for this device, etc.). The AI
+        // uses null to mean "unknown" and falls back to conservative decision-making.
+        val npGauges = npGaugeTracker.readAll()
+
         // Same map used by the AI turn planner — reuse servantNpTypes for consistency.
-        // Previously used teamSlot keys which differed from the field-slot keys above;
-        // unified here to avoid mixing schemes in AI prompts.
         val npTypes = servantNpTypes
 
         // Monotonic per-run turn index and cooldown-gated token list for this turn.
@@ -197,6 +201,7 @@ class Battle @Inject constructor(
                 isFinalWave = isFinalWave,
                 waveCount = maxWaves,
                 availableSkills = availableTokens,
+                npGauges = npGauges,
             )
             if (plannedCommand != null) {
                 // Planner succeeded — reset the null-streak counter.
@@ -327,6 +332,7 @@ class Battle @Inject constructor(
                         isFinalWave = isFinalWave,
                         waveCount = maxWaves,
                         availableSkills = availableTokens,
+                        npGauges = npGauges,
                     )
                 } catch (e: Exception) {
                     if (e is ScriptAbortException || e is AutoBattle.BattleExitException) throw e

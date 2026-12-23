@@ -17,10 +17,12 @@ interface IAiTurnPlanner {
     fun planTurn(
         stage: Int,
         turn: Int,
-        deployedServants: Map<String, String>, // FieldSlot.name ("A".."C") -> TeamSlot.name ("A".."F")
-        npCardTypes: Map<String, String>, // TeamSlot.name -> CardTypeEnum name read by ServantTracker
+        deployedServants: Map<String, String>,
+        npCardTypes: Map<String, String>,
         isFinalWave: Boolean,
         waveCount: Int,
         availableSkills: List<Char> = ('a'..'i') + ('j'..'l') + listOf('4', '5', '6', 'o'),
+        /** NP gauge percentages per field slot ("A"/"B"/"C" -> 0-100, null = unknown). */
+        npGauges: Map<String, Int?> = emptyMap(),
     ): AutoSkillCommand?
 }

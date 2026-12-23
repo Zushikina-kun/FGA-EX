@@ -70,6 +70,7 @@ class BattleFallbackTest {
             mockk(relaxed = true),
             AiTurnPlannerHolder(planner),
             SkillCooldownTracker(),
+            mockk(relaxed = true), // npGaugeTracker
         )
     }
 
