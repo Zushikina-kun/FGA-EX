@@ -207,21 +207,32 @@ class Card @Inject constructor(
             cardsBeforeNp.forEach { caster.use(it) }
         }
 
-        // Step 2: NPs (upstream original structure, EX adds dpsNpLast ordering)
-        if (npsToTap.isNotEmpty()) {
-            messages.log(ScriptLog.ClickingNPs(npsToTap))
-            npsToTap.forEach { caster.use(it) }
+        // Step 2: NPs — capped to the face-card slots not used by cardsBeforeNP.
+        // Total slots = 3. Face slots before NP = cardsBeforeNP. NP slots = 3 - cardsBeforeNP.
+        // We MUST NOT tap more NPs than fit, or the total exceeds 3 and the game freezes.
+        val npSlotsAvailable = (3 - npUsage.cardsBeforeNP).coerceAtLeast(0)
+        val npsActuallyTapped = npsToTap.take(npSlotsAvailable)
+        if (npsActuallyTapped.isNotEmpty()) {
+            messages.log(ScriptLog.ClickingNPs(npsActuallyTapped))
+            npsActuallyTapped.forEach { caster.use(it) }
         }
 
-        // Step 3: remaining face cards (upstream original)
-        // drop(cardsBeforeNP) gives exactly the face cards that go after the NP.
-        val cardsAfterNp = pickedCards.drop(npUsage.cardsBeforeNP)
+        // Step 3: remaining face cards after NP.
+        // Face cards after NP = 3 - cardsBeforeNP - NPs actually fired.
+        val faceCardsAfterNp = (npSlotsAvailable - npsActuallyTapped.size).coerceAtLeast(0)
+        val cardsAfterNp = pickedCards.drop(npUsage.cardsBeforeNP).take(faceCardsAfterNp)
         if (cardsAfterNp.isNotEmpty()) {
             messages.log(ScriptLog.ClickingCards(cardsAfterNp))
             cardsAfterNp.forEach { caster.use(it) }
         }
 
-        messages.log(ScriptLog.TurnComplete(npCount = npsToTap.size, faceCardCount = pickedCards.size))
+        messages.log(
+            ScriptLog.TurnComplete(
+                npCount = npsActuallyTapped.size,
+                faceCardCount =
+                cardsBeforeNp.size + cardsAfterNp.size,
+            ),
+        )
         // ── END UPSTREAM ORIGINAL ──────────────────────────────────────────────────────────
     }
 
