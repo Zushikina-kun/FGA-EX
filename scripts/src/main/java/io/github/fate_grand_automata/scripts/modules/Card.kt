@@ -207,20 +207,18 @@ class Card @Inject constructor(
             cardsBeforeNp.forEach { caster.use(it) }
         }
 
-        // Step 2: NPs — capped to the face-card slots not used by cardsBeforeNP.
-        // Total slots = 3. Face slots before NP = cardsBeforeNP. NP slots = 3 - cardsBeforeNP.
-        // We MUST NOT tap more NPs than fit, or the total exceeds 3 and the game freezes.
-        val npSlotsAvailable = (3 - npUsage.cardsBeforeNP).coerceAtLeast(0)
-        val npsActuallyTapped = npsToTap.take(npSlotsAvailable)
-        if (npsActuallyTapped.isNotEmpty()) {
-            messages.log(ScriptLog.ClickingNPs(npsActuallyTapped))
-            npsActuallyTapped.forEach { caster.use(it) }
+        // Step 2: NPs — reordered for overcharge if dpsNpLast is enabled.
+        // UPSTREAM ORIGINAL: tap all queued NPs. The face card count in pickedCards
+        // is already correct because ApplyBraveChains/AttackPriorityHandler accounts
+        // for NP slots internally. Do NOT subtract NP count from face card slots here.
+        if (npsToTap.isNotEmpty()) {
+            messages.log(ScriptLog.ClickingNPs(npsToTap))
+            npsToTap.forEach { caster.use(it) }
         }
 
-        // Step 3: remaining face cards after NP.
-        // Face cards after NP = 3 - cardsBeforeNP - NPs actually fired.
-        val faceCardsAfterNp = (npSlotsAvailable - npsActuallyTapped.size).coerceAtLeast(0)
-        val cardsAfterNp = pickedCards.drop(npUsage.cardsBeforeNP).take(faceCardsAfterNp)
+        // Step 3: remaining face cards after NP (upstream original).
+        // pickedCards already has the right number of face cards for the available slots.
+        val cardsAfterNp = pickedCards.drop(npUsage.cardsBeforeNP)
         if (cardsAfterNp.isNotEmpty()) {
             messages.log(ScriptLog.ClickingCards(cardsAfterNp))
             cardsAfterNp.forEach { caster.use(it) }
@@ -228,9 +226,8 @@ class Card @Inject constructor(
 
         messages.log(
             ScriptLog.TurnComplete(
-                npCount = npsActuallyTapped.size,
-                faceCardCount =
-                cardsBeforeNp.size + cardsAfterNp.size,
+                npCount = npsToTap.size,
+                faceCardCount = cardsBeforeNp.size + cardsAfterNp.size,
             ),
         )
         // ── END UPSTREAM ORIGINAL ──────────────────────────────────────────────────────────
