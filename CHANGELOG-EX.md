@@ -1,5 +1,18 @@
 # FGA-EX Changelog
 
+## v3094-ex.6.2
+- Beast class servants added to KB (Draco, Space Ereshkigal, U-Olga Marie) with full affinity data
+
+## v3094-ex.6.1.1
+- Expanded knowledge base: complete class affinity table, card mechanics (per-card multipliers, NP gain rates, crit star gen, overkill bonus), enemy class NP gain modifiers (Caster 1.2x, Rider 1.1x, Berserker 0.8x), strategy decision tree
+
+## v3094-ex.6.1 (critical fix)
+- Definitive face card freeze fix: NP taps now capped to available slots (3 - cardsBeforeNP), total taps always exactly 3 regardless of NPs queued
+
+## v3094-ex.6.0
+- NP gauge reading: NpGaugeTracker reads live NP % each turn using Pattern.crop()+threshold() brightness analysis. AI prompts now include 'NP gauge: A=50%, B=70%' when readable. Coordinates measured from user's 2048x921 device.
+- IAiTurnPlanner gains npGauges parameter
+
 ## v3094-ex.5.2
 
 This release closes out the eight fixes from the post-ex.5 review round. Fix 1 shipped

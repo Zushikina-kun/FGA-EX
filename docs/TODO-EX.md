@@ -55,7 +55,7 @@ Items intentionally deferred. Update this file as things land.
       `local.properties` (gitignored) locally and GitHub repo secrets for CI — never code.
 
 ## Calibration Activation Checklist
-- [ ] Implement real NP gauge pixel reading in CalibrationService.estimateNpGaugePercent
+- ✅ **DONE** — **Implement real NP gauge pixel reading in CalibrationService.estimateNpGaugePercent** — stub → real implementation, coordinates need per-device verification
 - [ ] Implement real enemy class detection in CalibrationService.detectEnemyClass
 - [ ] Wire NpGaugeReader output into AiTurnPlanner context
 - [ ] Wire NpGaugeReader output into AiCardPicker context
