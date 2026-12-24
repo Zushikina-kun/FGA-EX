@@ -189,7 +189,7 @@ class Card @Inject constructor(
 
         // G1: when all 3 slots are filled by NPs, skip face card read entirely.
         if (npUsage.cardsBeforeNP == 0 && allNps.size >= 3) {
-            val npsToTap = if (prefs.useExFeatures) {
+            val npsToTap = if (battleConfig.dpsNpLast) {
                 orderNpsForOvercharge(
                     allNps = allNps,
                     dpsNpLast = battleConfig.dpsNpLast,

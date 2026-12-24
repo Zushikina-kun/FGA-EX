@@ -83,7 +83,7 @@ class AiTurnPlanner(
                 )
             }
         }
-        val response = llmClient.complete(systemPrompt, userPrompt, maxTokens = 128)
+        val response = llmClient.complete(systemPrompt, userPrompt, maxTokens = 128, timeoutMs = 5000L)
         val trimmed = response.trim()
         val parsed = AutoSkillCommand.parse(trimmed)
         // Reject parsed commands that resolve to empty at [0,0] — the LLM returned a no-op

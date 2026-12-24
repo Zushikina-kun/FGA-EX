@@ -100,44 +100,58 @@ class LlmClient(
 
     private val httpClient = OkHttpClient.Builder()
         .callTimeout(30, TimeUnit.SECONDS)
-        .readTimeout(60, TimeUnit.SECONDS)
+        .readTimeout(10, TimeUnit.SECONDS)
         .build()
 
     /**
      * Send a chat completion request with auto-fallback across the provider chain.
      * Returns the response content string on success.
-     * Throws [LlmException] when all providers are exhausted or a non-retriable
-     * error occurs.
+     * Throws [LlmException] when all providers are exhausted, a non-retriable
+     * error occurs, or the call exceeds [timeoutMs] milliseconds.
      */
-    fun complete(systemPrompt: String, userPrompt: String, maxTokens: Int = 512): String {
-        // Custom local endpoint takes priority over the built-in chain.
-        if (customUrl.isNotEmpty() && customModel.isNotEmpty()) {
-            try {
-                return doRequest(customUrl, customKey, customModel, systemPrompt, userPrompt, maxTokens)
-            } catch (e: LlmException) {
-                if (e.fatal) throw e
-                Timber.w("LlmClient: custom endpoint failed (${e.message}), falling back to chain")
+    fun complete(systemPrompt: String, userPrompt: String, maxTokens: Int = 512, timeoutMs: Long = 5000L): String {
+        val executor = java.util.concurrent.Executors.newSingleThreadExecutor()
+        val future = executor.submit<String> {
+            // Custom local endpoint takes priority over the built-in chain.
+            if (customUrl.isNotEmpty() && customModel.isNotEmpty()) {
+                try {
+                    return@submit doRequest(customUrl, customKey, customModel, systemPrompt, userPrompt, maxTokens)
+                } catch (e: LlmException) {
+                    if (e.fatal) throw e
+                    Timber.w("LlmClient: custom endpoint failed (${e.message}), falling back to chain")
+                }
             }
-        }
 
-        val chain = buildChain(openRouterKey, geminiKey, groqKey)
-        if (chain.isEmpty()) {
-            throw LlmException(
-                "No LLM providers configured. Add an OpenRouter or Groq key in Settings → LLM.",
-            )
-        }
-
-        var lastError: LlmException? = null
-        for ((url, key, model) in chain.take(MAX_PROVIDERS)) {
-            try {
-                return doRequest(url, key, model, systemPrompt, userPrompt, maxTokens)
-            } catch (e: LlmException) {
-                if (e.fatal) throw e
-                Timber.w("LlmClient: $model failed (${e.message}), trying next provider")
-                lastError = e
+            val chain = buildChain(openRouterKey, geminiKey, groqKey)
+            if (chain.isEmpty()) {
+                throw LlmException(
+                    "No LLM providers configured. Add an OpenRouter or Groq key in Settings → LLM.",
+                )
             }
+
+            var lastError: LlmException? = null
+            for ((url, key, model) in chain.take(MAX_PROVIDERS)) {
+                try {
+                    return@submit doRequest(url, key, model, systemPrompt, userPrompt, maxTokens)
+                } catch (e: LlmException) {
+                    if (e.fatal) throw e
+                    Timber.w("LlmClient: $model failed (${e.message}), trying next provider")
+                    lastError = e
+                }
+            }
+            throw lastError ?: LlmException("All LLM providers failed.")
         }
-        throw lastError ?: LlmException("All LLM providers failed.")
+        executor.shutdown()
+        return try {
+            future.get(timeoutMs, java.util.concurrent.TimeUnit.MILLISECONDS)
+        } catch (e: java.util.concurrent.TimeoutException) {
+            future.cancel(true)
+            throw LlmException("LLM call timed out after ${timeoutMs}ms")
+        } catch (e: java.util.concurrent.ExecutionException) {
+            val cause = e.cause
+            if (cause is LlmException) throw cause
+            throw LlmException("LLM call failed: ${cause?.message ?: e.message}")
+        }
     }
 
     private fun doRequest(

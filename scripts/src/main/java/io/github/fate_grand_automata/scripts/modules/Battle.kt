@@ -40,6 +40,9 @@ class Battle @Inject constructor(
     /** Consecutive turns the AI Auto Mode planner returned null; reset on the first success. */
     private var aiPlannerNullStreak = 0
 
+    /** True after the first EX-on-but-no-LLM-key warning fires this run; resets in [resetState]. */
+    private var exNoKeyWarningFired = false
+
     /**
      * Parsed [AutoSkillCommand] for a pending support-override script, or null when no override
      * is active. Set once per run in [resetState] so the parse cost is paid exactly once.
@@ -55,6 +58,9 @@ class Battle @Inject constructor(
     private companion object {
         /** Streak length after which the planner-unavailable notify fires once per streak. */
         const val AI_PLANNER_NULL_NOTIFY_THRESHOLD = 3
+
+        /** Fire the planner-unavailable notify again every this many turns after the threshold. */
+        const val AI_PLANNER_NULL_NOTIFY_REPEAT = 10
     }
 
     init {
@@ -79,6 +85,9 @@ class Battle @Inject constructor(
 
         // Clear per-turn records for the new run.
         _turnRecords.clear()
+
+        // Reset the EX-no-key warning so it fires once per run.
+        exNoKeyWarningFired = false
 
         // Don't increment no. of runs if we're just clicking on quest again and again
         // This can happen due to lags introduced during some events
@@ -181,12 +190,37 @@ class Battle @Inject constructor(
                 .takeUnless { shouldShuffle(it, npUsage) }
                 ?: shuffleCards()
             card.clickCommandCards(cards, npUsage)
+            // Collect a TurnRecord — same try/catch as EX-on; cannot break a run.
+            try {
+                val npsFired: List<String> = npUsage.nps.map { it.toString() }
+                val cardsChosen: List<String> = cards.map { it.card.toString() }
+                val cardAffinities: List<String> = cards.map { it.affinity.name }
+                val skillsUsedThisTurn: List<String> = skillCooldownTracker.skillsUsedThisTurn().map { it.toString() }
+                _turnRecords.add(
+                    TurnRecord(
+                        wave = state.stage,
+                        turn = state.turn,
+                        npsFired = npsFired,
+                        cardsChosen = cardsChosen,
+                        cardAffinities = cardAffinities,
+                        skillsUsed = skillsUsedThisTurn,
+                    ),
+                )
+            } catch (e: Exception) {
+                // History collection must never stop a run.
+            }
             0.5.seconds.wait()
             return
         }
         // ── END UPSTREAM PATH ─────────────────────────────────────────────────────────────
 
         // ── EX FEATURES ON: AI owns the whole turn, preset is not consulted ──────────────
+        // Warn once per run when EX is on but no LLM key was configured.
+        if (aiTurnPlannerHolder.planner == null && !exNoKeyWarningFired) {
+            messages.notify(ScriptNotify.ExFeaturesNoLlmKey)
+            exNoKeyWarningFired = true
+        }
+
         val servantNpTypes = servantTracker.deployed.entries.associate { (fieldSlot, teamSlot) ->
             fieldSlot.name to
                 battleConfig.enrichNpDescription(fieldSlot.name, servantTracker.getNpCardType(teamSlot).name)
@@ -233,7 +267,9 @@ class Battle @Inject constructor(
             } else {
                 // AI returned nothing this turn — run skill-less, don't fall back to preset.
                 aiPlannerNullStreak++
-                if (aiPlannerNullStreak == AI_PLANNER_NULL_NOTIFY_THRESHOLD) {
+                if (aiPlannerNullStreak >= AI_PLANNER_NULL_NOTIFY_THRESHOLD &&
+                    (aiPlannerNullStreak - AI_PLANNER_NULL_NOTIFY_THRESHOLD) % AI_PLANNER_NULL_NOTIFY_REPEAT == 0
+                ) {
                     messages.notify(ScriptNotify.AiPlannerUnavailable(aiPlannerNullStreak))
                 }
                 NPUsage.none

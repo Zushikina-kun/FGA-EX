@@ -26,6 +26,9 @@ sealed class ScriptNotify {
 
     /** Spam V2 AI planner yielded null [streak] turns in a row — warn the user. */
     class SpamV2PlannerUnavailable(val streak: Int) : ScriptNotify()
+
+    /** EX Features is on but no LLM key is configured — AI will not run. */
+    data object ExFeaturesNoLlmKey : ScriptNotify()
 }
 
 sealed class ScriptLog {

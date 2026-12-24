@@ -53,7 +53,7 @@ class AiCardPicker(
             userPromptBase
         }
         val systemPrompt = knowledgeBase.buildCardPickerSystemPrompt()
-        val response = llmClient.complete(systemPrompt, userPrompt, maxTokens = 32)
+        val response = llmClient.complete(systemPrompt, userPrompt, maxTokens = 32, timeoutMs = 3000L)
         // Parse JSON array: expect something like [0,1,2]
         val trimmed =
             response.trim()

@@ -201,6 +201,13 @@ class ScriptMessages @Inject constructor(
                 }
             }
         }
+
+        ScriptNotify.ExFeaturesNoLlmKey -> {
+            toast(
+                "EX Features is ON but no LLM key is configured — AI will not run. " +
+                    "Add a key in Settings → AI / LLM or turn off EX Features.",
+            )
+        }
     }
 
     private fun makeRefillAndRunsMessage(timesRan: Int, timesRefilled: Int, ceDropCount: Int) = buildString {
