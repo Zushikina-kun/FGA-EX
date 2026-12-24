@@ -1,5 +1,33 @@
 # FGA-EX Changelog
 
+## v3094-ex.7.1
+- **Audit fixes**: removed `aiSkillAdvisor` from `Battle`'s constructor (injected but never called — dead Hilt binding); removed `spamV2PlannerNullStreak` dead field; guarded `skillCooldownTracker.nextTurn()` and `recordSkillUsed()` in `shuffleCards()` with `useExFeatures` so the EX-off path has zero EX-only side-effects; renamed stale Spam V2 test method names.
+
+## v3094-ex.7.0
+- **Clean EX/preset split**: `useExFeatures` toggle is now a hard wall with no mixing between the two systems.
+  - **EX off**: `autoSkill.execute` → `skillSpam` → `clickAttack` → `card.clickCommandCards`. Verbatim upstream. No AI of any kind.
+  - **EX on**: AI planner owns the entire turn. The preset command string is ignored entirely. If the AI fails, the turn runs skill-less — no silent fallback to the preset.
+- Removed Spam V2 and AI skill advisor from the EX-on battle path (they were part of the old mixed design).
+
+## v3094-ex.6.9
+- **Core face card fix**: `Card.clickCommandCards` EX-off path now runs the exact upstream `take(3)` / `drop(cardsBeforeNP)` sequence verbatim. The `faceCardsNeeded` recalculation from 6.7 was itself causing short-hand issues because it computed face card count independently of `ApplyBraveChains` — the two counts could diverge. Upstream computes the count exactly once inside `pickCards`/`ApplyBraveChains` and the tap sequence reads from that same result, which is always self-consistent.
+
+## v3094-ex.6.8
+- **EX Features toggle** (`useExFeatures`, default **off**) added to Settings → Battle. When off, `Battle.kt` and `Card.kt` run verbatim upstream FGA logic. When on, all EX enhancements are available.
+
+## v3094-ex.6.7
+- Reverted servant-face NP detection gate from 6.5 — using `npCardsDetectedUsingServantFaces()` to decide whether to tap a commanded NP was wrong: when no servant portraits are loaded, detection returns empty and the preset NP command is silently dropped.
+- Face card count now derived from actual NP slots used (`faceCardsNeeded = 3 - npsToTap.size`).
+
+## v3094-ex.6.6
+- **Quest confirmation dialog auto-accept**: the OK popup that appears on certain quests and event nodes is now detected in the main loop and clicked automatically. KR server also checks the KR-variant OK template.
+
+## v3094-ex.6.5
+- Attempted NP detection filter (reverted in 6.7 — see above).
+
+## v3094-ex.6.4
+- Reverted NP slot math to pure upstream — stopped subtracting NP count from face cards (that was itself a bug introduced by earlier fix attempts).
+
 ## v3094-ex.6.2
 - Beast class servants added to KB (Draco, Space Ereshkigal, U-Olga Marie) with full affinity data
 
