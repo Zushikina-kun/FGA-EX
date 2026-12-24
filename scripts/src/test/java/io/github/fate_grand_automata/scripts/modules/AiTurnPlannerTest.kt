@@ -122,7 +122,7 @@ class AiTurnPlannerTest {
     }
 
     @Test
-    fun `when planner returns null, the configured AutoSkill command runs for that turn`() {
+    fun `when planner returns null, turn runs skill-less (no preset fallback)`() {
         val prefs = mockk<IPreferences>(relaxed = true)
         val autoSkill = mockk<AutoSkill>()
         val card = mockk<Card>()
@@ -138,14 +138,14 @@ class AiTurnPlannerTest {
 
         buildBattle(planner, prefs, autoSkill, card, skillSpam, battleConfig).performBattle()
 
-        // The documented null fallback keeps skills and scripted NPs alive during an LLM outage.
-        verify { autoSkill.execute(any(), any()) }
+        // EX on + planner null = skill-less. The preset (autoSkill.execute) must NOT run.
+        verify(exactly = 0) { autoSkill.execute(any(), any()) }
         verify(exactly = 0) { autoSkill.executeCommand(any(), any(), any(), any()) }
         verify { card.clickCommandCards(any(), NPUsage.none) }
     }
 
     @Test
-    fun `when holder has null planner, falls back to autoSkill execute`() {
+    fun `when holder has null planner, turn runs skill-less (no preset fallback)`() {
         val prefs = mockk<IPreferences>(relaxed = true)
         val autoSkill = mockk<AutoSkill>()
         val card = mockk<Card>()
@@ -154,18 +154,17 @@ class AiTurnPlannerTest {
 
         every { battleConfig.shuffleCardsWave } returns -1
         every { prefs.useExFeatures } returns true
-        every { prefs.useAiAutoMode } returns true
         every { prefs.useAiSkillFallback } returns false
-        every { autoSkill.execute(any(), any()) } returns NPUsage.none
         every { skillSpam.spamSkills() } just Runs
         every { card.allSlotsCoveredByNps(any()) } returns false
         every { card.readCommandCards() } returns emptyList()
         every { card.clickCommandCards(any(), any()) } just Runs
 
-        // null planner in holder — should fall back even if pref is true
+        // null planner — EX on but no AI configured: turn is skill-less, preset never runs
         buildBattle(null, prefs, autoSkill, card, skillSpam, battleConfig).performBattle()
 
-        verify { autoSkill.execute(any(), any()) }
+        verify(exactly = 0) { autoSkill.execute(any(), any()) }
+        verify { card.clickCommandCards(any(), NPUsage.none) }
     }
 
     @Test
@@ -428,7 +427,7 @@ class AiTurnPlannerTest {
     }
 
     @Test
-    fun `a streak of planner-null turns notifies once and keeps falling back to the script`() {
+    fun `a streak of planner-null turns notifies once at threshold, skill-less each time`() {
         val prefs = mockk<IPreferences>(relaxed = true)
         val autoSkill = mockk<AutoSkill>()
         val card = mockk<Card>()
@@ -459,7 +458,9 @@ class AiTurnPlannerTest {
 
         battle.performBattle()
         verify(exactly = 1) { messages.notify(any<ScriptNotify.AiPlannerUnavailable>()) }
-        verify(exactly = 3) { autoSkill.execute(any(), any()) }
+        // EX on + planner null = skill-less, preset never runs
+        verify(exactly = 0) { autoSkill.execute(any(), any()) }
+        verify(exactly = 3) { card.clickCommandCards(any(), NPUsage.none) }
 
         // A later planner success clears the streak, so a following outage notifies again.
         every { planner.planTurn(any(), any(), any(), any(), any(), any(), any()) } returns AutoSkillCommand.parse("a1")

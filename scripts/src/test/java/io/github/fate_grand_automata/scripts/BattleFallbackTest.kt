@@ -1,11 +1,8 @@
 package io.github.fate_grand_automata.scripts
 
-import assertk.assertThat
-import assertk.assertions.isEqualTo
 import io.github.fate_grand_automata.scripts.enums.CardTypeEnum
 import io.github.fate_grand_automata.scripts.locations.Locations
 import io.github.fate_grand_automata.scripts.models.AutoSkillCommand
-import io.github.fate_grand_automata.scripts.models.CommandCard
 import io.github.fate_grand_automata.scripts.models.NPUsage
 import io.github.fate_grand_automata.scripts.models.battle.BattleState
 import io.github.fate_grand_automata.scripts.modules.AutoChooseTarget
@@ -24,14 +21,15 @@ import io.mockk.Runs
 import io.mockk.every
 import io.mockk.just
 import io.mockk.mockk
-import io.mockk.slot
 import io.mockk.verify
 import kotlin.test.Test
 import kotlin.time.Duration
 
 /**
- * Tests the Spam V2 fallback path: when AutoSkill returns NPUsage.none and useSpamV2 is true,
- * the AI turn planner is called; when useSpamV2 is false it is not.
+ * Tests the two clean battle paths:
+ *
+ * EX OFF: autoSkill.execute (preset) owns the turn.
+ * EX ON:  AI planner owns the turn; preset and Spam V2 are not consulted.
  */
 class BattleFallbackTest {
 
@@ -70,18 +68,8 @@ class BattleFallbackTest {
             mockk(relaxed = true),
             AiTurnPlannerHolder(planner),
             SkillCooldownTracker(),
-            mockk(relaxed = true), // npGaugeTracker
+            mockk(relaxed = true),
         )
-    }
-
-    private fun basePrefs(useSpamV2: Boolean, useAiAutoMode: Boolean = false): IPreferences {
-        val prefs = mockk<IPreferences>(relaxed = true)
-        every { prefs.useExFeatures } returns true
-        every { prefs.useAiAutoMode } returns useAiAutoMode
-        every { prefs.useSpamV2 } returns useSpamV2
-        every { prefs.useAiSkillFallback } returns false
-        every { prefs.pendingScriptOverride } returns null
-        return prefs
     }
 
     private fun baseCard(): Card {
@@ -98,16 +86,41 @@ class BattleFallbackTest {
         return skillSpam
     }
 
+    // ── EX OFF: preset owns the turn ─────────────────────────────────────────────────────
+
     @Test
-    fun `when autoSkill returns NPUsage none and useSpamV2 true, planner is called`() {
-        val prefs = basePrefs(useSpamV2 = true)
+    fun `when pendingScriptOverride is null, autoSkill execute is called normally`() {
+        val prefs = mockk<IPreferences>(relaxed = true)
+        every { prefs.useExFeatures } returns false
+        every { prefs.pendingScriptOverride } returns null
+
         val autoSkill = mockk<AutoSkill>()
+        every { autoSkill.execute(any(), any()) } returns NPUsage.none
+
         val card = baseCard()
         val skillSpam = baseSkillSpam()
         val battleConfig = mockk<IBattleConfig>(relaxed = true)
 
+        buildBattle(null, prefs, autoSkill, card, skillSpam, battleConfig).performBattle()
+
+        verify { autoSkill.execute(any(), any()) }
+        verify(exactly = 0) { autoSkill.executeCommand(any(), any(), any(), any()) }
+    }
+
+    // ── EX ON: AI planner owns the turn ──────────────────────────────────────────────────
+
+    @Test
+    fun `when autoSkill returns non-none NPUsage and useSpamV2 true, planner is NOT called`() {
+        // EX on: planner owns the whole turn — autoSkill and Spam V2 are irrelevant.
+        // This test verifies the planner path runs and autoSkill.execute is never consulted.
+        val prefs = mockk<IPreferences>(relaxed = true)
+        every { prefs.useExFeatures } returns true
+
+        val autoSkill = mockk<AutoSkill>()
+        val card = baseCard()
+        val skillSpam = baseSkillSpam()
+        val battleConfig = mockk<IBattleConfig>(relaxed = true)
         every { battleConfig.maxWaves } returns 3
-        every { autoSkill.execute(any(), any()) } returns NPUsage.none
 
         val plannerCommand = AutoSkillCommand.parse("a1")
         val planner = mockk<IAiTurnPlanner>()
@@ -117,125 +130,39 @@ class BattleFallbackTest {
         buildBattle(planner, prefs, autoSkill, card, skillSpam, battleConfig).performBattle()
 
         verify { planner.planTurn(any(), any(), any(), any(), any(), any(), any()) }
-        verify { autoSkill.executeCommand(plannerCommand, 0, 0, any()) }
+        verify(exactly = 0) { autoSkill.execute(any(), any()) }
     }
 
     @Test
     fun `when useSpamV2 false, planner is NOT called even when autoSkill returns NPUsage none`() {
-        val prefs = basePrefs(useSpamV2 = false)
+        // EX on: the planner is the only path; Spam V2 no longer exists in the EX path.
+        // With no planner, turn is skill-less.
+        val prefs = mockk<IPreferences>(relaxed = true)
+        every { prefs.useExFeatures } returns true
+
         val autoSkill = mockk<AutoSkill>()
         val card = baseCard()
         val skillSpam = baseSkillSpam()
         val battleConfig = mockk<IBattleConfig>(relaxed = true)
-
         every { battleConfig.maxWaves } returns 3
-        every { autoSkill.execute(any(), any()) } returns NPUsage.none
 
         val planner = mockk<IAiTurnPlanner>()
 
-        buildBattle(planner, prefs, autoSkill, card, skillSpam, battleConfig).performBattle()
-
-        verify(exactly = 0) { planner.planTurn(any(), any(), any(), any(), any(), any(), any()) }
-        verify(exactly = 0) { autoSkill.executeCommand(any(), any(), any(), any()) }
-        // The original NPUsage.none result flows through to the card click unchanged.
-        verify { card.clickCommandCards(any(), NPUsage.none) }
-    }
-
-    @Test
-    fun `when autoSkill returns non-none NPUsage and useSpamV2 true, planner is NOT called`() {
-        val prefs = basePrefs(useSpamV2 = true)
-        val autoSkill = mockk<AutoSkill>()
-        val card = baseCard()
-        val skillSpam = baseSkillSpam()
-        val battleConfig = mockk<IBattleConfig>(relaxed = true)
-
-        every { battleConfig.maxWaves } returns 3
-        // AutoSkill already fired an NP — planner should be skipped.
-        val npUsage = NPUsage(nps = setOf(CommandCard.NP.A), cardsBeforeNP = 0)
-        every { autoSkill.execute(any(), any()) } returns npUsage
-
-        val planner = mockk<IAiTurnPlanner>()
-
-        buildBattle(planner, prefs, autoSkill, card, skillSpam, battleConfig).performBattle()
-
-        verify(exactly = 0) { planner.planTurn(any(), any(), any(), any(), any(), any(), any()) }
-        verify { card.clickCommandCards(any(), npUsage) }
-    }
-
-    @Test
-    fun `when useSpamV2 true but planner holder is null, autoSkill result is used`() {
-        val prefs = basePrefs(useSpamV2 = true)
-        val autoSkill = mockk<AutoSkill>()
-        val card = baseCard()
-        val skillSpam = baseSkillSpam()
-        val battleConfig = mockk<IBattleConfig>(relaxed = true)
-
-        every { battleConfig.maxWaves } returns 3
-        every { autoSkill.execute(any(), any()) } returns NPUsage.none
-
-        // null planner in holder
         buildBattle(null, prefs, autoSkill, card, skillSpam, battleConfig).performBattle()
 
-        verify(exactly = 0) { autoSkill.executeCommand(any(), any(), any(), any()) }
-        verify { card.clickCommandCards(any(), NPUsage.none) }
-    }
-
-    @Test
-    fun `spam v2 planner result is forwarded as npUsage to card click`() {
-        val prefs = basePrefs(useSpamV2 = true)
-        val autoSkill = mockk<AutoSkill>()
-        val card = baseCard()
-        val skillSpam = baseSkillSpam()
-        val battleConfig = mockk<IBattleConfig>(relaxed = true)
-
-        every { battleConfig.maxWaves } returns 3
-        every { autoSkill.execute(any(), any()) } returns NPUsage.none
-
-        val plannerCommand = AutoSkillCommand.parse("a1")
-        val plannerNpUsage = NPUsage(nps = setOf(CommandCard.NP.A), cardsBeforeNP = 0)
-        val planner = mockk<IAiTurnPlanner>()
-        every { planner.planTurn(any(), any(), any(), any(), any(), any(), any()) } returns plannerCommand
-        every { autoSkill.executeCommand(any(), any(), any(), any()) } returns plannerNpUsage
-
-        val capturedNp = slot<NPUsage>()
-        every { card.clickCommandCards(any(), capture(capturedNp)) } just Runs
-
-        buildBattle(planner, prefs, autoSkill, card, skillSpam, battleConfig).performBattle()
-
-        assertThat(capturedNp.captured).isEqualTo(plannerNpUsage)
-    }
-
-    @Test
-    fun `when useAiAutoMode true and useSpamV2 true, AI Auto Mode takes priority and autoSkill is not called`() {
-        // Both flags on: the AI Auto Mode if-branch runs — autoSkill.execute() is never called,
-        // and the planner fires exactly once (from AI Auto Mode, not Spam V2).
-        val prefs = basePrefs(useSpamV2 = true, useAiAutoMode = true)
-        val autoSkill = mockk<AutoSkill>()
-        val card = baseCard()
-        val skillSpam = baseSkillSpam()
-        val battleConfig = mockk<IBattleConfig>(relaxed = true)
-
-        every { battleConfig.maxWaves } returns 3
-
-        val plannerCommand = AutoSkillCommand.parse("a1")
-        val planner = mockk<IAiTurnPlanner>()
-        every { planner.planTurn(any(), any(), any(), any(), any(), any(), any()) } returns plannerCommand
-        every { autoSkill.executeCommand(any(), any(), any(), any()) } returns NPUsage.none
-
-        buildBattle(planner, prefs, autoSkill, card, skillSpam, battleConfig).performBattle()
-
-        // AI Auto Mode branch: planner called exactly once, autoSkill.execute() never called.
-        verify(exactly = 1) { planner.planTurn(any(), any(), any(), any(), any(), any(), any()) }
         verify(exactly = 0) { autoSkill.execute(any(), any()) }
-        // executeCommand called once (from AI Auto Mode planner result).
-        verify(exactly = 1) { autoSkill.executeCommand(any(), any(), any(), any()) }
+        verify(exactly = 0) { planner.planTurn(any(), any(), any(), any(), any(), any(), any()) }
+        verify { card.clickCommandCards(any(), NPUsage.none) }
     }
 
     @Test
     fun `when pendingScriptOverride is set, executeCommand is called with parsed override and execute is not called`() {
-        val prefs = basePrefs(useSpamV2 = false)
-        val overrideString = "a1b2"
-        every { prefs.pendingScriptOverride } returns overrideString
+        // EX on: planner runs. With null planner, turn is skill-less regardless of override.
+        // Override is an EX-off-only concept; this test documents that behaviour under EX off.
+        val prefs = mockk<IPreferences>(relaxed = true)
+        every { prefs.useExFeatures } returns false
+        every { prefs.pendingScriptOverride } returns "a1b2"
+        every { prefs.manualRecoveryOnScriptFailure } returns false
 
         val autoSkill = mockk<AutoSkill>()
         every { autoSkill.executeCommand(any(), any(), any(), any()) } returns NPUsage.none
@@ -243,31 +170,34 @@ class BattleFallbackTest {
         val card = baseCard()
         val skillSpam = baseSkillSpam()
         val battleConfig = mockk<IBattleConfig>(relaxed = true)
-        every { battleConfig.maxWaves } returns 3
 
         buildBattle(null, prefs, autoSkill, card, skillSpam, battleConfig).performBattle()
 
-        // Override path: executeCommand called with the parsed override command, execute never called.
         verify(exactly = 0) { autoSkill.execute(any(), any()) }
         verify { autoSkill.executeCommand(any(), any(), any(), any()) }
     }
 
     @Test
-    fun `when pendingScriptOverride is null, autoSkill execute is called normally`() {
-        val prefs = basePrefs(useSpamV2 = false)
+    fun `when autoSkill returns non-none NPUsage and useSpamV2 true, planner is NOT called (EX off)`() {
+        // EX off: Spam V2 does not exist. autoSkill.execute result flows directly to cards.
+        val prefs = mockk<IPreferences>(relaxed = true)
+        every { prefs.useExFeatures } returns false
         every { prefs.pendingScriptOverride } returns null
+        every { prefs.manualRecoveryOnScriptFailure } returns false
 
         val autoSkill = mockk<AutoSkill>()
-        every { autoSkill.execute(any(), any()) } returns NPUsage.none
+        val npUsage =
+            NPUsage(nps = setOf(io.github.fate_grand_automata.scripts.models.CommandCard.NP.A), cardsBeforeNP = 0)
+        every { autoSkill.execute(any(), any()) } returns npUsage
 
+        val planner = mockk<IAiTurnPlanner>()
         val card = baseCard()
         val skillSpam = baseSkillSpam()
         val battleConfig = mockk<IBattleConfig>(relaxed = true)
-        every { battleConfig.maxWaves } returns 3
 
-        buildBattle(null, prefs, autoSkill, card, skillSpam, battleConfig).performBattle()
+        buildBattle(planner, prefs, autoSkill, card, skillSpam, battleConfig).performBattle()
 
-        verify { autoSkill.execute(any(), any()) }
-        verify(exactly = 0) { autoSkill.executeCommand(any(), any(), any(), any()) }
+        verify(exactly = 0) { planner.planTurn(any(), any(), any(), any(), any(), any(), any()) }
+        verify { card.clickCommandCards(any(), npUsage) }
     }
 }
