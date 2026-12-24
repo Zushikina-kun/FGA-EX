@@ -208,54 +208,72 @@ class Card @Inject constructor(
             return
         }
 
-        val npsToTap = if (prefs.useExFeatures) {
-            orderNpsForOvercharge(
-                allNps = allNps,
-                dpsNpLast = battleConfig.dpsNpLast,
-                useServantPriority = battleConfig.useServantPriority,
-                servantPriority = battleConfig.servantPriority,
-                deployed = servantTracker.deployed,
-                waveIndex = state.stage,
+        // ── UPSTREAM ORIGINAL path (EX features off) ─────────────────────────────────────
+        // Identical to upstream FGA. pickCards returns 5 items sorted by priority;
+        // take(3) is the safety cap; drop(cardsBeforeNP) gives the after-NP face cards.
+        // ApplyBraveChains sizes the list correctly because it receives the same npUsage
+        // used to determine NP slots, so the two counts are always consistent.
+        if (!prefs.useExFeatures) {
+            val pickedCards = pickCards(cards, npUsage).take(3)
+
+            if (npUsage.cardsBeforeNP > 0) {
+                pickedCards.take(npUsage.cardsBeforeNP)
+                    .also { messages.log(ScriptLog.ClickingCards(it)) }
+                    .forEach { caster.use(it) }
+            }
+
+            if (allNps.isNotEmpty()) {
+                allNps
+                    .also { messages.log(ScriptLog.ClickingNPs(it)) }
+                    .forEach { caster.use(it) }
+            }
+
+            pickedCards.drop(npUsage.cardsBeforeNP)
+                .also { messages.log(ScriptLog.ClickingCards(it)) }
+                .forEach { caster.use(it) }
+
+            messages.log(
+                ScriptLog.TurnComplete(
+                    npCount = allNps.size,
+                    faceCardCount = pickedCards.size,
+                ),
             )
-        } else {
-            allNps.toList()
+            return
         }
+        // ── END UPSTREAM ORIGINAL ─────────────────────────────────────────────────────────
 
-        // Face cards needed = 3 minus how many NP slots are actually being used.
-        // This is what determines how many cards we must tap — not cardsBeforeNP alone.
-        // cardsBeforeNP controls ordering (how many face cards fire before NPs), but the
-        // total face card count must fill whatever slots the NPs don't occupy.
+        // EX features path: dpsNpLast reordering + faceCardsNeeded + pad-to-3.
+        val npsToTap = orderNpsForOvercharge(
+            allNps = allNps,
+            dpsNpLast = battleConfig.dpsNpLast,
+            useServantPriority = battleConfig.useServantPriority,
+            servantPriority = battleConfig.servantPriority,
+            deployed = servantTracker.deployed,
+            waveIndex = state.stage,
+        )
+
         val faceCardsNeeded = (3 - npsToTap.size).coerceAtLeast(0)
+        val pickedCards = pickCards(cards, npUsage).take(faceCardsNeeded)
 
-        // pickCards is called with the original npUsage so its internal chain/brave logic
-        // stays consistent with what the user configured. We then cap to faceCardsNeeded.
-        val pickedCards = pickCards(cards, npUsage)
-            .take(faceCardsNeeded)
-
-        // Step 1: face cards before NP (up to cardsBeforeNP, but no more than we picked).
         val cardsBeforeNp = pickedCards.take(npUsage.cardsBeforeNP)
         if (cardsBeforeNp.isNotEmpty()) {
             messages.log(ScriptLog.ClickingCards(cardsBeforeNp))
             cardsBeforeNp.forEach { caster.use(it) }
         }
 
-        // Step 2: all commanded NPs — tap unconditionally, same as upstream.
-        // The preset config is authoritative; we do not filter by gauge detection here.
         if (npsToTap.isNotEmpty()) {
             messages.log(ScriptLog.ClickingNPs(npsToTap))
             npsToTap.forEach { caster.use(it) }
         }
 
-        // Step 3: remaining face cards after NP.
         val cardsAfterNp = pickedCards.drop(npUsage.cardsBeforeNP)
         if (cardsAfterNp.isNotEmpty()) {
             messages.log(ScriptLog.ClickingCards(cardsAfterNp))
             cardsAfterNp.forEach { caster.use(it) }
         }
 
-        // Pad-to-3 safety net: if total taps are still under 3 (e.g. pickCards returned
-        // fewer than faceCardsNeeded because cards list was short), pull spares from the
-        // full available hand so the game always receives a complete 3-card selection.
+        // Pad-to-3: last-resort safety net when the EX path somehow produces fewer than
+        // 3 total taps. Never fires in the upstream-off path.
         val tappedFaceCards = cardsBeforeNp + cardsAfterNp
         val totalTaps = npsToTap.size + tappedFaceCards.size
         if (totalTaps < 3) {
