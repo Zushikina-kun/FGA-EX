@@ -1,7 +1,6 @@
 package io.github.fate_grand_automata.scripts.modules
 
 import io.github.fate_grand_automata.scripts.AiTurnPlannerHolder
-import io.github.fate_grand_automata.scripts.IAiSkillAdvisor
 import io.github.fate_grand_automata.scripts.IFgoAutomataApi
 import io.github.fate_grand_automata.scripts.Images
 import io.github.fate_grand_automata.scripts.ScriptLog
@@ -34,16 +33,12 @@ class Battle @Inject constructor(
     private val shuffleChecker: ShuffleChecker,
     private val stageTracker: StageTracker,
     private val autoChooseTarget: AutoChooseTarget,
-    private val aiSkillAdvisor: IAiSkillAdvisor,
     private val aiTurnPlannerHolder: AiTurnPlannerHolder,
     private val skillCooldownTracker: SkillCooldownTracker,
     private val npGaugeTracker: NpGaugeTracker,
 ) : IFgoAutomataApi by api {
     /** Consecutive turns the AI Auto Mode planner returned null; reset on the first success. */
     private var aiPlannerNullStreak = 0
-
-    /** Consecutive Spam V2 turns where the planner returned null; reset on first success. */
-    private var spamV2PlannerNullStreak = 0
 
     /**
      * Parsed [AutoSkillCommand] for a pending support-override script, or null when no override
@@ -84,9 +79,6 @@ class Battle @Inject constructor(
 
         // Clear per-turn records for the new run.
         _turnRecords.clear()
-
-        // Reset Spam V2 planner null streak for the new run.
-        spamV2PlannerNullStreak = 0
 
         // Don't increment no. of runs if we're just clicking on quest again and again
         // This can happen due to lags introduced during some events
@@ -328,9 +320,11 @@ class Battle @Inject constructor(
         locations.attack.backClick.click()
 
         caster.castMasterSkill(Skill.Master.C)
-        // The shuffle consumes master skill C: record the cast so the availability list that the
-        // AI prompt paths use stays accurate for the rest of the run.
-        skillCooldownTracker.recordSkillUsed(Skill.Master.C.autoSkillCode)
+        // Record the cast so the AI cooldown tracker stays accurate — EX-on only,
+        // since the tracker is never read when EX features are off.
+        if (prefs.useExFeatures) {
+            skillCooldownTracker.recordSkillUsed(Skill.Master.C.autoSkillCode)
+        }
         state.shuffled = true
 
         return clickAttack()
@@ -338,11 +332,16 @@ class Battle @Inject constructor(
 
     private fun onTurnStarted() = useSameSnapIn {
         // One monotonic index step per battle turn keeps cooldown math independent of how the
-        // stage/turn counters jump across wave boundaries.
-        skillCooldownTracker.nextTurn()
+        // stage/turn counters jump across wave boundaries. EX-only feature; harmless when off.
+        if (prefs.useExFeatures) {
+            skillCooldownTracker.nextTurn()
+        }
 
         stageTracker.checkCurrentStage()
 
+        // nextTurnWithOffset is an EX addition (start-wave/start-turn seeding). When
+        // startWave=0 and startTurn=0 (the defaults), it behaves identically to upstream's
+        // nextTurn(). The divergence only matters when non-zero offsets are configured.
         state.nextTurnWithOffset()
 
         if (battleConfig.autoChooseTarget) {

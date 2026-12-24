@@ -80,7 +80,6 @@ class AiTurnPlannerTest {
             mockk<ShuffleChecker>(relaxed = true),
             mockk<StageTracker>(relaxed = true),
             mockk<AutoChooseTarget>(relaxed = true),
-            mockk(relaxed = true),
             AiTurnPlannerHolder(planner),
             skillCooldownTracker,
             mockk(relaxed = true), // npGaugeTracker
@@ -274,7 +273,6 @@ class AiTurnPlannerTest {
             mockk<ShuffleChecker>(relaxed = true),
             mockk<StageTracker>(relaxed = true),
             mockk<AutoChooseTarget>(relaxed = true),
-            mockk(relaxed = true),
             AiTurnPlannerHolder(planner),
             SkillCooldownTracker(),
             mockk(relaxed = true), // npGaugeTracker
@@ -347,7 +345,6 @@ class AiTurnPlannerTest {
             mockk<ShuffleChecker>(relaxed = true),
             mockk<StageTracker>(relaxed = true),
             mockk<AutoChooseTarget>(relaxed = true),
-            mockk(relaxed = true),
             AiTurnPlannerHolder(planner),
             SkillCooldownTracker(),
             mockk(relaxed = true), // npGaugeTracker

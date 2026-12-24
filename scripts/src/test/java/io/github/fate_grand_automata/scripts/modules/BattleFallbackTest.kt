@@ -1,7 +1,6 @@
 package io.github.fate_grand_automata.scripts.modules
 
 import io.github.fate_grand_automata.scripts.AiTurnPlannerHolder
-import io.github.fate_grand_automata.scripts.IAiSkillAdvisor
 import io.github.fate_grand_automata.scripts.IFgoAutomataApi
 import io.github.fate_grand_automata.scripts.IImageLoader
 import io.github.fate_grand_automata.scripts.IScriptMessages
@@ -42,7 +41,6 @@ class BattleFallbackTest {
     private val shuffleChecker = mockk<ShuffleChecker>(relaxed = true)
     private val stageTracker = mockk<StageTracker>(relaxed = true)
     private val autoChooseTarget = mockk<AutoChooseTarget>(relaxed = true)
-    private val advisor = mockk<IAiSkillAdvisor>(relaxed = true)
     private val skillCooldownTracker = SkillCooldownTracker()
     private val noAiTurnPlanner = AiTurnPlannerHolder(null)
 
@@ -60,7 +58,7 @@ class BattleFallbackTest {
 
         return Battle(
             api, servantTracker, state, battleConfig, autoSkill, caster, card,
-            skillSpam, shuffleChecker, stageTracker, autoChooseTarget, advisor,
+            skillSpam, shuffleChecker, stageTracker, autoChooseTarget,
             noAiTurnPlanner, skillCooldownTracker,
             mockk(relaxed = true), // npGaugeTracker
         )

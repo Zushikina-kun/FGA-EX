@@ -65,7 +65,6 @@ class BattleFallbackTest {
             mockk<ShuffleChecker>(relaxed = true),
             mockk<StageTracker>(relaxed = true),
             mockk<AutoChooseTarget>(relaxed = true),
-            mockk(relaxed = true),
             AiTurnPlannerHolder(planner),
             SkillCooldownTracker(),
             mockk(relaxed = true),
@@ -110,7 +109,7 @@ class BattleFallbackTest {
     // ── EX ON: AI planner owns the turn ──────────────────────────────────────────────────
 
     @Test
-    fun `when autoSkill returns non-none NPUsage and useSpamV2 true, planner is NOT called`() {
+    fun `EX on — planner runs the turn, autoSkill execute is never called`() {
         // EX on: planner owns the whole turn — autoSkill and Spam V2 are irrelevant.
         // This test verifies the planner path runs and autoSkill.execute is never consulted.
         val prefs = mockk<IPreferences>(relaxed = true)
@@ -134,7 +133,7 @@ class BattleFallbackTest {
     }
 
     @Test
-    fun `when useSpamV2 false, planner is NOT called even when autoSkill returns NPUsage none`() {
+    fun `EX on — no planner configured, turn is skill-less, preset never runs`() {
         // EX on: the planner is the only path; Spam V2 no longer exists in the EX path.
         // With no planner, turn is skill-less.
         val prefs = mockk<IPreferences>(relaxed = true)
@@ -178,7 +177,7 @@ class BattleFallbackTest {
     }
 
     @Test
-    fun `when autoSkill returns non-none NPUsage and useSpamV2 true, planner is NOT called (EX off)`() {
+    fun `EX off — autoSkill result flows to cards, planner never consulted`() {
         // EX off: Spam V2 does not exist. autoSkill.execute result flows directly to cards.
         val prefs = mockk<IPreferences>(relaxed = true)
         every { prefs.useExFeatures } returns false
