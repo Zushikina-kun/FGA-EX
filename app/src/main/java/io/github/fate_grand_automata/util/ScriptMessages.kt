@@ -15,8 +15,6 @@ import io.github.fate_grand_automata.scripts.ScriptLog
 import io.github.fate_grand_automata.scripts.ScriptNotify
 import io.github.fate_grand_automata.scripts.prefs.IPreferences
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.runBlocking
-import kotlinx.coroutines.withContext
 import timber.log.Timber
 import javax.inject.Inject
 import kotlin.time.DurationUnit
@@ -192,14 +190,10 @@ class ScriptMessages @Inject constructor(
         }
 
         is ScriptNotify.ManualRecoveryNeeded -> {
-            runBlocking {
-                withContext(scope.coroutineContext) {
-                    messageBox.show(
-                        title = context.getString(R.string.manual_recovery_title),
-                        message = action.description,
-                    )
-                }
-            }
+            // Silent: show a non-blocking toast and let the script keep running.
+            // A blocking dialog would halt the entire farming session waiting for
+            // manual input, which is exactly what the user does not want.
+            toast(action.description)
         }
 
         ScriptNotify.ExFeaturesNoLlmKey -> {
