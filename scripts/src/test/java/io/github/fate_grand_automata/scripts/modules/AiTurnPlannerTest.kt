@@ -88,6 +88,7 @@ class AiTurnPlannerTest {
     }
 
     private fun expectAiTurnFlow(prefs: IPreferences, autoSkill: AutoSkill, card: Card, skillSpam: SkillSpam) {
+        every { prefs.useExFeatures } returns true
         every { prefs.useAiAutoMode } returns true
         every { prefs.useAiSkillFallback } returns false
         every { autoSkill.execute(any(), any()) } returns NPUsage.none
@@ -152,6 +153,7 @@ class AiTurnPlannerTest {
         val battleConfig = mockk<IBattleConfig>(relaxed = true)
 
         every { battleConfig.shuffleCardsWave } returns -1
+        every { prefs.useExFeatures } returns true
         every { prefs.useAiAutoMode } returns true
         every { prefs.useAiSkillFallback } returns false
         every { autoSkill.execute(any(), any()) } returns NPUsage.none
@@ -227,6 +229,7 @@ class AiTurnPlannerTest {
         val skillSpam = mockk<SkillSpam>()
         val battleConfig = mockk<IBattleConfig>(relaxed = true)
 
+        every { prefs.useExFeatures } returns true
         every { prefs.useAiAutoMode } returns true
         every { prefs.useAiSkillFallback } returns false
         // A single-wave quest makes wave 0 the final wave
@@ -314,6 +317,7 @@ class AiTurnPlannerTest {
         every { api.messages } returns messages
         every { api.images } returns mockk<IImageLoader>(relaxed = true)
         every { api.locations } returns mockk<Locations>(relaxed = true)
+        every { prefs.useExFeatures } returns true
         every { prefs.useAiAutoMode } returns true
         every { prefs.useAiSkillFallback } returns false
         every { prefs.waitBeforeTurn } returns Duration.ZERO

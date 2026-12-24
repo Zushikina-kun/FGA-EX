@@ -75,6 +75,26 @@ class Card @Inject constructor(
             default
         }
 
+        // When EX features are off, run the upstream ApplyBraveChains path only —
+        // no AI card picker, no chain priority overrides.
+        if (!prefs.useExFeatures) {
+            val cardsOrderedByPriority = priority.sort(
+                cards,
+                state.stage,
+                useServantPriority = battleConfig.useServantPriority.inCurrentWave(false),
+            )
+            val braveChains = battleConfig.braveChains.inCurrentWave(BraveChainEnum.None)
+                .let { if (it == BraveChainEnum.Always) BraveChainEnum.WithNP else it }
+            return ApplyBraveChains.pick(
+                cards = cardsOrderedByPriority,
+                npUsage = npUsage,
+                braveChains = braveChains,
+                rearrange = battleConfig.rearrangeCards.inCurrentWave(false),
+            ).map { it.card }
+        }
+
+        // --- EX features path ---
+
         // EX addition: AI card picker as optional override for cardsOrderedByPriority.
         // When it succeeds, returns aiChosen + remaining (same 5-item contract as ApplyBraveChains).
         // When it fails or is off, falls through to priority.sort() exactly as upstream.
@@ -169,14 +189,18 @@ class Card @Inject constructor(
 
         // G1: when all 3 slots are filled by NPs, skip face card read entirely.
         if (npUsage.cardsBeforeNP == 0 && allNps.size >= 3) {
-            val npsToTap = orderNpsForOvercharge(
-                allNps = allNps,
-                dpsNpLast = battleConfig.dpsNpLast,
-                useServantPriority = battleConfig.useServantPriority,
-                servantPriority = battleConfig.servantPriority,
-                deployed = servantTracker.deployed,
-                waveIndex = state.stage,
-            )
+            val npsToTap = if (prefs.useExFeatures) {
+                orderNpsForOvercharge(
+                    allNps = allNps,
+                    dpsNpLast = battleConfig.dpsNpLast,
+                    useServantPriority = battleConfig.useServantPriority,
+                    servantPriority = battleConfig.servantPriority,
+                    deployed = servantTracker.deployed,
+                    waveIndex = state.stage,
+                )
+            } else {
+                allNps.toList()
+            }
             val tapped = npsToTap.take(3)
             messages.log(ScriptLog.ClickingNPs(tapped))
             tapped.forEach { caster.use(it) }
@@ -184,14 +208,18 @@ class Card @Inject constructor(
             return
         }
 
-        val npsToTap = orderNpsForOvercharge(
-            allNps = allNps,
-            dpsNpLast = battleConfig.dpsNpLast,
-            useServantPriority = battleConfig.useServantPriority,
-            servantPriority = battleConfig.servantPriority,
-            deployed = servantTracker.deployed,
-            waveIndex = state.stage,
-        )
+        val npsToTap = if (prefs.useExFeatures) {
+            orderNpsForOvercharge(
+                allNps = allNps,
+                dpsNpLast = battleConfig.dpsNpLast,
+                useServantPriority = battleConfig.useServantPriority,
+                servantPriority = battleConfig.servantPriority,
+                deployed = servantTracker.deployed,
+                waveIndex = state.stage,
+            )
+        } else {
+            allNps.toList()
+        }
 
         // Face cards needed = 3 minus how many NP slots are actually being used.
         // This is what determines how many cards we must tap — not cardsBeforeNP alone.

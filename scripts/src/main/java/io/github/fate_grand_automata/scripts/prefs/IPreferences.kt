@@ -70,6 +70,14 @@ interface IPreferences {
     /** Stuck-screen watchdog: unmatched main-loop iterations before recovery is attempted. */
     val stuckDetectionThreshold: Int
 
+    /**
+     * Master toggle for all EX/AI features. When false (the default), Battle and Card run
+     * the exact upstream FGA code paths — no AI, no cooldown tracking, no NP gauge reads,
+     * no chain priority overrides, no dpsNpLast reordering. When true, all EX features are
+     * active as configured by their individual settings.
+     */
+    val useExFeatures: Boolean
+
     val useAiSkillFallback: Boolean
 
     val useAiAutoMode: Boolean

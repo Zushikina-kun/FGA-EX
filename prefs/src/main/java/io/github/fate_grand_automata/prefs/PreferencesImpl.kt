@@ -125,6 +125,8 @@ class PreferencesImpl @Inject constructor(val prefs: PrefsCore, private val comp
 
     override val stuckDetectionThreshold: Int get() = prefs.stuckDetectionThreshold.get()
 
+    override val useExFeatures: Boolean get() = prefs.useExFeatures.get()
+
     override val useAiSkillFallback: Boolean get() = prefs.useAiSkillFallback.get()
 
     override val useAiAutoMode: Boolean get() = prefs.useAiAutoMode.get()

@@ -166,6 +166,21 @@ class Battle @Inject constructor(
 
         servantTracker.beginTurn()
 
+        // When EX features are off, run the upstream FGA battle path: plain autoSkill.execute,
+        // no AI, no cooldown tracking, no NP gauge reads, no turn record collection.
+        if (!prefs.useExFeatures) {
+            val npUsage = autoSkill.execute(state.stage, state.turn)
+            skillSpam.spamSkills()
+            val cards = clickAttack()
+                .takeUnless { shouldShuffle(it, npUsage) }
+                ?: shuffleCards()
+            card.clickCommandCards(cards, npUsage)
+            0.5.seconds.wait()
+            return
+        }
+
+        // --- EX features path (useExFeatures == true) ---
+
         // Field-slot name -> enriched NP description (e.g. "Arjuna Alter (BusterNP)").
         // Keys are "A"/"B"/"C" = current field positions (3 on-field servants).
         // Used by the AI skill advisor for per-slot context.

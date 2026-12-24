@@ -167,6 +167,14 @@ fun SettingsEntries.battleGroup(vm: SettingsViewModel) {
     }
 
     item {
+        prefs.useExFeatures.SwitchPreference(
+            title = stringResource(R.string.p_use_ex_features),
+            summary = stringResource(R.string.p_use_ex_features_summary),
+            icon = icon(Icons.Default.TouchApp),
+        )
+    }
+
+    item {
         prefs.manualRecoveryOnScriptFailure.SwitchPreference(
             title = stringResource(R.string.p_manual_recovery_on_script_failure),
             summary = stringResource(R.string.p_manual_recovery_on_script_failure_summary),

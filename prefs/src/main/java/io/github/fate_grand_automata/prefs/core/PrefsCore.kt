@@ -96,6 +96,8 @@ class PrefsCore @Inject constructor(maker: PrefMaker, @param:ApplicationContext 
     val enableStuckDetection = maker.bool("enable_stuck_detection", true)
     val stuckDetectionThreshold = maker.int("stuck_detection_threshold", 10)
 
+    val useExFeatures = maker.bool("use_ex_features", false)
+
     val useAiSkillFallback = maker.bool("use_ai_skill_fallback")
 
     val useAiAutoMode = maker.bool("use_ai_auto_mode", false)

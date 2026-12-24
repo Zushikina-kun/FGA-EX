@@ -728,6 +728,10 @@ If your FGO version isn't recognized or runs inside an app cloner, select your s
     <string name="p_manual_recovery_on_script_failure_summary">Show a dialog and pause the script when an unexpected battle state is detected, so you can recover manually before continuing.</string>
     <string name="manual_recovery_title">Manual Recovery Needed</string>
 
+    <!-- EX Features master toggle -->
+    <string name="p_use_ex_features">EX Features</string>
+    <string name="p_use_ex_features_summary">Enable AI card picker, AI Auto Mode, Spam V2, AI skill advisor, skill cooldown tracking, NP gauge reads, DPS NP Last, and chain priority overrides. Off by default — the app behaves like stock FGA.</string>
+
     <!-- AI Skill Fallback -->
     <string name="p_use_ai_skill_fallback">AI Skill Fallback</string>
     <string name="p_use_ai_skill_fallback_summary">When AutoSkill fails, ask AI to suggest a recovery command for the current turn instead of stopping</string>

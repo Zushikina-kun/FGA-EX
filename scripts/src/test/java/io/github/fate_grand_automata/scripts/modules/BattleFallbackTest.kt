@@ -66,6 +66,8 @@ class BattleFallbackTest {
         every { prefs.waitBeforeCards } returns Duration.ZERO
         // Relaxed mock returns "" for String? properties; pin to null so the override path is not taken.
         every { prefs.pendingScriptOverride } returns null
+        // EX tests exercise EX features; enable the master toggle so the EX code path runs.
+        every { prefs.useExFeatures } returns true
 
         Battle(
             api,

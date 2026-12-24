@@ -76,6 +76,7 @@ class BattleFallbackTest {
 
     private fun basePrefs(useSpamV2: Boolean, useAiAutoMode: Boolean = false): IPreferences {
         val prefs = mockk<IPreferences>(relaxed = true)
+        every { prefs.useExFeatures } returns true
         every { prefs.useAiAutoMode } returns useAiAutoMode
         every { prefs.useSpamV2 } returns useSpamV2
         every { prefs.useAiSkillFallback } returns false
