@@ -1,5 +1,19 @@
 # FGA-EX Changelog
 
+## v3094-ex.7.4
+- **NP gauge calibration logging**: every EX-on turn now logs gauge readings to logcat at WARNING level (`NP gauge: A=75%, B=100%, C=null`). Filter logcat by `NP gauge` to verify whether the `npGaugeRegionA/B/C` coordinates are hitting the right pixels on your device. `null` means unreadable; all-null every turn means coordinates need adjustment for your screen.
+
+## v3094-ex.7.3
+- **Removed last mid-run blocking dialog**: `ScriptNotify.ManualRecoveryNeeded` previously showed a `messageBox.show()` dialog that froze the script thread until the user tapped OK. Now shows a non-blocking toast instead — the farming loop never pauses for manual input. The app recovers silently and keeps farming on its own.
+- `manualRecoveryOnScriptFailure` already defaulted to `false` (silent recovery was already the default in `Battle.kt`). This removes the only remaining mid-run interruption.
+
+## v3094-ex.7.2
+- **Battle history promoted to always-on**: `_turnRecords` collection now runs in both EX-off and EX-on paths. EX-off runs also emit turn records to the history log (`skillsUsed` will be empty in EX-off records — accurate).
+- **DPS NP Last promoted to always-on**: `orderNpsForOvercharge` is now guarded by `battleConfig.dpsNpLast` instead of `useExFeatures`. When `dpsNpLast=false` (the default) it is a no-op. When enabled it works regardless of EX toggle.
+- **LLM per-turn time budget**: `LlmClient.complete()` now accepts a `timeoutMs` parameter. `AiTurnPlanner` uses 5 000 ms, `AiCardPicker` uses 3 000 ms. The script thread can no longer be blocked for more than 5 seconds per turn regardless of how many LLM providers are tried. Per-provider `readTimeout` reduced from 60 s to 10 s.
+- **EX no-key warning**: when EX Features is on but no LLM key is configured, a one-shot toast fires on the first turn of the run explaining that AI will not run.
+- **Repeating AI-unavailable notification**: the `AiPlannerUnavailable` notify now fires at streak length 3 and repeats every 10 consecutive null-plan turns instead of firing only once.
+
 ## v3094-ex.7.1
 - **Audit fixes**: removed `aiSkillAdvisor` from `Battle`'s constructor (injected but never called — dead Hilt binding); removed `spamV2PlannerNullStreak` dead field; guarded `skillCooldownTracker.nextTurn()` and `recordSkillUsed()` in `shuffleCards()` with `useExFeatures` so the EX-off path has zero EX-only side-effects; renamed stale Spam V2 test method names.
 
