@@ -124,6 +124,16 @@ class ScriptMessages @Inject constructor(
         is ScriptLog.TurnComplete -> {
             Timber.w("Turn complete: ${item.npCount} NP(s) + ${item.faceCardCount} face card(s) tapped")
         }
+
+        is ScriptLog.NpGaugeReading -> {
+            // Warning level so it shows in release builds. Filter logcat by "FGA-EX" to find these.
+            // Format: "NP gauge: A=75%, B=100%, C=null" — null means unreadable (wrong coords or servant not deployed).
+            // If all three are null every turn, the gauge region coordinates need recalibration for your device.
+            val reading = item.gauges.entries.joinToString(", ") { (slot, pct) ->
+                "$slot=${if (pct != null) "$pct%" else "null"}"
+            }
+            Timber.w("NP gauge: $reading")
+        }
     }
 
     override fun notify(action: ScriptNotify) = when (action) {

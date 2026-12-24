@@ -226,6 +226,9 @@ class Battle @Inject constructor(
                 battleConfig.enrichNpDescription(fieldSlot.name, servantTracker.getNpCardType(teamSlot).name)
         }
         val npGauges = npGaugeTracker.readAll()
+        // Log gauge readings every turn so coordinate accuracy can be verified in logcat.
+        // Filter by tag "FGA-EX" and look for "NP gauge:" lines. Values 0-100; null = unreadable.
+        messages.log(ScriptLog.NpGaugeReading(npGauges))
         val npTypes = servantNpTypes
         val cooldownTurn = skillCooldownTracker.currentTurn
         val availableTokens = skillCooldownTracker.availableTokens()

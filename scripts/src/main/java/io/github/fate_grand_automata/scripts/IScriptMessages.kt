@@ -75,6 +75,18 @@ sealed class ScriptLog {
      * @param faceCardCount Number of face cards tapped this turn.
      */
     class TurnComplete(val npCount: Int, val faceCardCount: Int) : ScriptLog()
+
+    /**
+     * NP gauge readings taken at the start of an EX-on turn.
+     * Logged to logcat so coordinate accuracy can be verified per device.
+     * A null value means the region was unreadable (servant not deployed,
+     * region outside screen bounds, or coordinates need adjustment).
+     *
+     * To verify: open logcat, filter by tag "FGA-EX", look for "NP gauge:" lines.
+     * Values should range 0–100 and climb as gauges charge each wave.
+     * If all three are null every turn, the coordinates need recalibration.
+     */
+    class NpGaugeReading(val gauges: Map<String, Int?>) : ScriptLog()
 }
 
 interface IScriptMessages {
