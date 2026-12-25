@@ -1,6 +1,13 @@
 # FGA-EX Changelog
 
-## v3094-ex.7.4
+## v3094-ex.7.6
+- **Fix**: NP gauge check in `spamNps` was incorrectly running on the EX-off path, potentially silencing spam NPs for users with spam configured but EX Features off. Gauge check is now gated behind `useExFeatures` — EX-off spam fires unconditionally (stock FGA behavior), EX-on spam is gauge-gated.
+
+## v3094-ex.7.5
+- **Primary freeze fix (EX-on)**: AI planner NPs are now filtered by gauge after `clickAttack()`. Any NP token for a servant whose gauge reads below 100% is dropped before `clickCommandCards` sees it. When gauge is unreadable (null), the NP is allowed through. This breaks the freeze chain: the game can no longer be left waiting for card selections that FGA already counted as tapped.
+- **Spam NP gauge gate (EX-on)**: `spamNps` now checks `NpGaugeTracker.readGauge()` before firing a spam NP. Same null-allows-through policy as above.
+- **Turn-of-wave gate for spam**: `SkillSpamConfig` and `NpSpamConfig` now have an optional `turns: Set<Int>` field (default empty = all turns). Set `turns = setOf(1)` to fire a spam skill only on turn 1 of each wave. Backward-compatible default.
+- **NP gauge reads moved post-attack**: `npGaugeTracker.readAll()` now runs after `clickAttack()` returns (card screen is visible) instead of before the Attack button tap. The gauge bars are only visible on the card screen, so readings are now both more accurate and taken at the right moment. Removes ~60 image operations from before the Attack tap.
 - **NP gauge calibration logging**: every EX-on turn now logs gauge readings to logcat at WARNING level (`NP gauge: A=75%, B=100%, C=null`). Filter logcat by `NP gauge` to verify whether the `npGaugeRegionA/B/C` coordinates are hitting the right pixels on your device. `null` means unreadable; all-null every turn means coordinates need adjustment for your screen.
 
 ## v3094-ex.7.3
