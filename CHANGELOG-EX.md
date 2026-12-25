@@ -1,14 +1,23 @@
 # FGA-EX Changelog
 
+## v3094-ex.7.8
+- **Chain priority audit — cleared as stall cause**: every chain picker (`ApplyBraveChains`, `AttackPriorityHandler`, all chain handlers) returns full-hand orderings or falls back to the full hand; none can return a short list, and the branch is unreachable with EX Features off. The fork's stunned-card fixes and new chain modes only reorder faces — they cannot change tap counts.
+- **EX-on tap budget fixed (real stall cause)**: face taps were sized as `3 − NP taps`, assuming every NP tap selects. An uncharged spam NP is ignored by the game, leaving the card screen short of 3 selections — exactly the "wave 3 turn 4, no NP cards" stall. The EX path now mirrors upstream's tap shape: `take(3)` face cards plus the full after-NP tail, so extra taps after the 3rd selection (ignored by the game) always cover any NP tap the game rejects.
+- **G1 fast path removed**: the 3-NP shortcut tapped only NPs and zero face cards, making the above stall deterministic whenever any of the three NPs was unselectable. 3-NP turns now flow through the same over-tapping path.
+- **Pad-to-3 widened**: when priority-derived spares run short (Unknown-type/stunned cards are dropped from priority scoring), the pad falls back to the raw parsed hand in click order — an unknown-type card still selects when tapped.
+- **EX-on silent recovery**: the whole EX-on turn body now runs under the same recover-and-continue net as EX-off — unexpected exceptions log `AutoRecovered` and the turn is abandoned for the main loop to recover from, instead of surfacing the blocking BattleExit dialog. Stop/pause/battle-exit signals still propagate.
+- Cleaned 7.7 residues: unused `CommandCard` import, unused `NpGaugeTracker` constructor parameter in `Card`.
+
+## v3094-ex.7.7
+- **Reverted the 7.5 gauge gating after a user-reported card-screen stall** (wave 3 turn 4): gauge reads had been moved after the Attack tap, but the NP gauge bars only render on the battle screen — readings taken on the card screen were garbage pixel data, and `filterUnchargedNps` used them to silently drop charged NPs, stranding the card selection. Reads are back before the Attack tap and are used only for AI prompt context and the `NP gauge:` logcat line. Gauge readings stay read-only until coordinates are verified per device.
+
 ## v3094-ex.7.6
-- **Fix**: NP gauge check in `spamNps` was incorrectly running on the EX-off path, potentially silencing spam NPs for users with spam configured but EX Features off. Gauge check is now gated behind `useExFeatures` — EX-off spam fires unconditionally (stock FGA behavior), EX-on spam is gauge-gated.
+- **Fix** (superseded by 7.7): NP gauge check in `spamNps` was running on the EX-off path; it was re-gated behind `useExFeatures`. The entire gauge gate was removed in 7.7.
 
 ## v3094-ex.7.5
-- **Primary freeze fix (EX-on)**: AI planner NPs are now filtered by gauge after `clickAttack()`. Any NP token for a servant whose gauge reads below 100% is dropped before `clickCommandCards` sees it. When gauge is unreadable (null), the NP is allowed through. This breaks the freeze chain: the game can no longer be left waiting for card selections that FGA already counted as tapped.
-- **Spam NP gauge gate (EX-on)**: `spamNps` now checks `NpGaugeTracker.readGauge()` before firing a spam NP. Same null-allows-through policy as above.
-- **Turn-of-wave gate for spam**: `SkillSpamConfig` and `NpSpamConfig` now have an optional `turns: Set<Int>` field (default empty = all turns). Set `turns = setOf(1)` to fire a spam skill only on turn 1 of each wave. Backward-compatible default.
-- **NP gauge reads moved post-attack**: `npGaugeTracker.readAll()` now runs after `clickAttack()` returns (card screen is visible) instead of before the Attack button tap. The gauge bars are only visible on the card screen, so readings are now both more accurate and taken at the right moment. Removes ~60 image operations from before the Attack tap.
-- **NP gauge calibration logging**: every EX-on turn now logs gauge readings to logcat at WARNING level (`NP gauge: A=75%, B=100%, C=null`). Filter logcat by `NP gauge` to verify whether the `npGaugeRegionA/B/C` coordinates are hitting the right pixels on your device. `null` means unreadable; all-null every turn means coordinates need adjustment for your screen.
+- *(Superseded by 7.7 — kept for history.)* Gauge-based NP filtering (`filterUnchargedNps` on AI-planner NPs and spam NPs) and post-Attack gauge reads shipped here and were reverted in 7.7 after causing card-screen stalls from garbage readings.
+- **Turn-of-wave gate for spam** (kept): `SkillSpamConfig` and `NpSpamConfig` gained an optional `turns: Set<Int>` field (default empty = all turns). Set `turns = setOf(1)` to fire a spam skill only on turn 1 of each wave.
+- **NP gauge calibration logging** (kept): every EX-on turn logs gauge readings to logcat at WARNING level (`NP gauge: A=75%, B=100%, C=null`). Filter logcat by `NP gauge` to verify the `npGaugeRegionA/B/C` coordinates on your device.
 
 ## v3094-ex.7.3
 - **Removed last mid-run blocking dialog**: `ScriptNotify.ManualRecoveryNeeded` previously showed a `messageBox.show()` dialog that froze the script thread until the user tapped OK. Now shows a non-blocking toast instead — the farming loop never pauses for manual input. The app recovers silently and keeps farming on its own.
