@@ -48,9 +48,12 @@ class Card @Inject constructor(
                         (state.stage + 1) in npSpamConfig.waves &&
                         (npSpamConfig.turns.isEmpty() || (state.turn + 1) in npSpamConfig.turns)
                     ) {
-                        // Gauge gate: null = unreadable → allow; non-null < threshold → skip.
-                        val gauge = npGaugeTracker.readGauge(servantSlot)
-                        if (gauge != null && gauge < NP_GAUGE_FIRE_THRESHOLD) return@mapNotNull null
+                        // Gauge gate: EX-on only — in EX-off mode spam NPs fire unconditionally,
+                        // matching stock FGA behavior. null = unreadable → allow; < threshold → skip.
+                        if (prefs.useExFeatures) {
+                            val gauge = npGaugeTracker.readGauge(servantSlot)
+                            if (gauge != null && gauge < NP_GAUGE_FIRE_THRESHOLD) return@mapNotNull null
+                        }
                         np
                     } else {
                         null
