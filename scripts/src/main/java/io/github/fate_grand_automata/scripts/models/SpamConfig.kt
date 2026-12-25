@@ -18,10 +18,17 @@ data class SkillSpamConfig(
     val waves: Set<Int> = (1..3).toSet(),
     val spam: SpamEnum = SpamEnum.None,
     val target: SkillSpamTarget = SkillSpamTarget.None,
+    /** When non-empty, spam is restricted to these 1-indexed turns within the wave. Empty = all turns. */
+    val turns: Set<Int> = emptySet(),
 )
 
 @Serializable
-data class NpSpamConfig(val waves: Set<Int> = (1..3).toSet(), val spam: SpamEnum = SpamEnum.None)
+data class NpSpamConfig(
+    val waves: Set<Int> = (1..3).toSet(),
+    val spam: SpamEnum = SpamEnum.None,
+    /** When non-empty, spam is restricted to these 1-indexed turns within the wave. Empty = all turns. */
+    val turns: Set<Int> = emptySet(),
+)
 
 @Serializable
 data class ServantSpamConfig(

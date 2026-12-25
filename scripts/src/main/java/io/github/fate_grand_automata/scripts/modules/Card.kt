@@ -31,6 +31,7 @@ class Card @Inject constructor(
     private val priority: FaceCardPriority,
     private val battleConfig: IBattleConfig,
     private val aiCardPicker: ICardPicker,
+    private val npGaugeTracker: NpGaugeTracker,
 ) : IFgoAutomataApi by api {
 
     fun readCommandCards(): List<ParsedCard> = useSameSnapIn {
@@ -43,13 +44,23 @@ class Card @Inject constructor(
                 .mapNotNull { (servantSlot, np) ->
                     val teamSlot = servantTracker.deployed[servantSlot] ?: return@mapNotNull null
                     val npSpamConfig = spamConfig[teamSlot].np
-                    if (caster.canSpam(npSpamConfig.spam) && (state.stage + 1) in npSpamConfig.waves) {
+                    if (caster.canSpam(npSpamConfig.spam) &&
+                        (state.stage + 1) in npSpamConfig.waves &&
+                        (npSpamConfig.turns.isEmpty() || (state.turn + 1) in npSpamConfig.turns)
+                    ) {
+                        // Gauge gate: null = unreadable → allow; non-null < threshold → skip.
+                        val gauge = npGaugeTracker.readGauge(servantSlot)
+                        if (gauge != null && gauge < NP_GAUGE_FIRE_THRESHOLD) return@mapNotNull null
                         np
                     } else {
                         null
                     }
                 }
                 .toSet()
+
+    companion object {
+        private const val NP_GAUGE_FIRE_THRESHOLD = 100
+    }
 
     // EX addition: servant NP types for AI prompts. Pure read, no side effects.
     private fun servantNpTypes(): Map<String, String> =

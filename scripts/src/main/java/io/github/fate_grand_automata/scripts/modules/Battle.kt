@@ -8,6 +8,7 @@ import io.github.fate_grand_automata.scripts.ScriptNotify
 import io.github.fate_grand_automata.scripts.entrypoints.AutoBattle
 import io.github.fate_grand_automata.scripts.models.AutoSkillAction
 import io.github.fate_grand_automata.scripts.models.AutoSkillCommand
+import io.github.fate_grand_automata.scripts.models.CommandCard
 import io.github.fate_grand_automata.scripts.models.NPUsage
 import io.github.fate_grand_automata.scripts.models.ParsedCard
 import io.github.fate_grand_automata.scripts.models.Skill
@@ -61,6 +62,9 @@ class Battle @Inject constructor(
 
         /** Fire the planner-unavailable notify again every this many turns after the threshold. */
         const val AI_PLANNER_NULL_NOTIFY_REPEAT = 10
+
+        /** NPs with a gauge reading below this value are blocked from firing. */
+        const val NP_GAUGE_FIRE_THRESHOLD = 100
     }
 
     init {
@@ -225,14 +229,13 @@ class Battle @Inject constructor(
             fieldSlot.name to
                 battleConfig.enrichNpDescription(fieldSlot.name, servantTracker.getNpCardType(teamSlot).name)
         }
-        val npGauges = npGaugeTracker.readAll()
-        // Log gauge readings every turn so coordinate accuracy can be verified in logcat.
-        // Filter by tag "FGA-EX" and look for "NP gauge:" lines. Values 0-100; null = unreadable.
-        messages.log(ScriptLog.NpGaugeReading(npGauges))
         val npTypes = servantNpTypes
         val cooldownTurn = skillCooldownTracker.currentTurn
         val availableTokens = skillCooldownTracker.availableTokens()
 
+        // npGauges is read after clickAttack() so it is taken from the stable card-selection
+        // screen where gauge bars are fully rendered. We capture a placeholder here and fill
+        // it after the attack button tap (Change 4).
         val npUsage: NPUsage = if (aiTurnPlannerHolder.planner != null) {
             val deployedMap = servantTracker.deployed.entries
                 .associate { (slot, teamSlot) -> slot.name to teamSlot.name }
@@ -247,7 +250,8 @@ class Battle @Inject constructor(
                     isFinalWave = isFinalWave,
                     waveCount = maxWaves,
                     availableSkills = availableTokens,
-                    npGauges = npGauges,
+                    // Gauges not yet read; pass empty map — planner uses null-means-unknown rule.
+                    npGauges = emptyMap(),
                 )
             } catch (e: Exception) {
                 if (e is ScriptAbortException || e is AutoBattle.BattleExitException) throw e
@@ -288,11 +292,22 @@ class Battle @Inject constructor(
             .takeUnless { shouldShuffle(it, npUsage) }
             ?: shuffleCards()
 
-        card.clickCommandCards(cards, npUsage)
+        // Read NP gauges here — after clickAttack() — so the card screen is fully stable.
+        // Log gauge readings every turn so coordinate accuracy can be verified in logcat.
+        // Filter by tag "FGA-EX" and look for "NP gauge:" lines. Values 0-100; null = unreadable.
+        val npGauges = npGaugeTracker.readAll()
+        messages.log(ScriptLog.NpGaugeReading(npGauges))
+
+        // Apply gauge gate to the npUsage produced by the AI planner: filter out NPs for
+        // servants whose gauge is non-null and below 100%. When gauge is null (unreadable),
+        // the NP is kept (conservative — don't block what can't be measured).
+        val gatedNpUsage = npUsage.filterUnchargedNps(npGauges)
+
+        card.clickCommandCards(cards, gatedNpUsage)
 
         // Collect a TurnRecord for passive learning.
         try {
-            val npsFired: List<String> = npUsage.nps.map { it.toString() }
+            val npsFired: List<String> = gatedNpUsage.nps.map { it.toString() }
             val cardsChosen: List<String> = cards.map { it.card.toString() }
             val cardAffinities: List<String> = cards.map { it.affinity.name }
             val skillsUsedThisTurn: List<String> = skillCooldownTracker.skillsUsedThisTurn().map { it.toString() }
@@ -335,6 +350,51 @@ class Battle @Inject constructor(
             }
         }
         return if (filtered.size == actions.size) this else AutoSkillCommand.of(listOf(listOf(filtered)))
+    }
+
+    /**
+     * Removes [AutoSkillAction.Atk] entries whose NP slots have a gauge reading that is
+     * non-null AND below 100. When the gauge is null (unreadable), the NP is kept
+     * (conservative: don't block what can't be measured).
+     *
+     * Mapping: [CommandCard.NP.A] → "A", [CommandCard.NP.B] → "B", [CommandCard.NP.C] → "C".
+     * Returns the same instance when nothing is removed.
+     */
+    private fun AutoSkillCommand.filterUnchargedNps(npGauges: Map<String, Int?>): AutoSkillCommand {
+        val actions = this[0, 0]
+        val filtered = actions.map { action ->
+            if (action !is AutoSkillAction.Atk) return@map action
+            val chargedNps = action.nps.filter { np ->
+                val key = when (np) {
+                    CommandCard.NP.A -> "A"
+                    CommandCard.NP.B -> "B"
+                    CommandCard.NP.C -> "C"
+                }
+                val gauge = npGauges[key]
+                // null = unreadable → keep; non-null < 100 → remove
+                gauge == null || gauge >= NP_GAUGE_FIRE_THRESHOLD
+            }.toSet()
+            if (chargedNps.size == action.nps.size) action else action.copy(nps = chargedNps)
+        }
+        return if (filtered == actions) this else AutoSkillCommand.of(listOf(listOf(filtered)))
+    }
+
+    /**
+     * Filters NPs from an [NPUsage] using gauge readings. Applied after [clickAttack] returns
+     * when gauges are read from the stable card-selection screen.
+     */
+    private fun NPUsage.filterUnchargedNps(npGauges: Map<String, Int?>): NPUsage {
+        val chargedNps = nps.filter { np ->
+            val key = when (np) {
+                CommandCard.NP.A -> "A"
+                CommandCard.NP.B -> "B"
+                CommandCard.NP.C -> "C"
+            }
+            val gauge = npGauges[key]
+            // null = unreadable → keep; non-null < 100 → remove
+            gauge == null || gauge >= NP_GAUGE_FIRE_THRESHOLD
+        }.toSet()
+        return if (chargedNps.size == nps.size) this else NPUsage(chargedNps, cardsBeforeNP)
     }
 
     private fun shouldShuffle(cards: List<ParsedCard>, npUsage: NPUsage): Boolean {

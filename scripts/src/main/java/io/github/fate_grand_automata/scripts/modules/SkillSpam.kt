@@ -32,7 +32,10 @@ class SkillSpam @Inject constructor(
             val servantSpamConfig = spamConfig[teamSlot]
 
             servantSpamConfig.skills.forEachIndexed { skillIndex, skillSpamConfig ->
-                if (caster.canSpam(skillSpamConfig.spam) && (state.stage + 1) in skillSpamConfig.waves) {
+                if (caster.canSpam(skillSpamConfig.spam) &&
+                    (state.stage + 1) in skillSpamConfig.waves &&
+                    (skillSpamConfig.turns.isEmpty() || (state.turn + 1) in skillSpamConfig.turns)
+                ) {
                     val skill = skills[skillIndex]
                     val skillImage = servantTracker
                         .checkImages[teamSlot]

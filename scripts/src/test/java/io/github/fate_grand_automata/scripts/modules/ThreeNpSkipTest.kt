@@ -42,7 +42,12 @@ class ThreeNpSkipTest {
         every { api.locations } returns mockk<Locations>(relaxed = true)
         every { servantTracker.deployed } returns emptyMap()
 
-        Card(api, servantTracker, state, spamConfig, caster, parser, priority, battleConfig, aiCardPicker)
+        Card(
+            api, servantTracker, state, spamConfig, caster, parser, priority, battleConfig, aiCardPicker,
+            mockk(
+                relaxed = true,
+            ),
+        )
     }
 
     private val threeNps = setOf(CommandCard.NP.A, CommandCard.NP.B, CommandCard.NP.C)
