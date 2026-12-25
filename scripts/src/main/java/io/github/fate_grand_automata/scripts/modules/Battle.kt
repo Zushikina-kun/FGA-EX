@@ -49,6 +49,9 @@ class Battle @Inject constructor(
      */
     private var overrideCommand: AutoSkillCommand? = null
 
+    /** True once this run's support-override script (if any) has been consumed in performBattle. */
+    private var overrideConsumed = false
+
     /** Per-turn records accumulated during this run; reset each run in [resetState]. */
     private val _turnRecords: MutableList<TurnRecord> = mutableListOf()
 
@@ -99,10 +102,14 @@ class Battle @Inject constructor(
             prefs.updateCompletedRuns(state.runs)
         }
 
-        // Clear any override set when the preferred support servant was found in the previous run,
-        // but capture and parse it first so performBattle() can use it this run.
-        overrideCommand = prefs.pendingScriptOverride?.let { AutoSkillCommand.parse(it) }
-        prefs.pendingScriptOverride = null
+        // Support-override script: NOT consumed here. resetState runs before this run's
+        // support selection (both menu() and repeatQuest() reset first, select later), so a
+        // pref parsed at this point always belonged to the PREVIOUS run's selection and could
+        // go stale when the preferred support wasn't found this run. The pref is now consumed
+        // at the first battle turn of the run (performBattle), after this run's support has
+        // actually been chosen — see the EX-off branch there.
+        overrideConsumed = false
+        overrideCommand = null
 
         if (prefs.stopAfterThisRun) {
             prefs.stopAfterThisRun = false
@@ -161,6 +168,30 @@ class Battle @Inject constructor(
 
         // ── EX FEATURES OFF: verbatim upstream FGA ───────────────────────────────────────
         if (!prefs.useExFeatures) {
+            // Consume the support-override script once per run, here — after this run's
+            // support selection has actually happened — so the command always matches the
+            // support that was picked for THIS run (resetState runs before selection, which
+            // is why the old resetState-time parse lagged one run and could go stale when
+            // the preferred support wasn't found). The parse is guarded so a typo'd override
+            // string logs AutoRecovered and falls back to the preset command instead of
+            // exiting mid-session with a blocking SkillCommandParseError dialog.
+            if (!overrideConsumed) {
+                overrideConsumed = true
+                overrideCommand = try {
+                    prefs.pendingScriptOverride?.let { AutoSkillCommand.parse(it) }
+                } catch (e: Exception) {
+                    if (e is ScriptAbortException || e is AutoBattle.BattleExitException) {
+                        messages.log(
+                            ScriptLog.AutoRecovered(
+                                "Support override script failed to parse: ${e.message}; " +
+                                    "using the normal command string for this run",
+                            ),
+                        )
+                    }
+                    null
+                }
+                prefs.pendingScriptOverride = null
+            }
             val npUsage = try {
                 if (overrideCommand != null) {
                     autoSkill.executeCommand(overrideCommand!!, state.stage, state.turn, 0)

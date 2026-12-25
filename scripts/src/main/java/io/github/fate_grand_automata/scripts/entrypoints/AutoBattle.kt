@@ -557,6 +557,13 @@ class AutoBattle @Inject constructor(
     private fun support() {
         canScreenshotBondCE = false
 
+        // Drop any support-override script left over from the previous run's selection before
+        // this run's selection runs, so a run whose preferred support is NOT found executes
+        // the normal preset command instead of a stale override tuned for a support that
+        // isn't in the party this run. A fresh override is written below only when the
+        // preferred support actually matches.
+        prefs.pendingScriptOverride = null
+
         support.selectSupport()
 
         if (!isContinuing) {
