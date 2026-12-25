@@ -1,0 +1,15 @@
+{
+  "verdict": "CHANGES_REQUESTED",
+  "findings": [
+    {
+      "id": "B1",
+      "file": "scripts/src/main/java/io/github/fate_grand_automata/scripts/modules/Card.kt",
+      "lines": "53-55",
+      "summary": "NP gauge gate in spamNps runs on EX-off path, violating 'EX-off path is untouched' requirement",
+      "triggerPath": "useExFeatures=false → Battle.performBattle() EX-off branch → card.clickCommandCards() → spamNps getter → npGaugeTracker.readGauge(servantSlot) when npSpamConfig.spam != SpamEnum.None",
+      "consequence": "Spam NPs are silently suppressed on EX-off when the gauge tracker returns a non-null value below 100. Stock FGA spam behaviour changes without user consent.",
+      "correction": "Add `if (!prefs.useExFeatures) return@mapNotNull np` immediately before the gauge read inside the if-block in spamNps, so the gauge gate is restricted to the EX-on path."
+    }
+  ],
+  "reviewDoc": "c:\\xampp\\htdocs\\FGA-EX\\.agents\\tasks\\spam-fixes\\review.md"
+}

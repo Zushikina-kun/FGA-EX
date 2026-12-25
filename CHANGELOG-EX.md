@@ -1,5 +1,10 @@
 # FGA-EX Changelog
 
+## v3094-ex.8.0
+- **Morgan EVENT preset — missing NP token fixed**: `Buster 3T (Morgan) EVENT.fga` wave 3 command now ends with `j25` instead of `j2`, firing Morgan's NP2 unconditionally. Without the token the NP only fired when spam Danger mode triggered auto-target, causing the "wave 3 no NP cards" stall.
+- **Old `spam_x` schema migration**: the spam deserializer in `BattleConfigCore.kt` now has a fallback path for presets that used the old single-character field names (`a`/`b`/`c`). Previously `ignoreUnknownKeys` silently zeroed all spam data for these presets; they now load correctly.
+- **Support fallback for generic-support presets**: `1-turn farming (CAstoria) Berktoria ver. (Bond)`, `3-turn farming (CAstoria) Berktoria ver. (Bond)`, and `Power of Friendship Squad (ft. Oberon)` now set `support_fallback: First` so any max-skill Caster is selected when CAstoria isn't available, preventing unattended-run stalls. Double Koyan Light and Buster 3T (Morgan) presets are unchanged (Manual is intentional there).
+
 ## v3094-ex.7.9
 - **Support-override script fixed (bond-profile audit F1/F2)**:
   - The override no longer lags one run. It was parsed in `resetState()`, which runs *before* each run's support selection — so run N executed the override written during run N−1's selection, and kept executing it when the preferred support wasn't found that run. It is now consumed once per run at the first battle turn, after this run's support has actually been chosen, and any leftover override is cleared before each selection — a fallback-support run now runs the normal preset command.

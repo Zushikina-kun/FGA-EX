@@ -10,10 +10,16 @@ import io.github.fate_grand_automata.scripts.enums.GameServer
 import io.github.fate_grand_automata.scripts.enums.GameServers
 import io.github.fate_grand_automata.scripts.enums.MaterialEnum
 import io.github.fate_grand_automata.scripts.enums.ShuffleCardsEnum
+import io.github.fate_grand_automata.scripts.enums.SpamEnum
 import io.github.fate_grand_automata.scripts.models.CardPriorityPerWave
+import io.github.fate_grand_automata.scripts.models.NpSpamConfig
 import io.github.fate_grand_automata.scripts.models.ServantPriorityPerWave
 import io.github.fate_grand_automata.scripts.models.ServantSpamConfig
+import io.github.fate_grand_automata.scripts.models.SkillSpamConfig
+import io.github.fate_grand_automata.scripts.models.SkillSpamTarget
 import io.github.fate_grand_automata.scripts.models.battle.ChainPriorityPerWave
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 
@@ -25,6 +31,25 @@ private val spamJson = Json {
     ignoreUnknownKeys = true
     encodeDefaults = true
 }
+
+@Serializable
+private data class OldSkillSpamConfig(
+    @SerialName("a") val waves: Set<Int> = (1..3).toSet(),
+    @SerialName("b") val spam: SpamEnum = SpamEnum.None,
+    @SerialName("c") val target: SkillSpamTarget = SkillSpamTarget.None,
+)
+
+@Serializable
+private data class OldNpSpamConfig(
+    @SerialName("a") val waves: Set<Int> = (1..3).toSet(),
+    @SerialName("b") val spam: SpamEnum = SpamEnum.None,
+)
+
+@Serializable
+private data class OldServantSpamConfig(
+    @SerialName("a") val skills: List<OldSkillSpamConfig> = emptyList(),
+    @SerialName("b") val np: OldNpSpamConfig = OldNpSpamConfig(),
+)
 
 class BattleConfigCore(val id: String, val context: Context) {
     val sharedPrefs: SharedPreferences = context.getSharedPreferences(
@@ -141,10 +166,35 @@ class BattleConfigCore(val id: String, val context: Context) {
     val spam = maker.serialized(
         "spam_x",
         serializer = object : Serializer<List<ServantSpamConfig>> {
-            override fun deserialize(serialized: String) = try {
-                spamJson.decodeFromString<List<ServantSpamConfig>>(serialized)
-            } catch (e: SerializationException) {
-                defaultSpamConfig
+            override fun deserialize(serialized: String): List<ServantSpamConfig> {
+                val primary = try {
+                    spamJson.decodeFromString<List<ServantSpamConfig>>(serialized)
+                } catch (e: SerializationException) {
+                    return defaultSpamConfig
+                }
+
+                // Check if data looks like old format: all spam fields are None AND the
+                // serialized string uses old single-character field names ("a":[...)
+                val allNone = primary.all { servant ->
+                    servant.skills.all { it.spam == SpamEnum.None } && servant.np.spam == SpamEnum.None
+                }
+                if (allNone && "\"a\":[" in serialized) {
+                    try {
+                        val old = spamJson.decodeFromString<List<OldServantSpamConfig>>(serialized)
+                        return old.map { o ->
+                            ServantSpamConfig(
+                                skills = o.skills.map { s ->
+                                    SkillSpamConfig(waves = s.waves, spam = s.spam, target = s.target)
+                                },
+                                np = NpSpamConfig(waves = o.np.waves, spam = o.np.spam),
+                            )
+                        }
+                    } catch (e: SerializationException) {
+                        // secondary decode failed; fall through to return primary
+                    }
+                }
+
+                return primary
             }
 
             override fun serialize(value: List<ServantSpamConfig>) = spamJson.encodeToString(value)
