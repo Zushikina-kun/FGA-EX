@@ -1,5 +1,11 @@
 # FGA-EX Changelog
 
+## v3094-ex.7.9
+- **Support-override script fixed (bond-profile audit F1/F2)**:
+  - The override no longer lags one run. It was parsed in `resetState()`, which runs *before* each run's support selection — so run N executed the override written during run N−1's selection, and kept executing it when the preferred support wasn't found that run. It is now consumed once per run at the first battle turn, after this run's support has actually been chosen, and any leftover override is cleared before each selection — a fallback-support run now runs the normal preset command.
+  - A typo'd override string no longer exits mid-session: the parse is guarded, logs `AutoRecovered`, and falls back to the preset command instead of raising the blocking `SkillCommandParseError` exit dialog during an unattended run.
+- **Audit verdict for bond/event profiles (EX off)**: spam skill availability checks, bond/CE/friend-request screens, history writes, pinned-support selection, and the over-tap card flow are upstream-parity or strictly protective — nothing can block or mis-tap. Cooldown skills are skipped by the availability image check, matching stock FGA. Known intentional divergence: Chain Priority prefs are ignored while EX Features is off (card picking is plain priority + brave chains).
+
 ## v3094-ex.7.8
 - **Chain priority audit — cleared as stall cause**: every chain picker (`ApplyBraveChains`, `AttackPriorityHandler`, all chain handlers) returns full-hand orderings or falls back to the full hand; none can return a short list, and the branch is unreachable with EX Features off. The fork's stunned-card fixes and new chain modes only reorder faces — they cannot change tap counts.
 - **EX-on tap budget fixed (real stall cause)**: face taps were sized as `3 − NP taps`, assuming every NP tap selects. An uncharged spam NP is ignored by the game, leaving the card screen short of 3 selections — exactly the "wave 3 turn 4, no NP cards" stall. The EX path now mirrors upstream's tap shape: `take(3)` face cards plus the full after-NP tail, so extra taps after the 3rd selection (ignored by the game) always cover any NP tap the game rejects.
