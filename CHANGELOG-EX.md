@@ -1,5 +1,16 @@
 # FGA-EX Changelog
 
+## v3094-ex.8.1
+- **Farming knowledge base expanded** (85KB → 110KB) with accurate, researched data:
+  - **Koyanskaya of Light corrected**: sk1 is Innovator Bunny (ATK up + reduce ALL ally skill cooldowns by 2) — not the battery. sk2 is the 50% battery. The CD reduction mechanic is now fully documented with the loop math explaining why it allows the DPS to reuse their own charge skill across waves.
+  - **Oberon corrected**: post-NP debuffs apply to himself only — not the whole party. The party is completely unaffected. W3-only usage documented with the 70%+70% = 140% battery math.
+  - **Chen Gong corrected**: he kills the LEFTMOST frontline ally (not himself). If he is leftmost, the middle ally is sacrificed instead. Never himself. Power of Friendship Squad comp documented.
+  - New farming compositions section: Double Koyan Buster Loop, Double Castoria Arts Loop, Double/Ruler Skadi Quick Loop, Chen Gong Sacrifice Loop, Arash Plug System, Bond Farming Unga-Bunga.
+  - New DPS servants: Arjuna Alter, Morgan, Melusine, Space Ishtar, Chen Gong, Arash, CIEL, Dantes, Drake, Kintoki, Nitocris, Super Orion.
+  - New support servants: Ruler Skadi, Tamamo Caster, Reines, Helena, Nero Bride, Da Vinci Rider, Himiko.
+  - CE categories: bond (Lunchtime/Teatime), QP (Mona Lisa/Bella Lisa), event (any), NP charge (Kscope/Aerial Drive).
+  - Preset patterns: `servant_priority 2,3,1` convention, Double Koyan `x31` order change, skill token mapping from actual preset files.
+
 ## v3094-ex.8.0
 - **Morgan EVENT preset — missing NP token fixed**: `Buster 3T (Morgan) EVENT.fga` wave 3 command now ends with `j25` instead of `j2`, firing Morgan's NP2 unconditionally. Without the token the NP only fired when spam Danger mode triggered auto-target, causing the "wave 3 no NP cards" stall.
 - **Old `spam_x` schema migration**: the spam deserializer in `BattleConfigCore.kt` now has a fallback path for presets that used the old single-character field names (`a`/`b`/`c`). Previously `ignoreUnknownKeys` silently zeroed all spam data for these presets; they now load correctly.
