@@ -8,7 +8,6 @@ import io.github.fate_grand_automata.scripts.ScriptNotify
 import io.github.fate_grand_automata.scripts.entrypoints.AutoBattle
 import io.github.fate_grand_automata.scripts.models.AutoSkillAction
 import io.github.fate_grand_automata.scripts.models.AutoSkillCommand
-import io.github.fate_grand_automata.scripts.models.CommandCard
 import io.github.fate_grand_automata.scripts.models.NPUsage
 import io.github.fate_grand_automata.scripts.models.ParsedCard
 import io.github.fate_grand_automata.scripts.models.Skill
@@ -216,105 +215,121 @@ class Battle @Inject constructor(
         // ── END UPSTREAM PATH ─────────────────────────────────────────────────────────────
 
         // ── EX FEATURES ON: AI owns the whole turn, preset is not consulted ──────────────
-        // Warn once per run when EX is on but no LLM key was configured.
-        if (aiTurnPlannerHolder.planner == null && !exNoKeyWarningFired) {
-            messages.notify(ScriptNotify.ExFeaturesNoLlmKey)
-            exNoKeyWarningFired = true
-        }
-
-        val servantNpTypes = servantTracker.deployed.entries.associate { (fieldSlot, teamSlot) ->
-            fieldSlot.name to
-                battleConfig.enrichNpDescription(fieldSlot.name, servantTracker.getNpCardType(teamSlot).name)
-        }
-        val npTypes = servantNpTypes
-        val cooldownTurn = skillCooldownTracker.currentTurn
-        val availableTokens = skillCooldownTracker.availableTokens()
-
-        // Read NP gauges BEFORE the planner and BEFORE clickAttack() — the gauge bars render
-        // on the battle screen next to the servant portraits, not on the card selection
-        // screen. Readings feed the AI prompt context and are logged for coordinate
-        // verification only. They are deliberately NOT used to gate NP taps: the gauge
-        // regions are still unverified per-device, and filtering NPs on bad readings can
-        // silently drop charged NPs and stall the card screen (regression in 7.5/7.6,
-        // reverted here).
-        val npGauges = npGaugeTracker.readAll()
-        messages.log(ScriptLog.NpGaugeReading(npGauges))
-
-        val npUsage: NPUsage = if (aiTurnPlannerHolder.planner != null) {
-            val deployedMap = servantTracker.deployed.entries
-                .associate { (slot, teamSlot) -> slot.name to teamSlot.name }
-            val maxWaves = battleConfig.maxWaves
-            val isFinalWave = state.stage >= maxWaves - 1
-            val plannedCommand = try {
-                aiTurnPlannerHolder.planner.planTurn(
-                    stage = state.stage,
-                    turn = state.turn,
-                    deployedServants = deployedMap,
-                    npCardTypes = npTypes,
-                    isFinalWave = isFinalWave,
-                    waveCount = maxWaves,
-                    availableSkills = availableTokens,
-                    npGauges = npGauges,
-                )
-            } catch (e: Exception) {
-                if (e is ScriptAbortException || e is AutoBattle.BattleExitException) throw e
-                null
+        // The whole EX-on turn body runs under the same recover-and-continue net as the
+        // EX-off path: any unexpected exception is logged and the turn is abandoned for the
+        // main loop to recover from, instead of surfacing a blocking BattleExit dialog that
+        // halts an unattended farming session. Stop/pause and battle-exit signals still
+        // propagate. Gauge readings themselves swallow their own exceptions and return null.
+        try {
+            // Warn once per run when EX is on but no LLM key was configured.
+            if (aiTurnPlannerHolder.planner == null && !exNoKeyWarningFired) {
+                messages.notify(ScriptNotify.ExFeaturesNoLlmKey)
+                exNoKeyWarningFired = true
             }
 
-            if (plannedCommand != null) {
-                aiPlannerNullStreak = 0
-                try {
-                    autoSkill.executeCommand(
-                        plannedCommand.withoutOnCooldownSkills(),
-                        0,
-                        0,
-                        cooldownTurn = cooldownTurn,
+            val servantNpTypes = servantTracker.deployed.entries.associate { (fieldSlot, teamSlot) ->
+                fieldSlot.name to
+                    battleConfig.enrichNpDescription(fieldSlot.name, servantTracker.getNpCardType(teamSlot).name)
+            }
+            val npTypes = servantNpTypes
+            val cooldownTurn = skillCooldownTracker.currentTurn
+            val availableTokens = skillCooldownTracker.availableTokens()
+
+            // Read NP gauges BEFORE the planner and BEFORE clickAttack() — the gauge bars render
+            // on the battle screen next to the servant portraits, not on the card selection
+            // screen. Readings feed the AI prompt context and are logged for coordinate
+            // verification only. They are deliberately NOT used to gate NP taps: the gauge
+            // regions are still unverified per-device, and filtering NPs on bad readings can
+            // silently drop charged NPs and stall the card screen (regression in 7.5/7.6,
+            // reverted here).
+            val npGauges = npGaugeTracker.readAll()
+            messages.log(ScriptLog.NpGaugeReading(npGauges))
+
+            val npUsage: NPUsage = if (aiTurnPlannerHolder.planner != null) {
+                val deployedMap = servantTracker.deployed.entries
+                    .associate { (slot, teamSlot) -> slot.name to teamSlot.name }
+                val maxWaves = battleConfig.maxWaves
+                val isFinalWave = state.stage >= maxWaves - 1
+                val plannedCommand = try {
+                    aiTurnPlannerHolder.planner.planTurn(
+                        stage = state.stage,
+                        turn = state.turn,
+                        deployedServants = deployedMap,
+                        npCardTypes = npTypes,
+                        isFinalWave = isFinalWave,
+                        waveCount = maxWaves,
+                        availableSkills = availableTokens,
+                        npGauges = npGauges,
                     )
                 } catch (e: Exception) {
                     if (e is ScriptAbortException || e is AutoBattle.BattleExitException) throw e
+                    null
+                }
+
+                if (plannedCommand != null) {
+                    aiPlannerNullStreak = 0
+                    try {
+                        autoSkill.executeCommand(
+                            plannedCommand.withoutOnCooldownSkills(),
+                            0,
+                            0,
+                            cooldownTurn = cooldownTurn,
+                        )
+                    } catch (e: Exception) {
+                        if (e is ScriptAbortException || e is AutoBattle.BattleExitException) throw e
+                        NPUsage.none
+                    }
+                } else {
+                    // AI returned nothing this turn — run skill-less, don't fall back to preset.
+                    aiPlannerNullStreak++
+                    if (aiPlannerNullStreak >= AI_PLANNER_NULL_NOTIFY_THRESHOLD &&
+                        (aiPlannerNullStreak - AI_PLANNER_NULL_NOTIFY_THRESHOLD) % AI_PLANNER_NULL_NOTIFY_REPEAT == 0
+                    ) {
+                        messages.notify(ScriptNotify.AiPlannerUnavailable(aiPlannerNullStreak))
+                    }
                     NPUsage.none
                 }
             } else {
-                // AI returned nothing this turn — run skill-less, don't fall back to preset.
-                aiPlannerNullStreak++
-                if (aiPlannerNullStreak >= AI_PLANNER_NULL_NOTIFY_THRESHOLD &&
-                    (aiPlannerNullStreak - AI_PLANNER_NULL_NOTIFY_THRESHOLD) % AI_PLANNER_NULL_NOTIFY_REPEAT == 0
-                ) {
-                    messages.notify(ScriptNotify.AiPlannerUnavailable(aiPlannerNullStreak))
-                }
+                // No AI planner configured — run skill-less every turn.
                 NPUsage.none
             }
-        } else {
-            // No AI planner configured — run skill-less every turn.
-            NPUsage.none
-        }
 
-        skillSpam.spamSkills()
+            skillSpam.spamSkills()
 
-        val cards = clickAttack()
-            .takeUnless { shouldShuffle(it, npUsage) }
-            ?: shuffleCards()
+            val cards = clickAttack()
+                .takeUnless { shouldShuffle(it, npUsage) }
+                ?: shuffleCards()
 
-        card.clickCommandCards(cards, npUsage)
+            card.clickCommandCards(cards, npUsage)
 
-        // Collect a TurnRecord for passive learning.
-        try {
-            val npsFired: List<String> = npUsage.nps.map { it.toString() }
-            val cardsChosen: List<String> = cards.map { it.card.toString() }
-            val cardAffinities: List<String> = cards.map { it.affinity.name }
-            val skillsUsedThisTurn: List<String> = skillCooldownTracker.skillsUsedThisTurn().map { it.toString() }
-            _turnRecords.add(
-                TurnRecord(
-                    wave = state.stage,
-                    turn = state.turn,
-                    npsFired = npsFired,
-                    cardsChosen = cardsChosen,
-                    cardAffinities = cardAffinities,
-                    skillsUsed = skillsUsedThisTurn,
+            // Collect a TurnRecord for passive learning.
+            try {
+                val npsFired: List<String> = npUsage.nps.map { it.toString() }
+                val cardsChosen: List<String> = cards.map { it.card.toString() }
+                val cardAffinities: List<String> = cards.map { it.affinity.name }
+                val skillsUsedThisTurn: List<String> = skillCooldownTracker.skillsUsedThisTurn().map { it.toString() }
+                _turnRecords.add(
+                    TurnRecord(
+                        wave = state.stage,
+                        turn = state.turn,
+                        npsFired = npsFired,
+                        cardsChosen = cardsChosen,
+                        cardAffinities = cardAffinities,
+                        skillsUsed = skillsUsedThisTurn,
+                    ),
+                )
+            } catch (e: Exception) {
+                // History collection must never stop a run.
+            }
+        } catch (e: Exception) {
+            if (e is ScriptAbortException || e is AutoBattle.BattleExitException) throw e
+
+            messages.log(
+                ScriptLog.AutoRecovered(
+                    "EX turn failed on stage ${state.stage} turn ${state.turn}: " +
+                        "${e.message}; continuing to the next turn",
                 ),
             )
-        } catch (e: Exception) {
-            // History collection must never stop a run.
         }
 
         0.5.seconds.wait()

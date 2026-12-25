@@ -31,7 +31,6 @@ class Card @Inject constructor(
     private val priority: FaceCardPriority,
     private val battleConfig: IBattleConfig,
     private val aiCardPicker: ICardPicker,
-    private val npGaugeTracker: NpGaugeTracker,
 ) : IFgoAutomataApi by api {
 
     fun readCommandCards(): List<ParsedCard> = useSameSnapIn {
@@ -191,27 +190,6 @@ class Card @Inject constructor(
         val spamNpsSnapshot = spamNps
         val allNps = npUsage.nps + spamNpsSnapshot
 
-        // G1: when all 3 slots are filled by NPs, skip face card read entirely.
-        if (npUsage.cardsBeforeNP == 0 && allNps.size >= 3) {
-            val npsToTap = if (battleConfig.dpsNpLast) {
-                orderNpsForOvercharge(
-                    allNps = allNps,
-                    dpsNpLast = battleConfig.dpsNpLast,
-                    useServantPriority = battleConfig.useServantPriority,
-                    servantPriority = battleConfig.servantPriority,
-                    deployed = servantTracker.deployed,
-                    waveIndex = state.stage,
-                )
-            } else {
-                allNps.toList()
-            }
-            val tapped = npsToTap.take(3)
-            messages.log(ScriptLog.ClickingNPs(tapped))
-            tapped.forEach { caster.use(it) }
-            messages.log(ScriptLog.TurnComplete(npCount = tapped.size, faceCardCount = 0))
-            return
-        }
-
         // ── UPSTREAM ORIGINAL path (EX features off) ─────────────────────────────────────
         // Identical to upstream FGA. pickCards returns 5 items sorted by priority;
         // take(3) is the safety cap; drop(cardsBeforeNP) gives the after-NP face cards.
@@ -246,7 +224,13 @@ class Card @Inject constructor(
         }
         // ── END UPSTREAM ORIGINAL ─────────────────────────────────────────────────────────
 
-        // EX features path: dpsNpLast reordering + faceCardsNeeded + pad-to-3.
+        // EX features path. Mirrors the upstream tap shape — take(3) face cards and tap the
+        // full drop(cardsBeforeNP) tail after the NPs — because sizing face taps as
+        // (3 − NP taps) assumes every NP tap selects. An uncharged spam NP is silently
+        // ignored by the game, which left the card screen short of its 3 selections and
+        // stalled the run. The game ignores taps made after the 3rd selection, so
+        // over-tapping is harmless; under-tapping is fatal. Same reasoning removed the old
+        // G1 fast path (3 NP taps, zero face taps) above.
         val npsToTap = orderNpsForOvercharge(
             allNps = allNps,
             dpsNpLast = battleConfig.dpsNpLast,
@@ -256,8 +240,7 @@ class Card @Inject constructor(
             waveIndex = state.stage,
         )
 
-        val faceCardsNeeded = (3 - npsToTap.size).coerceAtLeast(0)
-        val pickedCards = pickCards(cards, npUsage).take(faceCardsNeeded)
+        val pickedCards = pickCards(cards, npUsage).take(3)
 
         val cardsBeforeNp = pickedCards.take(npUsage.cardsBeforeNP)
         if (cardsBeforeNp.isNotEmpty()) {
@@ -276,14 +259,19 @@ class Card @Inject constructor(
             cardsAfterNp.forEach { caster.use(it) }
         }
 
-        // Pad-to-3: last-resort safety net when the EX path somehow produces fewer than
-        // 3 total taps. Never fires in the upstream-off path.
+        // Pad-to-3 safety net. pickCards-derived spares can fall short when the hand has
+        // several unreadable/stunned cards (FaceCardPriority drops them without padding),
+        // so fall back to the raw parsed hand in click order — tapping an unknown-type card
+        // still selects it. Only truly stunned cards are dead taps, and one extra tap beyond
+        // the 3rd selection is ignored by the game anyway.
         val tappedFaceCards = cardsBeforeNp + cardsAfterNp
         val totalTaps = npsToTap.size + tappedFaceCards.size
         if (totalTaps < 3) {
             val alreadyTapped = tappedFaceCards.toSet()
-            val spareCards = pickCards(cards, NPUsage.none)
+            val pickDerived = pickCards(cards, NPUsage.none)
                 .filter { it !in alreadyTapped }
+            val spareCards = (pickDerived + cards.map { it.card }.filter { it !in alreadyTapped && it !in pickDerived })
+                .distinct()
                 .take(3 - totalTaps)
             if (spareCards.isNotEmpty()) {
                 messages.log(
