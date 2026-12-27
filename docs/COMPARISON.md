@@ -47,6 +47,8 @@ These are standalone fixes and features that do not touch the battle/card hot pa
 | Support list load timeout | ❌ | ✅ | 60-second deadline prevents infinite hang on a stalled support list |
 | Repeat button region fix | ❌ | ✅ | Widened search region covers shifted button after FGO NA 2025 UI update |
 | Skill confirm dialog fix | ❌ | ✅ | No longer caches a missed detection — fixes Cancel-on-every-skill when Confirm Skill Use is on |
+| Battle history auto-load | ❌ | ✅ | History screen populates on open; no manual refresh needed |
+| Debug Capture Mode | ❌ | ✅ | Per-turn screenshot + JSON sidecar saved to `debug/` for coordinate calibration (default off) |
 
 ## EX Features ON — full feature list
 

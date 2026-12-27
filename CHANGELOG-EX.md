@@ -1,5 +1,11 @@
 # FGA-EX Changelog
 
+## v3094-ex.8.6
+- **NP gauge research integrated from Unity reversed source**: `BattleNpGaugeSystemComponent.cs` confirmed the gauge is a left-to-right `UIProgressBar` slider inside the servant portrait HUD (`BattleServantHeadUpComponent`), visible only before the Attack tap (TAC/COMMAND mode), hidden during animations (ACTION mode). `BattleScreenLocations.kt` now has a full calibration guide in the gauge comment — Unity class details, coordinate-space explanation, and step-by-step procedure using Debug Capture PNGs. KB gained a new `np_gauge_calibration` section covering the full methodology, sidecar JSON field reference, and calibration steps.
+
+## v3094-ex.8.4
+- **Battle history now loads automatically**: `SettingsViewModel` never called `loadHistory()` on init, so the history screen always showed empty until you manually tapped the refresh icon. History was always written correctly — it just wasn't displayed. Fixed by calling `loadHistory()` in `init()`.
+
 ## v3094-ex.8.5
 - **Debug Capture Mode (calibration aid)**: new "Debug Capture" toggle in Settings → Advanced. While
   on, every battle turn saves a color screenshot of the battle screen — captured before the Attack
