@@ -32,17 +32,21 @@ These are standalone fixes and features that do not touch the battle/card hot pa
 | Config tags and filter | ❌ | ✅ | Tag battle configs and filter the launcher list |
 | Stuck-screen watchdog | ❌ | ✅ | Detects and recovers from frozen states silently — no dialog |
 | Silent auto-recovery | ❌ | ✅ | Logs and continues instead of blocking on any script error |
-| Battle history recording | ❌ | ✅ | JSON turn log every run regardless of EX toggle |
+| Battle history recording | ❌ | ✅ | JSON turn log every run regardless of EX toggle; capped at 1000 entries |
 | DPS NP Last | ❌ | ✅ | Own toggle in battle config; works with EX off or on |
 | Support image download packs | ❌ | ✅ | Fetch servant/CE images from a manifest URL |
 | Gist backup and restore | ❌ | ✅ | Back up all battle configs to a private GitHub Gist |
-| NP level preference in support selection | ❌ | ✅ | Filter support by minimum NP level |
+| NP level preference in support selection | ❌ | ✅ | Filter support by minimum NP level (UI only — detection not yet implemented) |
 | Battle intro skip | ❌ | ✅ | Taps through the opening animation before wave 1 |
 | MLB CE fallback | ❌ | ✅ | Falls back to non-MLB copy if no MLB copy is found |
 | NP animation tap toggle | ❌ | ✅ | Taps during NP animation to speed up playback |
 | Play-button position warning | ❌ | ✅ | Warns when the floating button overlaps the card area |
 | Pause and show remaining commands | ❌ | ✅ | Overlay shows wave/turn and queued commands when paused |
-| Per-support override script | ❌ | ✅ | Preferred support triggers an alternate command string |
+| Per-support override script | ❌ | ✅ | Preferred support triggers an alternate command string; consumed per-run, never stale |
+| Spam per-turn gate | ❌ | ✅ | Restrict skill/NP spam to specific turns within a wave (1–9 chip selector) |
+| Support list load timeout | ❌ | ✅ | 60-second deadline prevents infinite hang on a stalled support list |
+| Repeat button region fix | ❌ | ✅ | Widened search region covers shifted button after FGO NA 2025 UI update |
+| Skill confirm dialog fix | ❌ | ✅ | No longer caches a missed detection — fixes Cancel-on-every-skill when Confirm Skill Use is on |
 
 ## EX Features ON — full feature list
 
@@ -51,10 +55,10 @@ These features are only active when **EX Features** is enabled in Settings → B
 | Feature | Notes |
 |---|---|
 | AI turn planner | LLM decides skills and NPs each turn; preset command string is ignored entirely |
-| AI card picker | LLM chooses which face cards to tap (3 s per-turn budget) |
+| AI card picker | LLM chooses which face cards to tap (3 s per-turn budget); hidden in UI when EX off |
 | Skill cooldown tracking | Tracks per-skill cooldowns across waves; filters available skills for AI prompts |
 | NP gauge reading | Reads live NP % each turn; logs to logcat as `NP gauge: A=x%, B=x%, C=x%` for verification |
-| Chain priority modes | BraveChainPriority, MightyChain (QAB), QuickFirst face card ordering |
+| Chain priority modes | BraveChainPriority, MightyChain (QAB), QuickFirst face card ordering; hidden in UI when EX off |
 | AI Auto Mode | LLM replaces the AutoSkill command string entirely for every turn |
 | NL→AutoSkill | Type a plain-language skill rotation; app generates the AutoSkill string |
 
