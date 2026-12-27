@@ -43,9 +43,11 @@ class RealSupportScreen @Inject constructor(api: IFgoAutomataApi, private val sw
 
     override fun refresh() {
         locations.support.updateClick.click()
-        // Reduced from 1s — no template image for the Update dialog's Yes button,
-        // so a shorter settle wait is used before clicking it.
-        0.5.seconds.wait()
+        // Wait for the refresh confirmation dialog to fully appear before clicking Yes.
+        // The dialog's Yes button position overlaps with servant entries in the list —
+        // clicking too fast (before the dialog is on screen) taps the servant instead.
+        // Upstream issue #2172: unintended refresh selects wrong support.
+        0.8.seconds.wait()
 
         locations.support.updateYesClick.click()
     }

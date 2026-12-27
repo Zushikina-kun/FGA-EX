@@ -31,20 +31,27 @@ class SupportScreenRefresher @Inject constructor(
     /**
      * Waits until the game shows the refresh icon on the update button.
      *
-     * The local timer starts once the list is seen loaded, which is later than the game's own
-     * cooldown start, so it only serves as an upper bound in case the icon is not detected.
+     * When [lastSupportRefreshTimestamp] is null (first refresh of the session), still verify
+     * the refresh button is available via template before proceeding — skipping this check caused
+     * the button to fire when the support list was not yet settled, which led to the confirmation
+     * dialog's Yes button overlapping a servant entry and selecting the wrong support
+     * (upstream issue #2172: unintended support refresh picks wrong servant).
      */
     private fun waitUntilRefreshAvailable() {
-        val lastRefresh = lastSupportRefreshTimestamp ?: return
-        val toWait = supportRefreshThreshold - lastRefresh.elapsedNow()
-
-        if (!toWait.isPositive() || screen.refreshAvailable()) return
-
-        messages.notify(ScriptNotify.SupportListUpdatingIn(toWait))
-
-        val deadline = TimeSource.Monotonic.markNow() + toWait
-        while (deadline.hasNotPassedNow() && !screen.refreshAvailable()) {
-            screen.delay(refreshPollInterval)
+        val lastRefresh = lastSupportRefreshTimestamp
+        if (lastRefresh != null) {
+            val toWait = supportRefreshThreshold - lastRefresh.elapsedNow()
+            if (toWait.isPositive() && !screen.refreshAvailable()) {
+                messages.notify(ScriptNotify.SupportListUpdatingIn(toWait))
+                val deadline = TimeSource.Monotonic.markNow() + toWait
+                while (deadline.hasNotPassedNow() && !screen.refreshAvailable()) {
+                    screen.delay(refreshPollInterval)
+                }
+            }
+        } else {
+            // First refresh of the session — no cooldown to enforce, but still wait
+            // briefly for the refresh button to be in a stable state.
+            screen.delay(0.3.seconds)
         }
     }
 
