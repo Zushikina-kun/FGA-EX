@@ -91,6 +91,8 @@ class PreferencesImpl @Inject constructor(val prefs: PrefsCore, private val comp
 
     override val screenshotBond by prefs.screenshotBond
 
+    override val debugCapture: Boolean get() = prefs.debugCapture.get()
+
     override var hidePlayButton by prefs.hidePlayButton
 
     override val hideSQInAPResources by prefs.hideSQInAPResources

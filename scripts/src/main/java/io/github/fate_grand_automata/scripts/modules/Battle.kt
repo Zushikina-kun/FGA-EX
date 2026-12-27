@@ -36,6 +36,7 @@ class Battle @Inject constructor(
     private val aiTurnPlannerHolder: AiTurnPlannerHolder,
     private val skillCooldownTracker: SkillCooldownTracker,
     private val npGaugeTracker: NpGaugeTracker,
+    private val debugCapture: DebugCapture,
 ) : IFgoAutomataApi by api {
     /** Consecutive turns the AI Auto Mode planner returned null; reset on the first success. */
     private var aiPlannerNullStreak = 0
@@ -85,6 +86,10 @@ class Battle @Inject constructor(
     fun resetState() {
         // Cooldown state belongs to a single battle run, not to the whole script session.
         skillCooldownTracker.reset()
+
+        // Drop a debug-capture screenshot left pending by a turn that never reached its
+        // save point (run aborted between the pre-Attack capture and the card read).
+        debugCapture.discardPending()
 
         // Clear per-turn records for the new run.
         _turnRecords.clear()
@@ -217,9 +222,21 @@ class Battle @Inject constructor(
                 NPUsage.none
             }
             skillSpam.spamSkills()
+
+            // Debug Capture: grab the battle screen while the NP gauge bars are still visible
+            // and read the gauges on that same screen — both only when the pref is on, so the
+            // EX-off path pays nothing for the feature while it stays disabled.
+            debugCapture.captureBattleScreen()
+
             val cards = clickAttack()
                 .takeUnless { shouldShuffle(it, npUsage) }
                 ?: shuffleCards()
+            debugCapture.captureTurn(
+                npUsage = npUsage,
+                cards = cards,
+                deployedServants = servantTracker.deployed.entries
+                    .associate { (slot, teamSlot) -> slot.name to teamSlot.name },
+            )
             card.clickCommandCards(cards, npUsage)
             // Collect a TurnRecord — same try/catch as EX-on; cannot break a run.
             try {
@@ -229,8 +246,10 @@ class Battle @Inject constructor(
                 val skillsUsedThisTurn: List<String> = skillCooldownTracker.skillsUsedThisTurn().map { it.toString() }
                 _turnRecords.add(
                     TurnRecord(
-                        wave = state.stage,
-                        turn = state.turn,
+                        // 1-based, so a record cross-references its debug-capture sidecar
+                        // (w{wave}_t{turn}_*.json) without an off-by-one.
+                        wave = state.stage + 1,
+                        turn = state.turn + 1,
                         npsFired = npsFired,
                         cardsChosen = cardsChosen,
                         cardAffinities = cardAffinities,
@@ -327,10 +346,20 @@ class Battle @Inject constructor(
 
             skillSpam.spamSkills()
 
+            // Debug Capture: same pre-Attack screenshot + same-screen gauge read as the EX-off
+            // path. The gauges fed to the planner above were taken before skill spam, so they
+            // are deliberately not reused here — capture pairs readings with pixels instead.
+            debugCapture.captureBattleScreen()
+
             val cards = clickAttack()
                 .takeUnless { shouldShuffle(it, npUsage) }
                 ?: shuffleCards()
-
+            debugCapture.captureTurn(
+                npUsage = npUsage,
+                cards = cards,
+                deployedServants = servantTracker.deployed.entries
+                    .associate { (slot, teamSlot) -> slot.name to teamSlot.name },
+            )
             card.clickCommandCards(cards, npUsage)
 
             // Collect a TurnRecord for passive learning.
@@ -341,8 +370,10 @@ class Battle @Inject constructor(
                 val skillsUsedThisTurn: List<String> = skillCooldownTracker.skillsUsedThisTurn().map { it.toString() }
                 _turnRecords.add(
                     TurnRecord(
-                        wave = state.stage,
-                        turn = state.turn,
+                        // 1-based, so a record cross-references its debug-capture sidecar
+                        // (w{wave}_t{turn}_*.json) without an off-by-one.
+                        wave = state.stage + 1,
+                        turn = state.turn + 1,
                         npsFired = npsFired,
                         cardsChosen = cardsChosen,
                         cardAffinities = cardAffinities,

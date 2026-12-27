@@ -163,7 +163,7 @@ class ConfigLearningService @Inject constructor(private val battleHistoryManager
         val npParts = perWaveNpFiredRate.entries
             .sortedBy { it.key }
             .joinToString(" ") { (wave, rate) ->
-                "wave${wave + 1}=${(rate * 100).toInt()}%"
+                "wave$wave=${(rate * 100).toInt()}%"
             }
         val npSection = if (npParts.isNotBlank()) " NP $npParts," else ""
 
@@ -171,7 +171,7 @@ class ConfigLearningService @Inject constructor(private val battleHistoryManager
             .sortedBy { it.key }
             .joinToString(" ") { (wave, pairs) ->
                 val tokens = pairs.joinToString("+") { (token, rate) -> "$token@${(rate * 100).toInt()}%" }
-                "wave${wave + 1}:$tokens"
+                "wave$wave:$tokens"
             }
         val skillSection = if (skillParts.isNotBlank()) " skills $skillParts," else ""
 

@@ -1,5 +1,27 @@
 # FGA-EX Changelog
-# FGA-EX Changelog
+
+## v3094-ex.8.5
+- **Debug Capture Mode (calibration aid)**: new "Debug Capture" toggle in Settings → Advanced. While
+  on, every battle turn saves a color screenshot of the battle screen — captured before the Attack
+  tap, so the NP gauge bars are visible — plus a JSON sidecar with everything the script observed
+  that turn: NP gauge readings per field slot, planned NP usage (fired NPs and cards before NP),
+  the parsed command cards (card, type, affinity) and the deployed servant map. Files are written
+  as `w{wave}_t{turn}_{timestamp}.png` / `.json` into the `debug/` subfolder of the same storage
+  root battle history uses (`history/`), with an internal-storage `debug/` fallback when no folder
+  is selected — so gauge-coordinate verification pairs the exact sampled pixels with the readings
+  taken from them. The PNG is the cropped-and-scaled game-area image (from `ScreenshotManager`),
+  i.e. the same coordinate space `npGaugeRegionA/B/C` are defined against, and the sidecar records
+  the screenshot's pixel size. Gauge readings are taken on the same battle screen as the
+  screenshot on both EX paths (never reused from a pre-skill read), and a turn whose pre-Attack
+  screenshot failed is skipped rather than saved from the post-Attack card screen. Wave/turn
+  labels are 1-based, matching the battle-history `TurnRecord` numbering, which was aligned to
+  1-based as well so a history record cross-references its capture without an off-by-one.
+  Capture failures log an auto-recovery entry (never a silent hole), an unconsumed screenshot is
+  released at run reset/exit instead of leaking until component teardown, and a storage-layer
+  null output stream routes the turn to the internal fallback instead of writing a sidecar with
+  no PNG. Zero overhead while off (default); all capture failures are swallowed so a run is never
+  interrupted. Battle history behavior is otherwise unchanged. Covered by new scripts-side
+  `DebugCaptureTest` tests (pref-off no-op, sidecar shape, skip path, failure swallowing).
 
 ## v3094-ex.8.3
 - **Spam per-turn restrictions exposed in the UI (audit P1-B)**: the Spam screen now has a "Turns"

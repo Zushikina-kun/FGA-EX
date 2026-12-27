@@ -13,6 +13,7 @@ import io.github.fate_grand_automata.scripts.models.battle.BattleState
 import io.github.fate_grand_automata.scripts.modules.Battle
 import io.github.fate_grand_automata.scripts.modules.CEDropsTracker
 import io.github.fate_grand_automata.scripts.modules.ConnectionRetry
+import io.github.fate_grand_automata.scripts.modules.DebugCapture
 import io.github.fate_grand_automata.scripts.modules.MaterialsTracker
 import io.github.fate_grand_automata.scripts.modules.PartySelection
 import io.github.fate_grand_automata.scripts.modules.Refill
@@ -56,6 +57,7 @@ class AutoBattle @Inject constructor(
     private val matTracker: MaterialsTracker,
     private val ceDropsTracker: CEDropsTracker,
     private val servantTracker: ServantTracker,
+    private val debugCapture: DebugCapture,
 ) : EntryPoint(exitManager),
     IFgoAutomataApi by api {
     sealed class ExitReason(val cause: Exception? = null) {
@@ -127,6 +129,10 @@ class AutoBattle @Inject constructor(
 
             throw ExitException(reason, makeExitState())
         } finally {
+            // Release a debug-capture screenshot left pending by a turn that never reached its
+            // save point, so exiting the script cannot leak its native image.
+            debugCapture.discardPending()
+
             refill.autoDecrement()
             matTracker.autoDecrement()
             ceDropsTracker.autoDecrement()

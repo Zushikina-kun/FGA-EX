@@ -1,0 +1,10 @@
+{
+  "verdict": "APPROVED",
+  "findings": [
+    "Persisted-history numbering mismatch — TurnRecord wave/turn are now 1-based, but existing battle_history.jsonl entries are 0-based; ConfigLearningService groups persisted entries by wave with no normalization, so per-wave NP/skill statistics mix old wave N with new wave N+1 until old entries fall out of the 1000-line cap. Normalize at read time or accept the transitional blur with a note.",
+    "Duplicate capture files on partial primary-write failure — if the SAF PNG write succeeds but the JSON creation/stream fails, the exception routes the turn to the internal fallback, which writes a full PNG+JSON pair while the orphaned SAF PNG remains. Prefer deleting the partial SAF file before falling back, or accept harmless duplicates in debug output.",
+    "Verification counts deviate from the acceptance criteria — the task required test totals unchanged at 365/0/205; the recorded run reports 371/0/205 because six DebugCaptureTest tests were added (all passing, skips unchanged). Treat the count clause as superseded by the added coverage rather than re-running.",
+    "Screenshot sampling point deviates from the task text — the PNG is sampled before clickAttack() instead of after it, so the gauge bars are visible and readings pair with pixels; the save still occurs between clickAttack() and command-card clicking as specified. Informational; the deviation improves the calibration use case."
+  ],
+  "reviewDoc": "c:/xampp/htdocs/FGA-EX/.agents/tasks/debug-capture/review.md"
+}

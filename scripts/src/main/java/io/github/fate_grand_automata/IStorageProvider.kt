@@ -24,6 +24,12 @@ interface IStorageProvider {
     fun dropBondScreenShot(pattern: Pattern, server: GameServer = GameServers.default)
 
     /**
+     * Saves a Debug Capture turn — a color screenshot of the battle screen plus its JSON sidecar —
+     * as `w{wave}_t{turn}_{timestamp}.png` / `.json` in the debug/ folder. Closes [screenshotPng].
+     */
+    fun saveDebugCapture(wave: Int, turn: Int, timestamp: Long, screenshotPng: Pattern, sidecarJson: String)
+
+    /**
      * For debugging images. Closes [image].
      */
     fun dump(name: String, image: Pattern)

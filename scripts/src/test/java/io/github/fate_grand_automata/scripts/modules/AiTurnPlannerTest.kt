@@ -83,6 +83,7 @@ class AiTurnPlannerTest {
             AiTurnPlannerHolder(planner),
             skillCooldownTracker,
             mockk(relaxed = true), // npGaugeTracker
+            mockk(relaxed = true), // debugCapture
         )
     }
 
@@ -276,6 +277,7 @@ class AiTurnPlannerTest {
             AiTurnPlannerHolder(planner),
             SkillCooldownTracker(),
             mockk(relaxed = true), // npGaugeTracker
+            mockk(relaxed = true), // debugCapture
         )
         state.nextStage()
         trackingBattle.performBattle()
@@ -348,6 +350,7 @@ class AiTurnPlannerTest {
             AiTurnPlannerHolder(planner),
             SkillCooldownTracker(),
             mockk(relaxed = true), // npGaugeTracker
+            mockk(relaxed = true), // debugCapture
         )
         // Stage 1 of a 3-wave quest is NOT final; stage 2 (the third wave) is.
         // Initial stage is -1, so three nextStage() calls are needed to reach stage 2.

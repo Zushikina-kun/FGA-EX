@@ -7,6 +7,9 @@ package io.github.fate_grand_automata.scripts.models
  * Collected by [Battle][io.github.fate_grand_automata.scripts.modules.Battle]
  * and persisted by BattleHistoryManager in `app/`.
  *
+ * [wave] and [turn] are 1-based, matching the debug-capture sidecar naming
+ * (`w{wave}_t{turn}_*.json`) so a history record cross-references its capture directly.
+ *
  * [skillsUsed] holds the token chars (as single-character strings, e.g. `["a", "d"]`) of every
  * servant/master skill cast during this turn, as recorded by [SkillCooldownTracker].
  *

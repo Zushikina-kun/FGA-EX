@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.BugReport
 import androidx.compose.material.icons.filled.Fullscreen
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.SystemUpdate
@@ -67,6 +68,13 @@ fun SettingsEntries.advancedGroup(vm: SettingsViewModel, goToFineTune: () -> Uni
             title = stringResource(R.string.p_debug_mode),
             summary = stringResource(R.string.p_debug_mode_summary),
             icon = icon(R.drawable.ic_bug),
+        )
+    }
+    item {
+        prefs.debugCapture.SwitchPreference(
+            title = stringResource(R.string.p_debug_capture),
+            summary = stringResource(R.string.p_debug_capture_summary),
+            icon = icon(Icons.Default.BugReport),
         )
     }
 

@@ -230,4 +230,60 @@ class StorageProvider @Inject constructor(val prefsCore: PrefsCore, @param:Appli
     fun getOrCreateHistoryDir() = dirRoot.getOrCreateDir(historyFolderName)
 
     fun findHistoryDir() = dirRoot?.findFile(historyFolderName)?.takeIf { it.isDirectory }
+
+    private val debugFolderName = "debug"
+
+    /** Same debug-capture write via the internal-storage fallback, used when the storage folder is unavailable. */
+    private fun saveDebugCaptureToInternal(
+        pngName: String,
+        jsonName: String,
+        screenshotPng: Pattern,
+        sidecarJson: String,
+    ) {
+        val debugDir = File(context.filesDir, debugFolderName).also { it.mkdirs() }
+
+        File(debugDir, pngName).outputStream().use { stream ->
+            screenshotPng.save(stream)
+        }
+
+        File(debugDir, jsonName).writeText(sidecarJson, Charsets.UTF_8)
+    }
+
+    override fun saveDebugCapture(wave: Int, turn: Int, timestamp: Long, screenshotPng: Pattern, sidecarJson: String) {
+        try {
+            val pngName = "w${wave}_t${turn}_$timestamp.png"
+            val jsonName = "w${wave}_t${turn}_$timestamp.json"
+            val debugDir = dirRoot.getOrCreateDir(debugFolderName)
+
+            val pngFile = debugDir.createFile(mimePng, pngName)
+                ?: throw KnownException(KnownException.Reason.CouldNotCreateDropScreenshotFile)
+            // A null stream is a failed write, not a skipped one — treating it as success
+            // would leave a JSON sidecar with no PNG, which looks like a complete capture.
+            val pngStream = resolver.openOutputStream(pngFile.uri)
+                ?: throw KnownException(KnownException.Reason.CouldNotCreateDropScreenshotFile)
+            pngStream.use { stream -> screenshotPng.save(stream) }
+
+            val jsonFile = debugDir.createFile("application/json", jsonName)
+                ?: throw KnownException(KnownException.Reason.CouldNotCreateDropScreenshotFile)
+            val jsonStream = resolver.openOutputStream(jsonFile.uri)
+                ?: throw KnownException(KnownException.Reason.CouldNotCreateDropScreenshotFile)
+            jsonStream.use { stream ->
+                stream.write(sidecarJson.toByteArray(Charsets.UTF_8))
+            }
+        } catch (e: Exception) {
+            Timber.w(e, "Storage folder unavailable for debug capture — writing to internal storage")
+            try {
+                saveDebugCaptureToInternal(
+                    pngName = "w${wave}_t${turn}_$timestamp.png",
+                    jsonName = "w${wave}_t${turn}_$timestamp.json",
+                    screenshotPng = screenshotPng,
+                    sidecarJson = sidecarJson,
+                )
+            } catch (inner: Exception) {
+                Timber.w(inner, "Failed to write debug capture to internal storage")
+            }
+        } finally {
+            screenshotPng.close()
+        }
+    }
 }

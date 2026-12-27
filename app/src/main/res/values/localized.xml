@@ -176,6 +176,8 @@ NOTE: You might have to use 'Show Internal Storage' in your device's file picker
     <string name="p_advanced">"Advanced"</string>
     <string name="p_debug_mode">"Debug mode"</string>
     <string name="p_debug_mode_summary">"Highlight the regions being matched"</string>
+    <string name="p_debug_capture">"Debug Capture"</string>
+    <string name="p_debug_capture_summary">"Saves a screenshot + data log each turn to the debug/ folder. Use this to verify NP gauge coordinates or diagnose card detection. Disable after capturing — screenshots slow down each turn."</string>
     <string name="p_record_screen">"Record Screen"</string>
     <string name="p_record_screen_summary">"Record the screen while a script runs. Each recording is saved in FGA's folder, named with the date and time it started."</string>
     <string name="p_root_screenshot">"Use Root for Screenshots"</string>

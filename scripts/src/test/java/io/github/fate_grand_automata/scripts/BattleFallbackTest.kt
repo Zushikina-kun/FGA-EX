@@ -67,7 +67,8 @@ class BattleFallbackTest {
             mockk<AutoChooseTarget>(relaxed = true),
             AiTurnPlannerHolder(planner),
             SkillCooldownTracker(),
-            mockk(relaxed = true),
+            mockk(relaxed = true), // npGaugeTracker
+            mockk(relaxed = true), // debugCapture
         )
     }
 

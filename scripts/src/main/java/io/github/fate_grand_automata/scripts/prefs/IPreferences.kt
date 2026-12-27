@@ -27,6 +27,9 @@ interface IPreferences {
     val screenshotDrops: Boolean
     val screenshotDropsUnmodified: Boolean
     val screenshotBond: Boolean
+
+    /** Debug Capture Mode: saves a per-turn screenshot + JSON sidecar to the debug/ folder. */
+    val debugCapture: Boolean
     var hidePlayButton: Boolean
     val hideSQInAPResources: Boolean
 

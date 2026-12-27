@@ -61,6 +61,7 @@ class BattleFallbackTest {
             skillSpam, shuffleChecker, stageTracker, autoChooseTarget,
             noAiTurnPlanner, skillCooldownTracker,
             mockk(relaxed = true), // npGaugeTracker
+            mockk(relaxed = true), // debugCapture
         )
     }
 
