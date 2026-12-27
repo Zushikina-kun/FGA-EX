@@ -306,6 +306,7 @@ class Card @Inject constructor(
     }
 
     // TODO: Use this to filter NPs for chain planning once NP card detection is reliable.
+    // Note: detected() on Set<CommandCard.NP> is used in the EX chain-priority path (Card.kt).
     fun NPUsage.detected(): NPUsage {
         val validNPs = (this.nps + spamNps).detected()
         return NPUsage(validNPs, this.cardsBeforeNP)

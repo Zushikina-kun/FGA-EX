@@ -46,27 +46,27 @@ class NpGaugeTracker @Inject constructor(api: IFgoAutomataApi) : IFgoAutomataApi
         // but we need a percentage, so we sample N horizontal slices.
         val strip = region.getPattern("NP-GAUGE-${slot.name}")
 
-        // Sample 20 vertical slices across the gauge width to estimate fill.
-        // Each slice is 1/20 of the total width; check if it's "lit".
-        val slices = 20
-        var litCount = 0
-        val sliceWidth = region.width / slices.toDouble()
+        strip.use { strip ->
+            // Sample 20 vertical slices across the gauge width to estimate fill.
+            val slices = 20
+            var litCount = 0
+            val sliceWidth = region.width / slices.toDouble()
 
-        for (i in 0 until slices) {
-            val sliceX = (i * sliceWidth).toInt()
-            val sliceRegion = io.github.lib_automata.Region(
-                sliceX,
-                0,
-                maxOf(1, sliceWidth.toInt()),
-                region.height,
-            )
-            val slicePattern = strip.crop(sliceRegion)
-            val isLit = slicePattern.use { it.threshold(BRIGHTNESS_THRESHOLD) }.use { it.isWhite() }
-            if (isLit) litCount++
+            for (i in 0 until slices) {
+                val sliceX = (i * sliceWidth).toInt()
+                val sliceRegion = io.github.lib_automata.Region(
+                    sliceX,
+                    0,
+                    maxOf(1, sliceWidth.toInt()),
+                    region.height,
+                )
+                val slicePattern = strip.crop(sliceRegion)
+                val isLit = slicePattern.use { it.threshold(BRIGHTNESS_THRESHOLD) }.use { it.isWhite() }
+                if (isLit) litCount++
+            }
+
+            (litCount * 100 / slices).coerceIn(0, 100)
         }
-
-        strip.close()
-        (litCount * 100 / slices).coerceIn(0, 100)
     } catch (e: Exception) {
         // Gauge region outside screen, servant not deployed, etc. — not an error.
         null

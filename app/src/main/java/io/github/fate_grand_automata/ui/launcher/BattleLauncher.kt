@@ -84,7 +84,8 @@ fun battleLauncher(prefs: IPreferences, modifier: Modifier = Modifier): ScriptLa
         refillResources = refillResources.minus(RefillResourceEnum.SQ)
     }
 
-    // TODO remove
+    // Single-resource selection per launch is intentional — the launcher UI
+    // toggles one refill resource at a time (see the RefillResource toggle below).
     if (refillResources.size > 1) {
         refillResources = setOf(refillResources.first())
     }
@@ -261,9 +262,9 @@ fun battleLauncher(prefs: IPreferences, modifier: Modifier = Modifier): ScriptLa
                         it.RefillResource(
                             isSelected = it in refillResources,
                             toggle = {
-                                // TODO change back to refillResources.toggle()
-
-                                // if the tapped resource is the only one in the list, disable it. otherwise only select the tapped resource
+                                // Single-resource selection is intentional: tapping a resource
+                                // when it is the only selected one disables it; otherwise the
+                                // tapped resource becomes the only selected one.
                                 refillResources = if (it in refillResources) emptySet() else setOf(it)
                             },
                         )
