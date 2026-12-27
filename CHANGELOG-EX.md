@@ -1,5 +1,9 @@
 # FGA-EX Changelog
 
+## v3094-ex.8.7
+- **Support refresh timing fix (upstream issue #2172)**: FGA was occasionally selecting the wrong support after refreshing the list — the refresh confirmation dialog's "Yes" button tap landed on a servant entry beneath the not-yet-visible dialog. Two fixes: (1) increased the post-click settle wait in `refresh()` from 0.5s to 0.8s so the dialog is fully on screen before the Yes tap; (2) `waitUntilRefreshAvailable()` no longer skips all delay when no previous refresh timestamp exists (first refresh of a session) — it now waits 0.3s to ensure the list is stable before tapping. Upstream issue open with no fix shipped yet.
+- **Upstream sync confirmed**: all 10 unmerged upstream commits (Gradle 9.9.4, AGP 9.5.3, EISDIR fix, StopGifts.png template, KR support_region_tool recrop) are already incorporated in prior merges — no code changes needed.
+
 ## v3094-ex.8.6
 - **NP gauge research integrated from Unity reversed source**: `BattleNpGaugeSystemComponent.cs` confirmed the gauge is a left-to-right `UIProgressBar` slider inside the servant portrait HUD (`BattleServantHeadUpComponent`), visible only before the Attack tap (TAC/COMMAND mode), hidden during animations (ACTION mode). `BattleScreenLocations.kt` now has a full calibration guide in the gauge comment — Unity class details, coordinate-space explanation, and step-by-step procedure using Debug Capture PNGs. KB gained a new `np_gauge_calibration` section covering the full methodology, sidecar JSON field reference, and calibration steps.
 
