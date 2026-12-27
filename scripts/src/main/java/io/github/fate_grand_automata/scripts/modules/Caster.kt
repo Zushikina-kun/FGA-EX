@@ -52,8 +52,14 @@ class Caster @Inject constructor(
     )
 
     private fun confirmSkillUse() {
-        if (skillConfirmation == null) {
+        // Only cache a positive result. If the first detection returns false (UI not ready,
+        // slow device, dialog dismissed before the check), do NOT permanently cache it —
+        // next skill cast will try again. Caching false caused the app to skip the OK tap
+        // for the entire session, effectively clicking Cancel on every skill when "Confirm
+        // Skill Use" is on in FGO's game settings (upstream issue #1969 / 2025).
+        if (skillConfirmation != true) {
             skillConfirmation = locations.battle.skillUseRegion.exists(images[Images.SkillUse], 0.5.seconds)
+                .takeIf { it } // only cache true; leave null/false to retry next cast
         }
         if (skillConfirmation == true) {
             locations.battle.skillOkClick.click()

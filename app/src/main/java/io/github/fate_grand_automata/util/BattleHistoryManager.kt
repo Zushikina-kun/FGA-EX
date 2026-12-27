@@ -1,6 +1,7 @@
 package io.github.fate_grand_automata.util
 
 import android.content.Context
+import androidx.documentfile.provider.DocumentFile
 import dagger.hilt.android.qualifiers.ApplicationContext
 import io.github.fate_grand_automata.scripts.entrypoints.AutoBattle
 import io.github.fate_grand_automata.scripts.enums.MaterialEnum
@@ -49,6 +50,9 @@ class BattleHistoryManager @Inject constructor(
         private const val HISTORY_DIR = "history"
         private const val HISTORY_FILE = "battle_history.jsonl"
         private const val MAX_DISPLAY_ENTRIES = 50
+
+        /** History is capped so months of unattended farming cannot grow the JSONL unbounded. */
+        private const val MAX_HISTORY_ENTRIES = 1000
         private val dateFormat = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault())
 
         private val json = Json {
@@ -132,6 +136,8 @@ class BattleHistoryManager @Inject constructor(
             storageProvider.resolver.openOutputStream(file.uri, "wa")?.use { out ->
                 out.write(line.toByteArray(Charsets.UTF_8))
             }
+
+            trimUserFolderHistory(file)
         } catch (e: Exception) {
             // Storage folder not set or unavailable — write to internal app storage instead
             Timber.w(e, "Storage folder unavailable for battle history — writing to internal storage")
@@ -139,10 +145,53 @@ class BattleHistoryManager @Inject constructor(
         }
     }
 
+    /** Keeps only the most recent [MAX_HISTORY_ENTRIES] lines of the user-folder history file.
+     *
+     * Trim failures must never propagate into the run-exit path, so everything is caught here.
+     */
+    private fun trimUserFolderHistory(file: DocumentFile) {
+        try {
+            val lines = storageProvider.resolver.openInputStream(file.uri)?.use { stream ->
+                stream.bufferedReader(Charsets.UTF_8).readLines()
+            } ?: return
+
+            if (lines.size > MAX_HISTORY_ENTRIES) {
+                val kept = lines.takeLast(MAX_HISTORY_ENTRIES)
+                storageProvider.resolver.openOutputStream(file.uri, "w")?.use { out ->
+                    out.write(
+                        kept.joinToString("\n").plus("\n").toByteArray(Charsets.UTF_8),
+                    )
+                }
+            }
+        } catch (e: Exception) {
+            Timber.w(e, "Failed to trim battle history in user folder")
+        }
+    }
+
+    /** Same cap for the internal-storage fallback history file. */
+    private fun trimInternalHistoryFile() {
+        try {
+            val file = File(File(context.filesDir, HISTORY_DIR), HISTORY_FILE)
+            if (!file.exists()) return
+
+            val lines = file.readLines(Charsets.UTF_8)
+            if (lines.size > MAX_HISTORY_ENTRIES) {
+                file.writeText(
+                    lines.takeLast(MAX_HISTORY_ENTRIES).joinToString("\n").plus("\n"),
+                    Charsets.UTF_8,
+                )
+            }
+        } catch (e: Exception) {
+            Timber.w(e, "Failed to trim battle history in internal storage")
+        }
+    }
+
     private fun appendToInternalFile(line: String) {
         try {
             val dir = File(context.filesDir, HISTORY_DIR).also { it.mkdirs() }
             File(dir, HISTORY_FILE).appendText(line, Charsets.UTF_8)
+
+            trimInternalHistoryFile()
         } catch (e: Exception) {
             Timber.w(e, "Failed to write battle history to internal storage")
         }

@@ -1,6 +1,7 @@
 package io.github.fate_grand_automata.ui.prefs
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
@@ -146,19 +147,30 @@ fun <T> MultiSelectChip(
     icon: VectorIcon? = null,
     entries: Map<T, String> = emptyMap(),
     enabled: Boolean = true,
+    subtitle: String = "",
 ) {
     Preference(
         title = { Text(title) },
         summary = {
-            FlowRow(
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                entries.forEach { (key, value) ->
-                    ChipPreferenceItem(
-                        text = value,
-                        isSelected = key in selected,
-                        onSelect = { onSelectedChange(selected.toggle(key)) },
+            Column {
+                if (subtitle.isNotBlank()) {
+                    Text(
+                        text = subtitle,
+                        style = preferenceSummaryStyle,
+                        modifier = Modifier.padding(bottom = 4.dp),
                     )
+                }
+
+                FlowRow(
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    entries.forEach { (key, value) ->
+                        ChipPreferenceItem(
+                            text = value,
+                            isSelected = key in selected,
+                            onSelect = { onSelectedChange(selected.toggle(key)) },
+                        )
+                    }
                 }
             }
         },

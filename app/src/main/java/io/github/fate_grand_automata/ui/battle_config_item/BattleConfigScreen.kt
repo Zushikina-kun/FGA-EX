@@ -2,6 +2,7 @@ package io.github.fate_grand_automata.ui.battle_config_item
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -387,22 +388,29 @@ private fun CommandCard(
         )
 
         if (vm.llmConfigured) {
-            HorizontalDivider()
+            // The AI card picker is silently ignored while EX Features is off, so hide it then.
+            val useExFeatures by vm.useExFeatures.collectAsState()
 
-            config.useAiCardPicker.SwitchPreference(
-                title = stringResource(R.string.p_ai_card_picker),
-                summary = stringResource(R.string.p_ai_card_picker_summary),
-            )
+            AnimatedVisibility(useExFeatures) {
+                Column {
+                    HorizontalDivider()
 
-            val useAiCardPicker by config.useAiCardPicker.remember()
-            val braveChains by config.braveChains.remember()
-            if (useAiCardPicker && braveChains.any { it != BraveChainEnum.None }) {
-                Text(
-                    text = stringResource(R.string.p_brave_chains_ai_override_warning),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.error,
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
-                )
+                    config.useAiCardPicker.SwitchPreference(
+                        title = stringResource(R.string.p_ai_card_picker),
+                        summary = stringResource(R.string.p_ai_card_picker_summary),
+                    )
+
+                    val useAiCardPicker by config.useAiCardPicker.remember()
+                    val braveChains by config.braveChains.remember()
+                    if (useAiCardPicker && braveChains.any { it != BraveChainEnum.None }) {
+                        Text(
+                            text = stringResource(R.string.p_brave_chains_ai_override_warning),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.error,
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                        )
+                    }
+                }
             }
 
             val aiRunsLearned by vm.aiRunsLearned.collectAsState()

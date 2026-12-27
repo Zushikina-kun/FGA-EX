@@ -18,7 +18,10 @@ class Locations @Inject constructor(
     val skill: SkillLocations,
 ) : IScriptAreaTransforms by scriptAreaTransforms {
 
-    val continueRegion = Region(120, 1000, 800, 300).xFromCenter()
+    // Widened from Region(120, 1000, 800, 300) to cover the Repeat button position
+    // after the FGO NA UI update that enlarged the results window and shifted the button
+    // (upstream issue #2153 / 2025 — upstream fix not yet shipped at time of writing).
+    val continueRegion = Region(120, 950, 800, 400).xFromCenter()
 
     val inventoryFullRegion = Region(-280, 860, 560, 190).xFromCenter()
 

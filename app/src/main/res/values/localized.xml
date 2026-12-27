@@ -280,6 +280,8 @@ NOTE: You might have to use 'Show Internal Storage' in your device's file picker
     <string name="spam_np">"NP:"</string>
     <string name="spam_skill">"S%1$d:"</string>
     <string name="spam_waves">"Waves"</string>
+    <string name="spam_turns">"Turns"</string>
+    <string name="spam_turns_summary">"Turns within the wave — empty means every turn"</string>
     <string name="spam_servant">"Servant:"</string>
     <string name="spam_presets">"PRESETS"</string>
     <string name="spam_preset_spam_all">"SPAM ALL"</string>

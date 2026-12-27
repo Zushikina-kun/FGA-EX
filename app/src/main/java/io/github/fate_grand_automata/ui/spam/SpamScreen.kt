@@ -149,6 +149,7 @@ fun SpamScreen(vm: SpamScreenViewModel = viewModel()) {
 private fun NpSpamView(spamConfig: SpamScreenViewModel.NpSpamState) {
     var selectedSpamMode by spamConfig.spamMode
     var selectedWaves by spamConfig.waves
+    var selectedTurns by spamConfig.turns
 
     Column {
         Row(
@@ -169,6 +170,11 @@ private fun NpSpamView(spamConfig: SpamScreenViewModel.NpSpamState) {
                 selected = selectedWaves,
                 onSelectChange = { selectedWaves = it },
             )
+
+            SelectTurns(
+                selected = selectedTurns,
+                onSelectChange = { selectedTurns = it },
+            )
         }
     }
 }
@@ -178,6 +184,7 @@ private fun SkillSpamView(index: Int, skillConfig: SpamScreenViewModel.SkillSpam
     var selectedSpamMode by skillConfig.spamMode
     var selectedTarget by skillConfig.target
     var selectedWaves by skillConfig.waves
+    var selectedTurns by skillConfig.turns
 
     Column {
         Row(
@@ -205,6 +212,11 @@ private fun SkillSpamView(index: Int, skillConfig: SpamScreenViewModel.SkillSpam
             SelectWaves(
                 selected = selectedWaves,
                 onSelectChange = { selectedWaves = it },
+            )
+
+            SelectTurns(
+                selected = selectedTurns,
+                onSelectChange = { selectedTurns = it },
             )
         }
     }
@@ -297,6 +309,18 @@ private fun SelectWaves(selected: Set<Int>, onSelectChange: (Set<Int>) -> Unit, 
         selected = selected,
         onSelectedChange = onSelectChange,
         entries = (1..3).associateWith { "$it" },
+        modifier = modifier,
+    )
+}
+
+@Composable
+private fun SelectTurns(selected: Set<Int>, onSelectChange: (Set<Int>) -> Unit, modifier: Modifier = Modifier) {
+    MultiSelectChip(
+        title = stringResource(R.string.spam_turns),
+        subtitle = stringResource(R.string.spam_turns_summary),
+        selected = selected,
+        onSelectedChange = onSelectChange,
+        entries = (1..9).associateWith { "$it" },
         modifier = modifier,
     )
 }

@@ -16,8 +16,12 @@ import io.github.fate_grand_automata.scripts.models.ServantPriorityPerWave
 import io.github.fate_grand_automata.scripts.models.battle.ChainPriorityPerWave
 
 @HiltViewModel(assistedFactory = CardPriorityViewModel.Factory::class)
-class CardPriorityViewModel @AssistedInject constructor(prefsCore: PrefsCore, @Assisted id: String) : ViewModel() {
+class CardPriorityViewModel @AssistedInject constructor(private val prefsCore: PrefsCore, @Assisted id: String) :
+    ViewModel() {
     val battleConfig = prefsCore.forBattleConfig(id)
+
+    /** Chain Priority settings are EX-only, so expose the EX toggle reactively for hiding them. */
+    val useExFeatures = prefsCore.useExFeatures.asFlow()
 
     @AssistedFactory
     interface Factory {

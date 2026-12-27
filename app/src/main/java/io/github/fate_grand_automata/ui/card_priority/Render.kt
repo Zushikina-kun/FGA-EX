@@ -1,5 +1,6 @@
 package io.github.fate_grand_automata.ui.card_priority
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -33,9 +34,12 @@ import io.github.fate_grand_automata.ui.prefs.listDialog
 import io.github.fate_grand_automata.util.stringRes
 
 @Composable
-fun CardPriorityListItem.Render(useAiCardPicker: Boolean = false) {
+fun CardPriorityListItem.Render(useAiCardPicker: Boolean = false, useExFeatures: Boolean = false) {
     val isServantPriorityOn by useServantPriority
     val isChainPriorityOn by useChainPriority
+    // Chain Priority is EX-only: its toggle, ordering editor and Brave Chains "Always" mode are
+    // hidden while EX Features is off, since the runtime ignores them there.
+    val chainPriorityAvailable = useExFeatures && isChainPriorityOn
 
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -58,19 +62,21 @@ fun CardPriorityListItem.Render(useAiCardPicker: Boolean = false) {
                 modifier = Modifier.fillMaxWidth(),
             )
 
-            CheckboxItem(
-                title = stringResource(R.string.p_chain_priority),
-                state = useChainPriority,
-                modifier = Modifier.fillMaxWidth(),
-            )
+            AnimatedVisibility(useExFeatures) {
+                CheckboxItem(
+                    title = stringResource(R.string.p_chain_priority),
+                    state = useChainPriority,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
 
             BraveChainsItem(
                 state = braveChains,
-                isChainPriorityOn = isChainPriorityOn,
+                isChainPriorityOn = chainPriorityAvailable,
             )
 
             val currentBraveChain by braveChains
-            if (useAiCardPicker && currentBraveChain != BraveChainEnum.None) {
+            if (useExFeatures && useAiCardPicker && currentBraveChain != BraveChainEnum.None) {
                 Text(
                     text = stringResource(R.string.p_brave_chains_ai_override_warning),
                     style = MaterialTheme.typography.bodySmall,
@@ -87,7 +93,7 @@ fun CardPriorityListItem.Render(useAiCardPicker: Boolean = false) {
             )
         }
 
-        if (isChainPriorityOn) {
+        if (chainPriorityAvailable) {
             ChainPriority(
                 priorities = chainPriority,
             )

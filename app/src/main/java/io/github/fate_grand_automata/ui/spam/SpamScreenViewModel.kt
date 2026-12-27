@@ -29,12 +29,17 @@ class SpamScreenViewModel @AssistedInject constructor(prefs: IPreferences, prefs
     }
     private val spamConfig = battleConfig.spam
 
-    data class NpSpamState(val spamMode: MutableState<SpamEnum>, val waves: MutableState<Set<Int>>)
+    data class NpSpamState(
+        val spamMode: MutableState<SpamEnum>,
+        val waves: MutableState<Set<Int>>,
+        val turns: MutableState<Set<Int>>,
+    )
 
     data class SkillSpamState(
         val spamMode: MutableState<SpamEnum>,
         val target: MutableState<SkillSpamTarget>,
         val waves: MutableState<Set<Int>>,
+        val turns: MutableState<Set<Int>>,
     )
 
     data class SpamState(val np: NpSpamState, val skills: List<SkillSpamState>)
@@ -43,14 +48,16 @@ class SpamScreenViewModel @AssistedInject constructor(prefs: IPreferences, prefs
         .map {
             SpamState(
                 np = NpSpamState(
-                    mutableStateOf(it.np.spam),
-                    mutableStateOf(it.np.waves),
+                    spamMode = mutableStateOf(it.np.spam),
+                    waves = mutableStateOf(it.np.waves),
+                    turns = mutableStateOf(it.np.turns),
                 ),
                 skills = it.skills.map { skill ->
                     SkillSpamState(
                         spamMode = mutableStateOf(skill.spam),
                         target = mutableStateOf(skill.target),
                         waves = mutableStateOf(skill.waves),
+                        turns = mutableStateOf(skill.turns),
                     )
                 },
             )
@@ -64,11 +71,13 @@ class SpamScreenViewModel @AssistedInject constructor(prefs: IPreferences, prefs
         state.forEach { servant ->
             servant.np.spamMode.value = spamMode
             servant.np.waves.value = allWaves
+            servant.np.turns.value = emptySet()
 
             servant.skills.forEach { skill ->
                 skill.spamMode.value = spamMode
                 skill.target.value = SkillSpamTarget.Self
                 skill.waves.value = allWaves
+                skill.turns.value = emptySet()
             }
         }
     }
@@ -91,12 +100,14 @@ class SpamScreenViewModel @AssistedInject constructor(prefs: IPreferences, prefs
                 np = NpSpamConfig(
                     spam = it.np.spamMode.value,
                     waves = it.np.waves.value,
+                    turns = it.np.turns.value,
                 ),
                 skills = it.skills.map { skill ->
                     SkillSpamConfig(
                         spam = skill.spamMode.value,
                         target = skill.target.value,
                         waves = skill.waves.value,
+                        turns = skill.turns.value,
                     )
                 },
             )

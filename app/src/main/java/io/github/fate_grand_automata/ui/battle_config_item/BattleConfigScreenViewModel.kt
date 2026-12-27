@@ -20,10 +20,12 @@ import io.github.fate_grand_automata.scripts.prefs.IPreferences
 import io.github.fate_grand_automata.ui.skill_maker.SkillMakerModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import timber.log.Timber
@@ -33,7 +35,7 @@ import java.util.UUID
 @HiltViewModel(assistedFactory = BattleConfigScreenViewModel.Factory::class)
 class BattleConfigScreenViewModel @AssistedInject constructor(
     private val prefs: IPreferences,
-    prefsCore: PrefsCore,
+    private val prefsCore: PrefsCore,
     private val configLearningService: ConfigLearningService,
     private val completedRunsHolder: CompletedRunsHolder,
     @Assisted id: String,
@@ -117,6 +119,10 @@ class BattleConfigScreenViewModel @AssistedInject constructor(
             prefs.llm.llmGeminiKey.isNotBlank() ||
             prefs.llm.llmGroqKey.isNotBlank() ||
             prefs.llm.llmCustomUrl.isNotBlank()
+
+    /** EX-only settings (AI card picker) are hidden while EX Features is off, so expose it reactively. */
+    val useExFeatures: StateFlow<Boolean> = prefsCore.useExFeatures.asFlow()
+        .stateIn(viewModelScope, SharingStarted.Eagerly, prefsCore.useExFeatures.get())
 
     /**
      * Number of runs recorded for this config; exposed as a StateFlow so Compose re-reads it
