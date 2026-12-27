@@ -104,12 +104,35 @@ class BattleScreenLocations @Inject constructor(
 
     /**
      * NP gauge regions — thin horizontal strips used for brightness-threshold
-     * percentage estimation. Measured from a 2048×921 landscape screenshot at 1440p scale.
-     * xFromCenter() handles aspect-ratio differences automatically.
+     * percentage estimation. The gauge fills left-to-right as a standard progress bar.
      *
-     * Coordinates measured from device pixel analysis:
-     *   y ≈ 1300 (1440p), gauge center x ≈ -1054 / 0 / +1057 from screen center
+     * Unity source (BattleNpGaugeSystemComponent.cs, reversed engineering):
+     *   - NP gauge is a UIProgressBar[] slider system inside BattleServantHeadUpComponent
+     *   - Lives in the bottom-left servant portrait HUD alongside the HP bar
+     *   - Component name: BattleNextTDgaugeComponent (TD = Treasure Device = NP)
+     *   - Gauge is ONLY visible in TAC/COMMAND mode (battle screen before Attack tap)
+     *   - Hidden in ACTION mode (during animations) — read gauges before clickAttack()
+     *   - Fills left-to-right; bright (lit) pixels = charge; dark pixels = empty
+     *   - fullGauge sprite activates when nowparam >= maxparam (100%+)
+     *
+     * Screenshot coordinate space:
+     *   - FGA crops screenshots to the game area (removes letterbox bars) before template
+     *     matching. All coordinates here are in that 720p cropped game-area space, NOT raw
+     *     screen pixels. Debug capture PNGs are also in this same space, so coordinates
+     *     measured on a debug PNG map directly to these Region values.
+     *
+     * Current values (measured from one 2048×921 device at 1440p scale — UNVERIFIED):
+     *   y ≈ 1295 (1440p), gauge center x ≈ -1054 / 0 / +1057 from screen center
      *   each gauge strip ≈ 300px wide, 10px tall at 1440p
+     *
+     * To calibrate for your device:
+     *   1. Enable Settings → Advanced → Debug Capture
+     *   2. Run one battle turn
+     *   3. Open FGA folder → debug/ → open the .png file in an image editor
+     *   4. Find the NP gauge bars in the bottom-left servant portrait area
+     *   5. Read y-coordinate of the bar center and x-offsets for each of the 3 servants
+     *   6. Update npGaugeRegionA/B/C below (all 3 share the same y)
+     *   7. Confirm with the matching .json file — npGauges should show 0–100 not null
      */
     val npGaugeRegionA = Region(-1204, 1295, 300, 10).xFromCenter()
     val npGaugeRegionB = Region(-150, 1295, 300, 10).xFromCenter()

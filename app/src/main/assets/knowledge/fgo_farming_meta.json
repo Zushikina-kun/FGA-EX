@@ -1,8 +1,8 @@
 {
   "_meta": {
-    "version": "2027-01-kb-expanded",
+    "version": "2027-01-kb-calibration",
     "description": "FGO farming meta knowledge base for FGA-EX AI advisor. Covers top support and DPS servants, skill effects, NP details, team compositions, looping conditions, CE math, and strategy patterns. Used to give the LLM enough game knowledge to generate accurate AutoSkill command strings and make smart card decisions. Updated 2027-01: corrected Koyanskaya/Oberon/Castoria/Merlin/Skadi/Arjuna Alter skills; corrected Morgan class; added Chen Gong, Melusine form details, Space Ishtar NP color mechanic, Ruler Skadi archetype, Chen Gong Loop archetype, bond/QP CE categories, and preset_conventions section.",
-    "sources": ["gamepress.gg", "game8.co", "gamewith.net", "allthings.how", "mmoculture.com", "kscopedia.net"]
+    "sources": ["gamepress.gg", "game8.co", "gamewith.net", "allthings.how", "mmoculture.com", "kscopedia.net", "github.com/softwarevamp/FateGO-Reversed-Engineering", "fategrandorder.fandom.com/wiki/Noble_Phantasm", "github.com/Fate-Grand-Automata/FGA/blob/master/CONTRIBUTING.md"]
   },
 
   "game_mechanics": {
@@ -1870,5 +1870,70 @@
       "3. Use class-advantaged servants for harder waves",
       "4. Stack buffs before the highest HP wave (usually wave 3)"
     ]
+  }
+,
+  "np_gauge_calibration": {
+    "_source": "Unity reverse-engineering (softwarevamp/FateGO-Reversed-Engineering) + FGA CONTRIBUTING.md + FGO wiki",
+    "gauge_component": {
+      "unity_class": "BattleNpGaugeSystemComponent",
+      "parent_component": "BattleServantHeadUpComponent",
+      "unity_name": "BattleNextTDgaugeComponent (TD = Treasure Device = NP)",
+      "type": "UIProgressBar slider array (sliderlist)",
+      "fill_direction": "left-to-right, 0.0 to 1.0 normalized",
+      "full_gauge_sprite": "activates when nowparam >= maxparam (100%+)",
+      "over_gauge_sprite": "activates when sliderlist[0].value >= 1.0 (overcharge)",
+      "visibility": {
+        "TAC_mode": "visible — this is the battle screen BEFORE Attack tap",
+        "COMMAND_mode": "visible",
+        "ACTION_mode": "HIDDEN — during skill/NP animations",
+        "WAVE_START_mode": "hidden"
+      },
+      "location": "Bottom-left servant portrait HUD, below HP bar"
+    },
+    "coordinate_system": {
+      "note": "FGA crops screenshots to the game area before matching. All coordinates in BattleScreenLocations.kt are in the 720p CROPPED game-area space, NOT raw screen pixels.",
+      "debug_capture_space": "Debug Capture PNGs are also in this same 720p cropped space — coordinates measured on a debug PNG map directly to Region values in BattleScreenLocations.kt.",
+      "current_values_1440p": {
+        "y": 1295,
+        "strip_height": 10,
+        "strip_width": 300,
+        "slotA_x_from_center": -1204,
+        "slotB_x_from_center": -150,
+        "slotC_x_from_center": 907,
+        "source": "Single device measurement (2048x921 screen), UNVERIFIED for other devices"
+      }
+    },
+    "calibration_procedure": {
+      "step1": "Settings -> Advanced -> Enable Debug Capture",
+      "step2": "Run one full battle turn (any quest)",
+      "step3": "Open FGA folder -> debug/ -> open the .png file for wave 1 turn 1",
+      "step4": "The PNG is the battle screen BEFORE the Attack tap. Find the three NP gauge bars in the bottom-left servant portrait area (below each servant HP bar)",
+      "step5": "In an image editor, measure the y-coordinate of each gauge bar center and x-coordinates of their left edges. The image is 1280x720 (720p game area).",
+      "step6": "Convert to 1440p: multiply y by 2, multiply x offsets by 2. Express x as offset from screen center (screen_center_x = 640 at 720p, 1280 at 1440p).",
+      "step7": "Open the matching .json file. If npGauges shows null, the region missed. If it shows 0-100, the region is correct.",
+      "step8": "Update npGaugeRegionA/B/C in BattleScreenLocations.kt with the corrected values.",
+      "note": "All 3 gauge bars share the same y. Only the x offsets and potentially the strip width differ per device layout."
+    },
+    "brightness_threshold_method": {
+      "approach": "Sample 20 vertical slices across the gauge strip width. For each slice, threshold at BRIGHTNESS_THRESHOLD=0.5 and check if any pixel is 'lit' (bright gold/yellow color of a charged gauge vs dark background of an empty gauge).",
+      "lit_count_to_percent": "litCount * 100 / 20 slices",
+      "why_it_works": "NP gauge fills left-to-right with a bright gold/yellow gradient. Empty regions are dark. The threshold cleanly separates charged from uncharged pixels.",
+      "limitation": "Full gauge (100%) activates a fullGauge sprite overlay which may be a different color — over-gauge readings may be slightly inaccurate at exactly 100%."
+    },
+    "debug_capture_sidecar_format": {
+      "file_pattern": "debug/w{wave}_t{turn}_{timestamp_ms}.png and .json",
+      "json_fields": {
+        "wave": "1-based wave number",
+        "turn": "1-based turn within wave",
+        "timestamp": "Unix milliseconds",
+        "screenshotWidth": "PNG width in pixels (720p game area)",
+        "screenshotHeight": "PNG height in pixels (720p game area)",
+        "npGauges": "Map of slot (A/B/C) to estimated percentage 0-100, or null if unreadable",
+        "npUsage": "Which NPs were commanded this turn and cardsBeforeNP",
+        "cards": "Five face cards on screen with type and affinity",
+        "deployedServants": "Which team slot is in which field slot"
+      },
+      "gauge_null_means": "Region outside screen bounds, servant not deployed, or coordinates need adjustment for this device"
+    }
   }
 }
