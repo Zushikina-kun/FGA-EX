@@ -37,6 +37,9 @@ class SettingsViewModel @Inject constructor(
     init {
         storageSummary.value = storageProvider.rootDirName
         historyStorageLabel.value = storageProvider.rootDirName
+        // Load history immediately so the screen is populated on first open,
+        // not only after the user taps the manual refresh button.
+        loadHistory()
     }
 
     fun loadHistory() = viewModelScope.launch {
