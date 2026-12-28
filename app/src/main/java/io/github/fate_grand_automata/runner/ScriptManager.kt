@@ -37,6 +37,7 @@ import io.github.fate_grand_automata.ui.launcher.ScriptLauncherResponse
 import io.github.fate_grand_automata.ui.runner.ScriptRunnerUIState
 import io.github.fate_grand_automata.ui.runner.ScriptRunnerUIStateHolder
 import io.github.fate_grand_automata.ui.support_img_namer.showSupportImageNamer
+import io.github.fate_grand_automata.util.AutoBackupManager
 import io.github.fate_grand_automata.util.BattleHistoryManager
 import io.github.fate_grand_automata.util.FakedComposeView
 import io.github.fate_grand_automata.util.ImageLoader
@@ -79,6 +80,7 @@ class ScriptManager @Inject constructor(
     private val launcherResponseHandler: ScriptLauncherResponseHandler,
     private val shizukuConnection: ShizukuConnection,
     private val battleHistoryManager: BattleHistoryManager,
+    private val autoBackupManager: AutoBackupManager,
 ) {
     var scriptState: ScriptState = ScriptState.Stopped
         private set
@@ -271,6 +273,12 @@ class ScriptManager @Inject constructor(
                     materials = e.state.materials,
                     turnRecords = e.state.turnRecords,
                 )
+
+                // Run auto backup if scheduled interval has elapsed
+                if (autoBackupManager.shouldRunBackup()) {
+                    val configIds = preferences.battleConfigs.map { it.id }
+                    autoBackupManager.runBackup(configIds)
+                }
 
                 showBattleExit(service, e)
             }

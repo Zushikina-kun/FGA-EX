@@ -65,6 +65,18 @@ class PrefsCore @Inject constructor(maker: PrefMaker, @param:ApplicationContext 
     val lotteryUseLongPress = maker.bool("lottery_use_long_press", false)
     val lotteryLongPressDurationMs = maker.int("lottery_long_press_duration_ms", 2000)
 
+    /** Lottery → Gift Box automatic loop — when present box fills, collect and resume lottery. */
+    val lotteryLoopToGiftBox = maker.bool("lottery_loop_to_gift_box", false)
+
+    /** Server clock on Home screen. */
+    val showServerClock = maker.bool("show_server_clock", true)
+
+    /** Auto backup — scheduled local zip of all configs to a user-chosen folder. */
+    val autoBackupEnabled = maker.bool("auto_backup_enabled", false)
+    val autoBackupIntervalDays = maker.int("auto_backup_interval_days", 1)
+    val autoBackupLastRun = maker.stringAsLong("auto_backup_last_run", 0L)
+    val autoBackupFolderUri = maker.string("auto_backup_folder_uri", "")
+
     val supportSwipesPerUpdate = maker.int("support_swipes_per_update_x", 10)
     val supportMaxUpdates = maker.int("support_max_updates_x", 20)
 

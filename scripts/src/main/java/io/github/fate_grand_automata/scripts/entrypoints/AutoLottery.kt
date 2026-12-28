@@ -47,7 +47,27 @@ class AutoLottery @Inject constructor(
             moveToPresentBox?.region?.click()
 
             3.seconds.wait()
-            giftBox.script()
+
+            try {
+                giftBox.script()
+            } catch (e: Exception) {
+                // GiftBox script finished (throws its own ExitException on completion).
+                // If lotteryLoopToGiftBox is on, navigate back and resume spinning instead
+                // of stopping the entire session.
+            }
+
+            if (prefs.lotteryLoopToGiftBox) {
+                // Brief settle wait, then check if we're back on the active lottery screen
+                // (box not finished). If the lottery screen is active, resume spinning.
+                3.seconds.wait()
+                val backOnLottery = !locations.lottery.doneRegion.exists(
+                    images[Images.LotteryBoxFinished],
+                    similarity = 0.85,
+                ) && !locations.lottery.checkRegion.exists(images[Images.LotteryBoxFinished])
+                if (backOnLottery) {
+                    return // resume the main loop which will continue spinning
+                }
+            }
         }
 
         throw ExitException(ExitReason.PresentBoxFull)

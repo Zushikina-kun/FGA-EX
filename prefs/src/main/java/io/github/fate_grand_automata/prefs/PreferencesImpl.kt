@@ -163,6 +163,26 @@ class PreferencesImpl @Inject constructor(val prefs: PrefsCore, private val comp
     override val lotteryUseLongPress get() = prefs.lotteryUseLongPress.get()
     override val lotteryLongPressDurationMs get() = prefs.lotteryLongPressDurationMs.get()
 
+    override var lotteryLoopToGiftBox: Boolean
+        get() = prefs.lotteryLoopToGiftBox.get()
+        set(value) {
+            prefs.lotteryLoopToGiftBox.set(value)
+        }
+    override val showServerClock get() = prefs.showServerClock.get()
+
+    override val autoBackupEnabled get() = prefs.autoBackupEnabled.get()
+    override val autoBackupIntervalDays get() = prefs.autoBackupIntervalDays.get()
+    override var autoBackupLastRun: Long
+        get() = prefs.autoBackupLastRun.get()
+        set(value) {
+            prefs.autoBackupLastRun.set(value)
+        }
+    override var autoBackupFolderUri: String
+        get() = prefs.autoBackupFolderUri.get()
+        set(value) {
+            prefs.autoBackupFolderUri.set(value)
+        }
+
     private val autoSkillMap = mutableMapOf<String, IBattleConfig>()
 
     override val servant: IServantEnhancementPreferences =

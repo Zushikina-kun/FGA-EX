@@ -52,6 +52,18 @@ interface IPreferences {
     val lotteryUseLongPress: Boolean
     val lotteryLongPressDurationMs: Int
 
+    /** Lottery → Gift Box automatic loop. */
+    var lotteryLoopToGiftBox: Boolean
+
+    /** Server clock widget visibility on Home screen. */
+    val showServerClock: Boolean
+
+    /** Auto backup settings. */
+    val autoBackupEnabled: Boolean
+    val autoBackupIntervalDays: Int
+    var autoBackupLastRun: Long
+    var autoBackupFolderUri: String
+
     val stageCounterSimilarity: Double
     val stageCounterNew: Boolean
     val waitBeforeTurn: Duration

@@ -260,11 +260,14 @@ fun MainScreen(vm: MainScreenViewModel = viewModel(), navigate: (MainScreenDesti
         }
     }
 
+    val showServerClock by vm.prefsCore.showServerClock.remember()
+
     MainScreenContent(
         navigate = navigate,
         overlayServiceStarted = overlayServiceStarted,
         toggleOverlayService = { toggleOverlayService() },
         setupSteps = setupSteps,
+        showServerClock = showServerClock,
     )
 }
 
@@ -350,6 +353,7 @@ private fun MainScreenContent(
     overlayServiceStarted: Boolean,
     toggleOverlayService: () -> Unit,
     setupSteps: List<SetupStep>,
+    showServerClock: Boolean = false,
 ) {
     Box(
         modifier = Modifier
@@ -363,6 +367,12 @@ private fun MainScreenContent(
 
             // The scripts can't run until setup is done, so the checklist has the screen to itself
             if (setupSteps.isEmpty()) {
+                // Server clock — shown when enabled in Settings → Advanced
+                if (showServerClock) {
+                    io.github.fate_grand_automata.ui.ServerClockCard(
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                    )
+                }
                 ScriptGuideGrid(
                     openWikiPage = { navigate(MainScreenDestinations.WikiPage(it)) },
                     contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = floatingButtonClearance),

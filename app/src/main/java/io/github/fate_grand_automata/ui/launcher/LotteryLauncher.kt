@@ -27,6 +27,7 @@ fun lotteryLauncher(prefs: IPreferences, modifier: Modifier = Modifier): ScriptL
     var receiveEmbers by remember { mutableStateOf(prefs.receiveEmbersWhenGiftBoxFull) }
     var maxGoldEmberStackSize by remember { mutableStateOf(prefs.maxGoldEmberStackSize) }
     var maxGoldEmberTotalCount by remember { mutableStateOf(prefs.maxGoldEmberTotalCount) }
+    var loopToGiftBox by remember { mutableStateOf(prefs.lotteryLoopToGiftBox) }
 
     Column(
         modifier = modifier
@@ -71,12 +72,32 @@ fun lotteryLauncher(prefs: IPreferences, modifier: Modifier = Modifier): ScriptL
                 maxGoldEmberTotalCount = maxGoldEmberTotalCount,
                 changeMaxGoldEmberTotalCount = { maxGoldEmberTotalCount = it },
             )
+
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 5.dp)
+                    .clickable { loopToGiftBox = !loopToGiftBox },
+            ) {
+                Text(
+                    stringResource(R.string.p_lottery_loop_to_gift_box),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.secondary,
+                )
+                Switch(
+                    checked = loopToGiftBox,
+                    onCheckedChange = { loopToGiftBox = it },
+                )
+            }
         }
     }
 
     return ScriptLauncherResponseBuilder(
         canBuild = { true },
         build = {
+            prefs.lotteryLoopToGiftBox = loopToGiftBox
             ScriptLauncherResponse.Lottery(
                 if (receiveEmbers) {
                     ScriptLauncherResponse.GiftBox(maxGoldEmberStackSize, maxGoldEmberTotalCount)

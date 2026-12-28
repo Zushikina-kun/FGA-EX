@@ -79,6 +79,13 @@ fun SettingsEntries.advancedGroup(vm: SettingsViewModel, goToFineTune: () -> Uni
     }
 
     item {
+        prefs.showServerClock.SwitchPreference(
+            title = stringResource(R.string.p_show_server_clock),
+            summary = stringResource(R.string.p_show_server_clock_summary),
+        )
+    }
+
+    item {
         prefs.giftBoxCollectGoldXP.SwitchPreference(
             title = stringResource(R.string.p_gift_box_gold_xp),
             summary = stringResource(R.string.p_gift_box_collect_types_summary),

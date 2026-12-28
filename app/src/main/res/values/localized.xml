@@ -190,6 +190,31 @@ NOTE: You might have to use 'Show Internal Storage' in your device's file picker
 
     <string name="p_lottery_long_press">"Lottery Long Press"</string>
     <string name="p_lottery_long_press_summary">"Hold the spin button instead of 20 rapid taps — faster box clearing. Requires Android 8.0+. Duration configurable in Fine-tune settings."</string>
+
+    <string name="p_lottery_loop_to_gift_box">"Loop: Lottery → Gift Box"</string>
+    <string name="p_lottery_loop_to_gift_box_summary">"After collecting embers from the present box, automatically return to the lottery and keep spinning."</string>
+
+    <string name="p_show_server_clock">"Show Server Clock"</string>
+    <string name="p_show_server_clock_summary">"Show current server times and daily reset countdowns on the main screen."</string>
+
+    <string name="server_clock_title">"Server Clock"</string>
+    <string name="server_clock_jp">"JP"</string>
+    <string name="server_clock_na">"NA"</string>
+    <string name="server_clock_tw">"TW/CN"</string>
+    <string name="server_clock_kr">"KR"</string>
+    <string name="server_clock_resets_in">"Resets in %1$s"</string>
+
+    <string name="p_auto_backup">"Auto Backup"</string>
+    <string name="p_auto_backup_summary">"Automatically zip all battle configs on a schedule. Saves to your chosen backup folder — pick any SAF-accessible location including Google Drive, OneDrive, or SD card."</string>
+    <string name="p_auto_backup_folder">"Backup Folder"</string>
+    <string name="p_auto_backup_folder_summary">"Where to save backup zips. Defaults to your FGA storage folder. Pick any folder including cloud-synced ones."</string>
+    <string name="p_auto_backup_interval">"Backup Interval"</string>
+    <string name="p_auto_backup_interval_summary">"How often to create a new backup."</string>
+    <string name="p_auto_backup_last_run">"Last backup: %1$s"</string>
+    <string name="p_auto_backup_never">"Never"</string>
+    <string name="p_auto_backup_restore">"Restore from Backup"</string>
+    <string name="p_auto_backup_restore_summary">"Select a backup zip to restore all configs from."</string>
+    <string name="p_auto_backup_restored">"Restored %1$d config(s)"</string>
     <string name="p_record_screen">"Record Screen"</string>
     <string name="p_record_screen_summary">"Record the screen while a script runs. Each recording is saved in FGA's folder, named with the date and time it started."</string>
     <string name="p_root_screenshot">"Use Root for Screenshots"</string>
