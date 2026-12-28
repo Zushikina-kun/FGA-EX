@@ -816,6 +816,14 @@ If your FGO version isn't recognized or runs inside an app cloner, select your s
     <string name="use_spam_v2">Spam V2</string>
     <string name="use_spam_v2_summary">When enabled, AI decides skills for turns not covered by your command script.</string>
 
+    <!-- Teapot AP-restore dialog auto-handler -->
+    <string name="p_auto_use_teapot">Auto-use Teapot</string>
+    <string name="p_auto_use_teapot_summary">Automatically use the Teapot (Mana Prism Tea) AP-restore dialog when it appears mid-battle. Turn off to dismiss it instead.</string>
+
+    <!-- Storm Pod AP-restore dialog auto-handler -->
+    <string name="p_auto_use_storm_pod">Auto-use Storm Pod</string>
+    <string name="p_auto_use_storm_pod_summary">Automatically use the Storm Pod (Storm Order) AP-restore dialog when it appears mid-battle. Turn off to dismiss it instead.</string>
+
     <!-- Stuck-screen watchdog -->
     <string name="p_enable_stuck_detection">Stuck-Screen Recovery</string>
     <string name="p_enable_stuck_detection_summary">When no known screen is detected for several consecutive checks, tap the screen and the Attack button to try to unstick the run, then ask for manual recovery.</string>

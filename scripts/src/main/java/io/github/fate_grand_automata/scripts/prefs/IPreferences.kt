@@ -108,6 +108,12 @@ interface IPreferences {
 
     val useSpamV2: Boolean
 
+    /** Auto-use the Teapot (Mana Prism Tea) AP-restore dialog when it appears mid-battle. */
+    val autoUseTeapot: Boolean
+
+    /** Auto-use the Storm Pod (Storm Order) AP-restore dialog when it appears mid-battle. */
+    val autoUseStormPod: Boolean
+
     val llm: ILlmPreferences
 
     val servant: IServantEnhancementPreferences

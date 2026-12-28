@@ -1,0 +1,13 @@
+{
+  "verdict": "CHANGES_REQUESTED",
+  "findings": [
+    {
+      "file": "CHANGELOG-EX.md",
+      "section": "v3094-ex.8.3 entry, test-tally line",
+      "issue": "The entry states './gradlew :scripts:test' now reports '365 completed, 0 failed, 34 skipped'. The recorded test results (scripts/build/test-results/test, 12/27 13:32) aggregate to 365 tests, 0 failures, 0 errors, 205 skipped: the class-level @Disabled skips every test in AttackUtilsTest, AvoidChainTest, BraveChainTest, ColorChainTest and MightyChainTest (56+32+24+46+47 = 205), i.e. the 34 previously failing tests plus 171 tests that were passing before this change.",
+      "consequence": "The changelog's verification claim is factually wrong and hides that 171 previously green upstream tests are no longer executed, understating the coverage reduction from the requested class-level annotation.",
+      "correction": "Change the line to the actual tally, e.g. '365 completed, 0 failed, 205 skipped (the five annotated classes in full, including the 34 previously failing tests)'. Optionally state in the docs/TODO-EX.md section that whole classes are skipped, not just the failing cases."
+    }
+  ],
+  "reviewDoc": "c:/xampp/htdocs/FGA-EX/.agents/tasks/audit-medium/review.md"
+}

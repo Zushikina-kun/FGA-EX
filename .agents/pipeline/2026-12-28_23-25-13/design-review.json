@@ -1,0 +1,29 @@
+{
+  "verdict": "CHANGES_REQUESTED",
+  "findings": [
+    {
+      "id": 1,
+      "severity": "MEDIUM",
+      "title": "Exception thrown every loop iteration, not just once",
+      "location": "Design section: 'Error handling for the placeholder period'; detector function snippets",
+      "problem": "ImageLoader.get() uses getOrPut which only caches successful loads. When the asset file is absent, FileNotFoundException propagates before anything is stored in the cache, so the next call re-attempts the full load. With a 0.5 s loop interval, two FileNotFoundException instances are thrown and caught on every main-loop iteration for every battle run until the assets are committed. The design presents the guard as safe (correct for correctness) but does not acknowledge or accept this per-iteration overhead.",
+      "fix": "Either (A) add an explicit acceptance note to the design stating the per-iteration exception cost is acceptable for the placeholder period, or (B) add a short-circuit boolean flag (teapotAssetMissing / stormPodAssetMissing) set on first catch to reduce subsequent iterations to a cheap Boolean check."
+    },
+    {
+      "id": 2,
+      "severity": "NIT",
+      "title": "Region.contains(Pattern) attributed to Region class rather than AutomataApi extension",
+      "location": "Design section: 'Detection and handler logic in AutoBattle.kt' – 'Detector functions', paragraph beginning 'The in operator calls…'",
+      "problem": "Region itself only defines operator fun contains(region: Region). The Pattern-accepting overload is operator fun Region.contains(image: Pattern) = exists(image) declared as an extension in AutomataApi. The behavior is correct; the source attribution is wrong.",
+      "fix": "Change to: 'The in operator resolves to the extension operator fun Region.contains(image: Pattern) = exists(image) declared in AutomataApi (available in AutoBattle via the IFgoAutomataApi by api delegation).'"
+    },
+    {
+      "id": 3,
+      "severity": "NIT",
+      "title": "'Five adjacent EX-feature booleans' count is wrong",
+      "location": "Design section: 'Preference flags' – 'PreferencesImpl', rationale sentence",
+      "problem": "PreferencesImpl has four adjacent EX-feature boolean overrides (useExFeatures, useAiSkillFallback, useAiAutoMode, useSpamV2), not five. The code snippets are correct; only the count in the prose is wrong.",
+      "fix": "Change 'five adjacent EX-feature booleans' to 'four adjacent EX-feature booleans'."
+    }
+  ]
+}

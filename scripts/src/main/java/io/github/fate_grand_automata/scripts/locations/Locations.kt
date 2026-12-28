@@ -16,6 +16,7 @@ class Locations @Inject constructor(
     val battle: BattleScreenLocations,
     val servant: ServantLevelLocations,
     val skill: SkillLocations,
+    val consumable: ConsumableLocations,
 ) : IScriptAreaTransforms by scriptAreaTransforms {
 
     // Widened from Region(120, 1000, 800, 300) to cover the Repeat button position

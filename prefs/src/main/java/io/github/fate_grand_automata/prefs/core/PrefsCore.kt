@@ -126,6 +126,10 @@ class PrefsCore @Inject constructor(maker: PrefMaker, @param:ApplicationContext 
 
     val useSpamV2 = maker.bool("use_spam_v2", false)
 
+    // Mid-battle AP-restore dialog handlers — true = auto-use, false = auto-dismiss.
+    val autoUseTeapot = maker.bool("autoUseTeapot", default = true)
+    val autoUseStormPod = maker.bool("autoUseStormPod", default = true)
+
     // Multi-provider LLM keys — priority: OpenRouter first, Gemini second, Groq fallback.
     // OpenRouter free tier: https://openrouter.ai (no daily limit on :free models)
     // Gemini: https://aistudio.google.com (free tier, AQ. key format since May 2026)

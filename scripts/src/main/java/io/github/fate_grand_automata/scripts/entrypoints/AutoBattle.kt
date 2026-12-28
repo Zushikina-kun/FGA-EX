@@ -222,6 +222,8 @@ class AutoBattle @Inject constructor(
             { isRepeatScreen() } to { repeatQuest() },
             { isInOrdealCallOutOfPodsScreen() } to { ordealCallOutOfPods() },
             { isInInterludeEndScreen() } to { locations.interludeCloseClick.click() },
+            { isTeapotScreen() } to { handleTeapot() },
+            { isStormPodScreen() } to { handleStormPod() },
             { withdraw.needsToWithdraw() } to { withdraw.withdraw() },
             { needsToStorySkip() } to { skipStory() },
             { isFriendRequestScreen() } to { skipFriendRequestScreen() },
@@ -539,6 +541,59 @@ class AutoBattle @Inject constructor(
     }
 
     private fun isInInterludeEndScreen() = images[Images.Close] in locations.interludeEndScreenClose
+
+    /**
+     * Returns true when the Teapot AP-restore dialog is on screen.
+     *
+     * While teapot_dialog.png is absent from assets, ImageLoader.get() throws IOException on
+     * first access. The catch returns false so the main loop skips this entry harmlessly
+     * until real template images are provided. Remove the try/catch once the asset is committed.
+     *
+     * TODO: once teapot_dialog.png is committed, verify this detector against a real screenshot
+     *       and remove the IOException guard.
+     */
+    private fun isTeapotScreen(): Boolean = try {
+        images[Images.Teapot] in locations.consumable.teapotDialogRegion
+    } catch (_: Exception) {
+        false
+    }
+
+    /**
+     * Returns true when the Storm Pod AP-restore dialog is on screen.
+     *
+     * Same IOException guard as isTeapotScreen(). Remove once storm_pod_dialog.png is committed.
+     *
+     * TODO: once storm_pod_dialog.png is committed, verify this detector and remove the guard.
+     */
+    private fun isStormPodScreen(): Boolean = try {
+        images[Images.StormPod] in locations.consumable.stormPodDialogRegion
+    } catch (_: Exception) {
+        false
+    }
+
+    /**
+     * Handles the Teapot AP-restore dialog.
+     * If autoUseTeapot is true, taps the Use button; otherwise taps Cancel.
+     */
+    private fun handleTeapot() {
+        if (prefs.autoUseTeapot) {
+            locations.consumable.teapotUseClick.click()
+        } else {
+            locations.consumable.teapotCancelClick.click()
+        }
+    }
+
+    /**
+     * Handles the Storm Pod AP-restore dialog.
+     * If autoUseStormPod is true, taps the Use button; otherwise taps Cancel.
+     */
+    private fun handleStormPod() {
+        if (prefs.autoUseStormPod) {
+            locations.consumable.stormPodUseClick.click()
+        } else {
+            locations.consumable.stormPodCancelClick.click()
+        }
+    }
 
     /**
      * Checks if FGO is on the quest reward screen for Mana Prisms, SQ, ...

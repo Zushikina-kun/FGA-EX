@@ -1,5 +1,8 @@
 # FGA-EX Changelog
 
+## v3094-ex.9.0
+- **Teapot and Storm Pod auto-toggle** (Settings → Battle): two new toggles — "Auto-use Teapot" and "Auto-use Storm Pod" (both default on). When enabled, FGA automatically taps "Use" on the Teapot (Mana Prism Tea) or Storm Pod (Storm Order) AP-restore dialog when it appears mid-battle; turn off to dismiss the dialog instead. Both dialogs are handled before the withdraw check to prevent false-positive withdraw detection if the dialog obscures the battle UI. Template images for detection are pending real 720p captures — the feature compiles and runs safely without them (detectors return false while asset files are absent, leaving the loop undisturbed).
+
 ## v3094-ex.8.9
 - **Server Clock** (Settings → Advanced → Show Server Clock, default on): compact card on the Home screen showing current time and time-to-daily-reset for JP, NA, TW/CN, and KR servers. Updates every minute. Daily reset is at local midnight for each server timezone (JP/KR = UTC+9, NA = America/Los_Angeles handles PST/PDT automatically, TW/CN = UTC+8).
 - **Lottery → Gift Box automatic loop** (Lottery launcher → "Loop: Lottery→Gift Box"): when enabled, after collecting embers from the present box the app polls for the lottery screen and resumes spinning instead of stopping with PresentBoxFull. Falls back to the normal stop if the lottery doesn't reappear.

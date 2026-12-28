@@ -104,4 +104,13 @@ enum class Images(val path: String) {
     BondCeEffectNP("bond_ce_effect_np.png"),
     CommandSpell("command_spell.png"),
     Cancel("cancel.png"),
+
+    // TODO: replace filename with a real 720p capture of the Teapot AP-restore dialog.
+    //       Capture on a device at native resolution, downscale to 720p game-area height,
+    //       crop to a distinctive non-text region (button face or icon), place in app/src/main/assets/En/.
+    Teapot("teapot_dialog.png"),
+
+    // TODO: replace filename with a real 720p capture of the Storm Pod AP-restore dialog.
+    //       Same capture and placement instructions as Teapot above.
+    StormPod("storm_pod_dialog.png"),
 }

@@ -4,6 +4,7 @@ import javax.inject.Inject
 
 interface Clicker {
     operator fun invoke(location: Location, times: Int = 1)
+    fun longPress(location: Location, durationMs: Long = 2000L)
 }
 
 class RealClicker @Inject constructor(
@@ -14,5 +15,10 @@ class RealClicker @Inject constructor(
     override fun invoke(location: Location, times: Int) {
         exitManager.checkExitRequested()
         gestureService.click(transform.toScreen(location), times)
+    }
+
+    override fun longPress(location: Location, durationMs: Long) {
+        exitManager.checkExitRequested()
+        gestureService.longPress(transform.toScreen(location), durationMs)
     }
 }

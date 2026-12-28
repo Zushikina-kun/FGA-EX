@@ -247,4 +247,20 @@ fun SettingsEntries.battleGroup(vm: SettingsViewModel) {
             )
         }
     }
+
+    item {
+        prefs.autoUseTeapot.SwitchPreference(
+            title = stringResource(R.string.p_auto_use_teapot),
+            summary = stringResource(R.string.p_auto_use_teapot_summary),
+            icon = icon(Icons.Default.TouchApp),
+        )
+    }
+
+    item {
+        prefs.autoUseStormPod.SwitchPreference(
+            title = stringResource(R.string.p_auto_use_storm_pod),
+            summary = stringResource(R.string.p_auto_use_storm_pod_summary),
+            icon = icon(Icons.Default.TouchApp),
+        )
+    }
 }
