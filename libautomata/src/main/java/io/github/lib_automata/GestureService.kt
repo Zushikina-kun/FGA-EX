@@ -19,4 +19,13 @@ interface GestureService : AutoCloseable {
      * @param times the number of times to click
      */
     fun click(location: Location, times: Int = 1)
+
+    /**
+     * Long-presses on a given [location] for [durationMs] milliseconds.
+     * Used for repeat-spin in lottery for faster box opening.
+     *
+     * @param location the location to long-press
+     * @param durationMs how long to hold in milliseconds (default 2000ms)
+     */
+    fun longPress(location: Location, durationMs: Long = 2000L)
 }

@@ -178,6 +178,18 @@ NOTE: You might have to use 'Show Internal Storage' in your device's file picker
     <string name="p_debug_mode_summary">"Highlight the regions being matched"</string>
     <string name="p_debug_capture">"Debug Capture"</string>
     <string name="p_debug_capture_summary">"Saves a screenshot + data log each turn to the debug/ folder. Use this to verify NP gauge coordinates or diagnose card detection. Disable after capturing — screenshots slow down each turn."</string>
+
+    <string name="p_gift_box_gold_xp">"Collect Gold XP (Gift Box)"</string>
+    <string name="p_gift_box_collect_types">"Collect item types"</string>
+    <string name="p_gift_box_collect_types_summary">"Collect Gold XP embers from the gift box. Disable to skip them."</string>
+    <string name="p_gift_box_silver_xp">"Collect Silver XP (Gift Box)"</string>
+    <string name="p_gift_box_silver_xp_summary">"Collect Silver XP embers from the gift box. Disable to skip them."</string>
+    <string name="p_gift_box_gold_5star_xp">"Collect 5★ Gold XP (Gift Box)"</string>
+    <string name="p_gift_box_gold_5star_xp_summary">"Collect 5-star Gold XP embers from the gift box. Disable to skip them."</string>
+    <string name="p_gift_box_collect_types_summary_note">"Item type filters are in Settings → Advanced."</string>
+
+    <string name="p_lottery_long_press">"Lottery Long Press"</string>
+    <string name="p_lottery_long_press_summary">"Hold the spin button instead of 20 rapid taps — faster box clearing. Requires Android 8.0+. Duration configurable in Fine-tune settings."</string>
     <string name="p_record_screen">"Record Screen"</string>
     <string name="p_record_screen_summary">"Record the screen while a script runs. Each recording is saved in FGA's folder, named with the date and time it started."</string>
     <string name="p_root_screenshot">"Use Root for Screenshots"</string>

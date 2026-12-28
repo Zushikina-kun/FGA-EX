@@ -56,6 +56,15 @@ class PrefsCore @Inject constructor(maker: PrefMaker, @param:ApplicationContext 
     val limitFP = maker.int("fp_limit", 1)
     val receiveEmbersWhenGiftBoxFull = maker.bool("receive_embers_when_gift_box_full")
 
+    /** Gift box item type filter — which ember grades to collect (all true by default). */
+    val giftBoxCollectGoldXP = maker.bool("gift_box_collect_gold_xp", true)
+    val giftBoxCollectSilverXP = maker.bool("gift_box_collect_silver_xp", true)
+    val giftBoxCollectGold5StarXP = maker.bool("gift_box_collect_gold_5star_xp", true)
+
+    /** Lottery long-press spin option. When true, hold the spin button instead of 20 taps. */
+    val lotteryUseLongPress = maker.bool("lottery_use_long_press", false)
+    val lotteryLongPressDurationMs = maker.int("lottery_long_press_duration_ms", 2000)
+
     val supportSwipesPerUpdate = maker.int("support_swipes_per_update_x", 10)
     val supportMaxUpdates = maker.int("support_max_updates_x", 20)
 

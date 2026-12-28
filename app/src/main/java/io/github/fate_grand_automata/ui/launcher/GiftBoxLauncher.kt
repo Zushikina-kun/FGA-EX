@@ -93,6 +93,32 @@ fun giftBoxLauncher(prefs: IPreferences, modifier: Modifier = Modifier): ScriptL
             maxGoldEmberTotalCount = maxGoldEmberTotalCount,
             changeMaxGoldEmberTotalCount = { maxGoldEmberTotalCount = it },
         )
+
+        // Item type filter
+        Text(
+            stringResource(R.string.p_gift_box_collect_types),
+            style = MaterialTheme.typography.labelMedium,
+            modifier = Modifier.padding(top = 12.dp, bottom = 4.dp),
+        )
+
+        // Item type filter
+        Text(
+            stringResource(R.string.p_gift_box_collect_types),
+            style = MaterialTheme.typography.labelMedium,
+            modifier = Modifier.padding(top = 12.dp, bottom = 4.dp),
+        )
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                stringResource(R.string.p_gift_box_collect_types_summary),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
     }
 
     return ScriptLauncherResponseBuilder(

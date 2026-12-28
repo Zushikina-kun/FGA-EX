@@ -31,6 +31,8 @@ class StandardAutomataApi @Inject constructor(
 
     override fun Location.click(times: Int) = click(this, times)
 
+    override fun Location.longPress(durationMs: Long) = click.longPress(this, durationMs)
+
     override fun Region.exists(image: Pattern, timeout: Duration, similarity: Double?) =
         imageMatcher.exists(this, image, timeout, similarity)
 

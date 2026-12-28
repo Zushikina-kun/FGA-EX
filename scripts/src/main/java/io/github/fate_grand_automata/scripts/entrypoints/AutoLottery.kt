@@ -28,9 +28,15 @@ class AutoLottery @Inject constructor(
     class ExitException(val reason: ExitReason) : Exception()
 
     private fun spin() {
-        // Don't increase this too much or you'll regret when you're not able to stop the script
-        // And your phone won't let you press anything
-        locations.lottery.spinClick.click(20)
+        if (prefs.lotteryUseLongPress) {
+            // Long press the spin button — the game repeats the spin while the button is held.
+            // Faster than 20 individual taps. Duration is configurable; 2000ms is a safe default.
+            locations.lottery.spinClick.longPress(prefs.lotteryLongPressDurationMs.toLong())
+        } else {
+            // Don't increase this too much or you'll regret when you're not able to stop the script
+            // And your phone won't let you press anything
+            locations.lottery.spinClick.click(20)
+        }
     }
 
     private fun presentBoxFull() {

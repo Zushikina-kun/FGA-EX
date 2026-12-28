@@ -156,6 +156,13 @@ class PreferencesImpl @Inject constructor(val prefs: PrefsCore, private val comp
 
     override var receiveEmbersWhenGiftBoxFull by prefs.receiveEmbersWhenGiftBoxFull
 
+    override val giftBoxCollectGoldXP get() = prefs.giftBoxCollectGoldXP.get()
+    override val giftBoxCollectSilverXP get() = prefs.giftBoxCollectSilverXP.get()
+    override val giftBoxCollectGold5StarXP get() = prefs.giftBoxCollectGold5StarXP.get()
+
+    override val lotteryUseLongPress get() = prefs.lotteryUseLongPress.get()
+    override val lotteryLongPressDurationMs get() = prefs.lotteryLongPressDurationMs.get()
+
     private val autoSkillMap = mutableMapOf<String, IBattleConfig>()
 
     override val servant: IServantEnhancementPreferences =

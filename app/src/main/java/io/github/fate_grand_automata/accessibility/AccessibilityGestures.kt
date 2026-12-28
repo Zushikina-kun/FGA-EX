@@ -151,6 +151,22 @@ class AccessibilityGestures @Inject constructor(
         wait(gesturePrefs.clickWaitTime)
     }
 
+    override fun longPress(location: Location, durationMs: Long) = runBlocking {
+        Timber.d("longPress $location ${durationMs}ms")
+
+        val swipePath = Path().moveTo(location)
+
+        val stroke = GestureDescription.StrokeDescription(
+            swipePath,
+            gesturePrefs.clickDelay.inWholeMilliseconds,
+            durationMs,
+        )
+
+        performGesture(stroke)
+
+        wait(gesturePrefs.clickWaitTime)
+    }
+
     private suspend fun performGesture(StrokeDesc: GestureDescription.StrokeDescription): Boolean =
         suspendCancellableCoroutine {
             val gestureDesc = GestureDescription.Builder()

@@ -79,6 +79,32 @@ fun SettingsEntries.advancedGroup(vm: SettingsViewModel, goToFineTune: () -> Uni
     }
 
     item {
+        prefs.giftBoxCollectGoldXP.SwitchPreference(
+            title = stringResource(R.string.p_gift_box_gold_xp),
+            summary = stringResource(R.string.p_gift_box_collect_types_summary),
+        )
+    }
+    item {
+        prefs.giftBoxCollectSilverXP.SwitchPreference(
+            title = stringResource(R.string.p_gift_box_silver_xp),
+            summary = stringResource(R.string.p_gift_box_silver_xp_summary),
+        )
+    }
+    item {
+        prefs.giftBoxCollectGold5StarXP.SwitchPreference(
+            title = stringResource(R.string.p_gift_box_gold_5star_xp),
+            summary = stringResource(R.string.p_gift_box_gold_5star_xp_summary),
+        )
+    }
+
+    item {
+        prefs.lotteryUseLongPress.SwitchPreference(
+            title = stringResource(R.string.p_lottery_long_press),
+            summary = stringResource(R.string.p_lottery_long_press_summary),
+        )
+    }
+
+    item {
         val rootForScreenshots by prefs.useRootForScreenshots.remember()
         val useShizuku by prefs.useShizuku.remember()
 

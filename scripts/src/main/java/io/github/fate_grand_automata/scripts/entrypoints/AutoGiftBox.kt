@@ -143,8 +143,14 @@ class AutoGiftBox @Inject constructor(
 
             val gold = images[Images.GoldXP] in iconRegion
             val silver = !gold && images[Images.SilverXP] in iconRegion
+            val gold5star = !gold && !silver && images[Images.Gold5StarXP] in iconRegion
 
-            if (gold || silver) {
+            // Respect user's item type filter — skip if not configured to collect this type
+            if (gold && !prefs.giftBoxCollectGoldXP) continue
+            if (silver && !prefs.giftBoxCollectSilverXP) continue
+            if (gold5star && !prefs.giftBoxCollectGold5StarXP) continue
+
+            if (gold || silver || gold5star) {
                 if (gold) {
                     val text = countRegion.detectText(true)
                         // replace common OCR mistakes

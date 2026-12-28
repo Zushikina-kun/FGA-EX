@@ -44,6 +44,19 @@ class ShizukuGestures @Inject constructor(
         wait(gesturePrefs.clickWaitTime)
     }
 
+    override fun longPress(location: Location, durationMs: Long) {
+        Timber.d("longPress $location ${durationMs}ms")
+
+        sleep(gesturePrefs.clickDelay)
+
+        val downTime = SystemClock.uptimeMillis()
+        touch(MotionEvent.ACTION_DOWN, location, downTime)
+        sleep(durationMs.milliseconds)
+        touch(MotionEvent.ACTION_UP, location, downTime)
+
+        wait(gesturePrefs.clickWaitTime)
+    }
+
     /**
      * Holds the finger still before and after moving, so FGO registers a drag instead of a fling
      * and the list stops exactly where the swipe ends.

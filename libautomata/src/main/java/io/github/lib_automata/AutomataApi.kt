@@ -23,7 +23,11 @@ interface AutomataApi {
 
     fun Location.click(times: Int = 1)
 
+    fun Location.longPress(durationMs: Long = 2000L)
+
     fun Region.click(times: Int = 1) = center.click(times)
+
+    fun Region.longPress(durationMs: Long = 2000L) = center.longPress(durationMs)
 
     operator fun Region.contains(image: Pattern) = exists(image)
 

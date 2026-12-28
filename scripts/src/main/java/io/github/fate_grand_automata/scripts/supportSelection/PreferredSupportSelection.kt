@@ -7,6 +7,7 @@ import io.github.fate_grand_automata.scripts.prefs.ISupportPreferences
 import io.github.lib_automata.Region
 import io.github.lib_automata.dagger.ScriptScope
 import javax.inject.Inject
+import kotlin.time.Duration.Companion.seconds
 
 @ScriptScope
 class PreferredSupportSelection @Inject constructor(
@@ -59,6 +60,13 @@ class PreferredSupportSelection @Inject constructor(
 
             if (matched != null) {
                 matched.click()
+                // Confirm the selection registered — if the support list is still visible
+                // after 0.5s, the click missed (lag or tap slightly off). Retry once.
+                // Upstream issue #2165: support selection occasionally not registered.
+                0.5.seconds.wait()
+                if (images[Images.SupportScreen] in locations.support.screenCheckRegion) {
+                    matched.click()
+                }
                 if (supportPrefs.supportOverrideScript.isNotEmpty()) {
                     prefs.pendingScriptOverride = supportPrefs.supportOverrideScript
                 }

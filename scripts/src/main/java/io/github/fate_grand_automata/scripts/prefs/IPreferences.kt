@@ -43,6 +43,15 @@ interface IPreferences {
     var limitFP: Int
     var receiveEmbersWhenGiftBoxFull: Boolean
 
+    /** Gift box item type filter — which ember grades to collect (all true by default). */
+    val giftBoxCollectGoldXP: Boolean
+    val giftBoxCollectSilverXP: Boolean
+    val giftBoxCollectGold5StarXP: Boolean
+
+    /** Lottery long-press spin. When true, hold the spin button instead of 20 taps. */
+    val lotteryUseLongPress: Boolean
+    val lotteryLongPressDurationMs: Int
+
     val stageCounterSimilarity: Double
     val stageCounterNew: Boolean
     val waitBeforeTurn: Duration
