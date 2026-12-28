@@ -1,5 +1,10 @@
 # FGA-EX Changelog
 
+## v3094-ex.8.8
+- **Gift box item type filter** (Settings → Advanced): three new toggles — Collect Gold XP, Collect Silver XP, Collect 5★ Gold XP (all default on). When disabled, that ember type is skipped in the gift box even when it appears on screen. From ArthurKun21 FGA-Preview-Build fork.
+- **Lottery long press** (Settings → Advanced): new "Lottery Long Press" toggle (default off). When on, the spin button is held instead of 20 rapid taps — faster box clearing. Duration configurable. Requires Android 8.0+. Added `longPress()` to the full gesture stack (`GestureService`, `Clicker`, `AccessibilityGestures`, `ShizukuGestures`).
+- **Support confirm retry** (upstream issue #2165): after clicking a support entry, the app now waits 0.5s and checks if the support screen is still visible. If the click missed, it retries once. Prevents the occasional stuck-in-support-loop bug.
+
 ## v3094-ex.8.7
 - **Support refresh timing fix (upstream issue #2172)**: FGA was occasionally selecting the wrong support after refreshing the list — the refresh confirmation dialog's "Yes" button tap landed on a servant entry beneath the not-yet-visible dialog. Two fixes: (1) increased the post-click settle wait in `refresh()` from 0.5s to 0.8s so the dialog is fully on screen before the Yes tap; (2) `waitUntilRefreshAvailable()` no longer skips all delay when no previous refresh timestamp exists (first refresh of a session) — it now waits 0.3s to ensure the list is stable before tapping. Upstream issue open with no fix shipped yet.
 - **Upstream sync confirmed**: all 10 unmerged upstream commits (Gradle 9.9.4, AGP 9.5.3, EISDIR fix, StopGifts.png template, KR support_region_tool recrop) are already incorporated in prior merges — no code changes needed.

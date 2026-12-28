@@ -49,6 +49,9 @@ These are standalone fixes and features that do not touch the battle/card hot pa
 | Skill confirm dialog fix | ❌ | ✅ | No longer caches a missed detection — fixes Cancel-on-every-skill when Confirm Skill Use is on |
 | Battle history auto-load | ❌ | ✅ | History screen populates on open; no manual refresh needed |
 | Debug Capture Mode | ❌ | ✅ | Per-turn screenshot + JSON sidecar saved to `debug/` for coordinate calibration (default off) |
+| Gift box item type filter | ❌ | ✅ | Choose which ember grades to collect (Gold XP / Silver XP / 5★ Gold XP); all on by default |
+| Lottery long press spin | ❌ | ✅ | Hold the spin button instead of 20 taps — faster box clearing (default off, Android 8.0+) |
+| Support selection confirm retry | ❌ | ✅ | Retries the support tap once if the screen doesn't navigate away (upstream #2165) |
 
 ## EX Features ON — full feature list
 
