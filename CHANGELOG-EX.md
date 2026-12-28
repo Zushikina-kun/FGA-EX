@@ -1,5 +1,17 @@
 # FGA-EX Changelog
 
+## v3094-ex.8.9
+- **Server Clock** (Settings → Advanced → Show Server Clock, default on): compact card on the Home screen showing current time and time-to-daily-reset for JP, NA, TW/CN, and KR servers. Updates every minute. Daily reset is at local midnight for each server timezone (JP/KR = UTC+9, NA = America/Los_Angeles handles PST/PDT automatically, TW/CN = UTC+8).
+- **Lottery → Gift Box automatic loop** (Lottery launcher → "Loop: Lottery→Gift Box"): when enabled, after collecting embers from the present box the app polls for the lottery screen and resumes spinning instead of stopping with PresentBoxFull. Falls back to the normal stop if the lottery doesn't reappear.
+- **Auto Backup + Restore with flexible SAF destination** (Settings → Storage):
+  - Zips all battle configs on a configurable schedule (Daily / Every 2 days / Every 3 days / Weekly, default off).
+  - Fully flexible destination via Android SAF — the system file picker lets you choose any SAF-accessible folder including local device storage, SD card, Google Drive, OneDrive, Dropbox, or any other cloud-synced folder. No cloud SDK needed; SAF handles all cloud drives transparently.
+  - Separate backup folder independent of the main FGA storage folder.
+  - Internal storage fallback when no folder is configured.
+  - Keeps last 4 backup zips automatically.
+  - Restore: pick any saved zip to restore all configs from it.
+  - Triggered automatically after each battle script exit when the interval has elapsed.
+
 ## v3094-ex.8.8
 - **Gift box item type filter** (Settings → Advanced): three new toggles — Collect Gold XP, Collect Silver XP, Collect 5★ Gold XP (all default on). When disabled, that ember type is skipped in the gift box even when it appears on screen. From ArthurKun21 FGA-Preview-Build fork.
 - **Lottery long press** (Settings → Advanced): new "Lottery Long Press" toggle (default off). When on, the spin button is held instead of 20 rapid taps — faster box clearing. Duration configurable. Requires Android 8.0+. Added `longPress()` to the full gesture stack (`GestureService`, `Clicker`, `AccessibilityGestures`, `ShizukuGestures`).
