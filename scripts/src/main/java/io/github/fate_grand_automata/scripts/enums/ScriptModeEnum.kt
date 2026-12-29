@@ -9,4 +9,6 @@ enum class ScriptModeEnum {
     CEBomb,
     ServantLevel,
     Skill,
+    AppendUpgrade,
+    Grail,
 }

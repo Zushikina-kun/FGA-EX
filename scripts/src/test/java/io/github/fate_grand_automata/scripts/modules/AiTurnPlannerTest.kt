@@ -86,6 +86,7 @@ class AiTurnPlannerTest {
             mockk(relaxed = true), // enemyHpTracker
             mockk(relaxed = true), // enemyClassDetector
             mockk(relaxed = true), // debugCapture
+            mockk(relaxed = true), // raidDetector
         )
     }
 
@@ -282,6 +283,7 @@ class AiTurnPlannerTest {
             mockk(relaxed = true), // enemyHpTracker
             mockk(relaxed = true), // enemyClassDetector
             mockk(relaxed = true), // debugCapture
+            mockk(relaxed = true), // raidDetector
         )
         state.nextStage()
         trackingBattle.performBattle()
@@ -357,6 +359,7 @@ class AiTurnPlannerTest {
             mockk(relaxed = true), // enemyHpTracker
             mockk(relaxed = true), // enemyClassDetector
             mockk(relaxed = true), // debugCapture
+            mockk(relaxed = true), // raidDetector
         )
         // Stage 1 of a 3-wave quest is NOT final; stage 2 (the third wave) is.
         // Initial stage is -1, so three nextStage() calls are needed to reach stage 2.

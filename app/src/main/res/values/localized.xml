@@ -669,6 +669,52 @@ Please turn on accessibility for this app from System settings. If it is already
     <string name="skill_upgrade_out_of_qp">Insufficient QP</string>
     <string name="skill_upgrade_not_finished">"Didn't reach Lv. %d"</string>
 
+    <!-- Append Upgrade (Feature B) -->
+    <string name="append_upgrade">Append Upgrade</string>
+    <string name="append_upgrade_append_number">"Append %d"</string>
+    <string name="append_upgrade_nothing_selected">Enable unlock or set a target level to start.</string>
+    <string name="append_upgrade_unlock">Unlock</string>
+    <string name="append_upgrade_no_upgrade">No upgrade</string>
+    <string name="append_upgrade_done">Append enhancement finished</string>
+    <string name="append_upgrade_ran_out_of_qp">Ran out of QP</string>
+    <string name="append_upgrade_insufficient_coins">Insufficient Servant Coins</string>
+    <string name="append_upgrade_servant_deselected">The Servant was deselected</string>
+    <string name="append_upgrade_no_progress">The append level stopped going up</string>
+    <string name="append_upgrade_locked">Locked</string>
+    <string name="append_upgrade_already_at_target">Already at target</string>
+    <string name="append_upgrade_unlocked">Unlocked</string>
+    <string name="append_upgrade_insufficient_coins_result">Insufficient Coins</string>
+    <string name="append_upgrade_insufficient_qp_result">Insufficient QP</string>
+    <string name="append_upgrade_insufficient_materials_result">Insufficient Materials</string>
+    <string name="append_upgrade_not_finished">"Didn't reach Lv. %d"</string>
+    <string name="append_upgrade_not_selected">Not selected</string>
+
+    <!-- Grail (Feature C) -->
+    <string name="grail_launcher_title">Palingenesis (Grail)</string>
+    <string name="grail_launcher_rarity">Servant Rarity</string>
+    <string name="grail_launcher_target_level">Target Level</string>
+    <string name="grail_launcher_cost_preview">"%1$d Grails"</string>
+    <string name="grail_launcher_cost_coins">"%1$d Coins (above lv 100)"</string>
+    <string name="grail_launcher_irreversible_title">⚠️ Grails are irreversible</string>
+    <string name="grail_launcher_irreversible_body">"You are about to use %1$d Holy Grails (and %2$d Servant Coins if going above lv 100) to raise this servant to lv %3$d. This cannot be undone."</string>
+    <string name="grail_launcher_confirm">I understand — Start</string>
+    <string name="grail_launcher_confirmed">Confirmed. Tap OK to begin grailing.</string>
+    <string name="grail_exit_title_done">Grail run complete</string>
+    <string name="grail_exit_title_target_reached">Target level reached</string>
+    <string name="grail_exit_title_insufficient_grails">Not enough Holy Grails</string>
+    <string name="grail_exit_title_insufficient_coins">Not enough Servant Coins</string>
+    <string name="grail_exit_title_no_servant">No Servant Selected</string>
+    <string name="grail_exit_grails_used">"Grails used: %d"</string>
+    <string name="grail_exit_final_cap">"Final level cap: %d"</string>
+    <string name="grail_exit_final_cap_unknown">Final level cap: unknown</string>
+
+    <!-- Raid (Feature D) -->
+    <string name="battle_exit_raid_ended_by_community">Raid ended — boss defeated by community.</string>
+    <string name="p_auto_detect_raid_mode">Auto-detect raid mode</string>
+    <string name="p_auto_detect_raid_mode_summary">Detects the shared HP bar and enables raid-specific behavior</string>
+    <string name="p_raid_mode_max_speed">Max speed in raid</string>
+    <string name="p_raid_mode_max_speed_summary">Skips non-essential waits; taps result screen faster</string>
+
     <string name="p_battle_config_raid">"Raid"</string>
     <string name="p_battle_config_raid_delay">"Raid Turn Delay"</string>
     <string name="p_battle_config_raid_delay_message">This adds extra turn delay used for raids.</string>

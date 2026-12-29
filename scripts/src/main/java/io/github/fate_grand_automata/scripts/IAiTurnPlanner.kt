@@ -40,5 +40,7 @@ interface IAiTurnPlanner {
         enemyHpFills: Map<FieldSlot, Int?> = emptyMap(),
         /** Detected enemy class per field slot (FieldSlot -> EnemyClass, null = unknown). */
         enemyClasses: Map<FieldSlot, EnemyClass?> = emptyMap(),
+        /** Optional raid context prepended to the system prompt (EX-on, raid mode only). */
+        raidHint: String? = null,
     ): AutoSkillCommand?
 }

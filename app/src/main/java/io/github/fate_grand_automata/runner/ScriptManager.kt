@@ -20,6 +20,8 @@ import io.github.fate_grand_automata.scripts.entrypoints.AutoBattle
 import io.github.fate_grand_automata.scripts.entrypoints.AutoCEBomb
 import io.github.fate_grand_automata.scripts.entrypoints.AutoFriendGacha
 import io.github.fate_grand_automata.scripts.entrypoints.AutoGiftBox
+import io.github.fate_grand_automata.scripts.entrypoints.AutoGrail
+import io.github.fate_grand_automata.scripts.entrypoints.AutoLevelAppend
 import io.github.fate_grand_automata.scripts.entrypoints.AutoLottery
 import io.github.fate_grand_automata.scripts.entrypoints.AutoServantLevel
 import io.github.fate_grand_automata.scripts.entrypoints.AutoSkillUpgrade
@@ -27,10 +29,13 @@ import io.github.fate_grand_automata.scripts.entrypoints.SupportImageMaker
 import io.github.fate_grand_automata.scripts.enums.GameServer
 import io.github.fate_grand_automata.scripts.enums.GameServers
 import io.github.fate_grand_automata.scripts.enums.ScriptModeEnum
+import io.github.fate_grand_automata.scripts.models.AppendUpgradeState
 import io.github.fate_grand_automata.scripts.models.SkillUpgradeState
 import io.github.fate_grand_automata.scripts.prefs.IPreferences
 import io.github.fate_grand_automata.shizuku.ShizukuConnection
+import io.github.fate_grand_automata.ui.exit.AppendExit
 import io.github.fate_grand_automata.ui.exit.BattleExit
+import io.github.fate_grand_automata.ui.exit.GrailExit
 import io.github.fate_grand_automata.ui.exit.SkillExit
 import io.github.fate_grand_automata.ui.launcher.ScriptLauncher
 import io.github.fate_grand_automata.ui.launcher.ScriptLauncherResponse
@@ -139,6 +144,23 @@ class ScriptManager @Inject constructor(
                 exception = exception,
                 onClose = onClose,
                 onCopy = { clipboardManager.set(context, exception) },
+            )
+        }
+
+    private suspend fun showAppendExit(context: Context, exception: AutoLevelAppend.ExitException) =
+        showExitDialog(context) { onClose ->
+            AppendExit(
+                exception = exception,
+                onClose = onClose,
+                onCopy = { clipboardManager.set(context, exception) },
+            )
+        }
+
+    private suspend fun showGrailExit(context: Context, exception: AutoGrail.ExitException) =
+        showExitDialog(context) { onClose ->
+            GrailExit(
+                exception = exception,
+                onClose = onClose,
             )
         }
 
@@ -319,6 +341,19 @@ class ScriptManager @Inject constructor(
                 showSkillExit(service, e)
             }
 
+            is AutoLevelAppend.ExitException -> {
+                if (e.reason !is AutoLevelAppend.ExitReason.Abort) {
+                    messages.notify(scriptExitedString)
+                }
+
+                showAppendExit(service, e)
+            }
+
+            is AutoGrail.ExitException -> {
+                messages.notify(scriptExitedString)
+                showGrailExit(service, e)
+            }
+
             is ScriptAbortException -> {
                 // user aborted. do nothing
             }
@@ -364,6 +399,8 @@ class ScriptManager @Inject constructor(
         ScriptModeEnum.CEBomb -> entryPoint.ceBomb()
         ScriptModeEnum.ServantLevel -> entryPoint.servantLevel()
         ScriptModeEnum.Skill -> entryPoint.skill()
+        ScriptModeEnum.AppendUpgrade -> entryPoint.appendUpgrade()
+        ScriptModeEnum.Grail -> entryPoint.grail()
     }
 
     enum class PauseAction {
@@ -537,12 +574,16 @@ class ScriptManager @Inject constructor(
         }
 
         val skillUpgradeState = hiltEntryPoint.skillUpgradeState()
-        val resp = scriptPicker(context, detectedMode, skillUpgradeState)
+        val appendUpgradeState = hiltEntryPoint.appendUpgradeState()
+        val resp = scriptPicker(context, detectedMode, skillUpgradeState, appendUpgradeState)
 
         uiStateHolder.isPlayButtonEnabled = true
         launcherResponseHandler.handle(resp)
         if (resp is ScriptLauncherResponse.Skill) {
             skillUpgradeState.targetLevels = resp.targetLevels
+        }
+        if (resp is ScriptLauncherResponse.AppendUpgrade) {
+            appendUpgradeState.isNothingSelected = appendUpgradeState.isNothingSelected
         }
 
         if (resp !is ScriptLauncherResponse.Cancel) {
@@ -612,6 +653,7 @@ class ScriptManager @Inject constructor(
         context: Context,
         detectedMode: ScriptModeEnum,
         skillUpgradeState: SkillUpgradeState,
+        appendUpgradeState: AppendUpgradeState,
     ) = withContext(Dispatchers.Main) {
         suspendCancellableCoroutine { continuation ->
 
@@ -627,6 +669,7 @@ class ScriptManager @Inject constructor(
                     prefs = preferences,
                     prefsCore = prefsCore,
                     skillUpgradeState = skillUpgradeState,
+                    appendUpgradeState = appendUpgradeState,
                 )
             }
 

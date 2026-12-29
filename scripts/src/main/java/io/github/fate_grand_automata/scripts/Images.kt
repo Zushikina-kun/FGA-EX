@@ -114,6 +114,46 @@ enum class Images(val path: String) {
     //       Same capture and placement instructions as Teapot above.
     StormPod("storm_pod_dialog.png"),
 
+    // TODO: Capture append_menu_banner.png from a device screenshot at 720p game-area height,
+    //       place in app/src/main/assets/{En,Jp,Cn,Tw,Kr}/ per docs/agents/servers-and-assets.md.
+    AppendMenuBanner("append_menu_banner.png"),
+
+    // TODO: Capture append_unlock_button.png (the coin unlock button on the Append Enhancement screen).
+    AppendUnlockButton("append_unlock_button.png"),
+
+    // TODO: Capture append_insufficient_coins.png (Servant Coins insufficient warning on append screen).
+    AppendInsufficientCoins("append_insufficient_coins.png"),
+
+    // TODO: Capture append_insufficient_qp.png (QP insufficient warning on append screen).
+    AppendInsufficientQP("append_insufficient_qp.png"),
+
+    // TODO: Capture append_insufficient_mats.png (materials insufficient warning on append screen).
+    AppendInsufficientMaterials("append_insufficient_mats.png"),
+
+    // TODO: Capture append_locked.png (a locked append skill slot icon) for unlock-state detection.
+    AppendLocked("append_locked.png"),
+
+    // TODO: Capture append_unlocked.png (an unlocked but not leveled append skill slot) for unlock-state detection.
+    AppendUnlocked("append_unlocked.png"),
+
+    // TODO: Capture grail_insufficient_grails.png ("not enough Holy Grails" error dialog).
+    GrailInsufficientGrails("grail_insufficient_grails.png"),
+
+    // TODO: Capture grail_insufficient_coins.png ("not enough Servant Coins" error dialog on grail screen).
+    GrailInsufficientCoins("grail_insufficient_coins.png"),
+
+    // TODO: Capture raid_hp_bar.png (the shared raid boss HP bar visible at the top of the battle screen).
+    //       Wider than a normal enemy HP bar; event-specific frame. Capture at 720p from each server.
+    RaidHpBar("raid_hp_bar.png"),
+
+    // TODO: Capture raid_banner.png (optional event banner above the shared HP bar in some raids).
+    //       Not all raids have this; RaidHpBar is the primary detector.
+    RaidBanner("raid_banner.png"),
+
+    // TODO: Capture raid_end_reward.png (a distinctive element of the end-of-raid community reward screen).
+    //       Capture a close button or unique icon, not text.
+    RaidEndReward("raid_end_reward.png"),
+
     // Enemy class icons — small icons above each enemy portrait on the battle screen.
     // TODO: add real 720p PNG captured from device for each class icon.
     //       Capture on a device at native resolution, downscale to 720p game-area height,

@@ -47,6 +47,10 @@ internal class BattleConfig(override val id: String, prefsCore: PrefsCore) : IBa
 
     override val raidTurnDelaySeconds by prefs.raidTurnDelaySeconds
 
+    override val autoDetectRaidMode by prefs.autoDetectRaidMode
+
+    override val raidModeMaxSpeed by prefs.raidModeMaxSpeed
+
     override val useAiCardPicker by prefs.useAiCardPicker
 
     override val servantNameA by prefs.servantNameA

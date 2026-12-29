@@ -16,6 +16,7 @@ import io.github.fate_grand_automata.scripts.modules.ConnectionRetry
 import io.github.fate_grand_automata.scripts.modules.DebugCapture
 import io.github.fate_grand_automata.scripts.modules.MaterialsTracker
 import io.github.fate_grand_automata.scripts.modules.PartySelection
+import io.github.fate_grand_automata.scripts.modules.RaidDetector
 import io.github.fate_grand_automata.scripts.modules.Refill
 import io.github.fate_grand_automata.scripts.modules.ScreenshotDrops
 import io.github.fate_grand_automata.scripts.modules.ServantTracker
@@ -59,6 +60,7 @@ class AutoBattle @Inject constructor(
     private val ceDropsTracker: CEDropsTracker,
     private val servantTracker: ServantTracker,
     private val debugCapture: DebugCapture,
+    private val raidDetector: RaidDetector,
 ) : EntryPoint(exitManager),
     IFgoAutomataApi by api {
     sealed class ExitReason(val cause: Exception? = null) {
@@ -80,6 +82,7 @@ class AutoBattle @Inject constructor(
         data object StopAfterThisRun : ExitReason()
         data object OutOfCommandSpells : ExitReason()
         data object StopOnBondLevelUp : ExitReason()
+        data object RaidEndedByCommunity : ExitReason()
     }
 
     internal class BattleExitException(val reason: ExitReason) : Exception(reason.cause)
@@ -217,6 +220,7 @@ class AutoBattle @Inject constructor(
             { isStartingNp() } to { skipNp() },
             { isInBondScreen() } to { handleBondScreen() },
             { isInResult() } to { result() },
+            { raidDetector.isEndOfRaidRewardScreen() } to { handleEndOfRaidReward() },
             { isInDropsScreen() } to { dropScreen() },
             { isInQuestRewardScreen() } to { questReward() },
             { isInSupport() } to { support() },
@@ -342,6 +346,20 @@ class AutoBattle @Inject constructor(
      *  Checks if in menu.png is on the screen, indicating that a quest can be chosen.
      */
     private fun isInMenu() = images[Images.Menu] in locations.menuScreenRegion
+
+    /**
+     * Handles the end-of-raid community reward screen.
+     * This appears when the raid boss is defeated by the community while the player is still in battle.
+     */
+    private fun handleEndOfRaidReward() {
+        try {
+            locations.battle.raidEndRewardCloseRegion.click()
+        } catch (e: Exception) {
+            // ignore placeholder coord
+        }
+        2.seconds.wait()
+        throw BattleExitException(ExitReason.RaidEndedByCommunity)
+    }
 
     /**
      * Resets the battle state, clicks on the quest and refills the AP if needed.

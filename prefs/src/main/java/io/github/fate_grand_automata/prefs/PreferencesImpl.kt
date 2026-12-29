@@ -5,6 +5,7 @@ import io.github.fate_grand_automata.prefs.core.PrefsCore
 import io.github.fate_grand_automata.prefs.core.map
 import io.github.fate_grand_automata.scripts.enums.GameServer
 import io.github.fate_grand_automata.scripts.enums.GameServers
+import io.github.fate_grand_automata.scripts.prefs.IAppendUpgradePreferences
 import io.github.fate_grand_automata.scripts.prefs.IBattleConfig
 import io.github.fate_grand_automata.scripts.prefs.IGesturesPreferences
 import io.github.fate_grand_automata.scripts.prefs.ILlmPreferences
@@ -200,7 +201,26 @@ class PreferencesImpl @Inject constructor(val prefs: PrefsCore, private val comp
     private val autoSkillMap = mutableMapOf<String, IBattleConfig>()
 
     override val servant: IServantEnhancementPreferences =
-        ServantEnhancementPrefs(prefs.servantEnhancement)
+        ServantEnhancementPrefs(prefs.servantEnhancement, prefs)
+
+    override val appendUpgrade: IAppendUpgradePreferences = object : IAppendUpgradePreferences {
+        override val shouldUnlock: List<Boolean>
+            get() = listOf(
+                prefs.appendUpgrade.shouldUnlock1.get(),
+                prefs.appendUpgrade.shouldUnlock2.get(),
+                prefs.appendUpgrade.shouldUnlock3.get(),
+                prefs.appendUpgrade.shouldUnlock4.get(),
+                prefs.appendUpgrade.shouldUnlock5.get(),
+            )
+        override val upgradeTarget: List<Int>
+            get() = listOf(
+                prefs.appendUpgrade.upgradeTarget1.get(),
+                prefs.appendUpgrade.upgradeTarget2.get(),
+                prefs.appendUpgrade.upgradeTarget3.get(),
+                prefs.appendUpgrade.upgradeTarget4.get(),
+                prefs.appendUpgrade.upgradeTarget5.get(),
+            )
+    }
 
     /*
      * Synchronized like adding and removing configs, since imports run on a background thread

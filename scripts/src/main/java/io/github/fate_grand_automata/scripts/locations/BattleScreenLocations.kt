@@ -217,4 +217,14 @@ class BattleScreenLocations @Inject constructor(
 
     // TODO: verify coordinates against real device screenshot
     val enemyClassRegionC = Region(605, 50, 60, 60).xFromCenter()
+
+    // TODO: Measure at 1440p from a real raid battle debug-capture screenshot.
+    // The shared HP bar appears at the top of the battle screen, wider than normal enemy HP bars.
+    val raidHpBarRegion: Region = TODO("Measure at 1440p from a raid debug-capture screenshot")
+
+    // TODO: Optional event banner above the shared HP bar; not all raids have this.
+    val raidBannerRegion: Region = TODO("Measure at 1440p from a raid debug-capture screenshot")
+
+    // TODO: Distinctive element of the end-of-raid community reward screen.
+    val raidEndRewardCloseRegion: Region = TODO("Measure at 1440p from a raid debug-capture screenshot")
 }

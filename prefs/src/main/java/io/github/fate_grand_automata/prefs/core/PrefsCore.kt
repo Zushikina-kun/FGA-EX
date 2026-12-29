@@ -228,4 +228,6 @@ class PrefsCore @Inject constructor(maker: PrefMaker, @param:ApplicationContext 
         }
 
     val servantEnhancement = ServantEnhancementPrefsCore(maker)
+    val appendUpgrade = AppendUpgradePrefsCore(maker)
+    val grail = GrailPrefsCore(maker)
 }

@@ -1,13 +1,17 @@
 package io.github.fate_grand_automata.runner
 
 import dagger.hilt.android.scopes.ServiceScoped
+import io.github.fate_grand_automata.prefs.core.PrefsCore
 import io.github.fate_grand_automata.scripts.enums.ScriptModeEnum
 import io.github.fate_grand_automata.scripts.prefs.IPreferences
 import io.github.fate_grand_automata.ui.launcher.ScriptLauncherResponse
 import javax.inject.Inject
 
 @ServiceScoped
-class ScriptLauncherResponseHandler @Inject constructor(private val prefs: IPreferences) {
+class ScriptLauncherResponseHandler @Inject constructor(
+    private val prefs: IPreferences,
+    private val prefsCore: PrefsCore,
+) {
     private fun handleGiftBoxResponse(resp: ScriptLauncherResponse.GiftBox) {
         prefs.maxGoldEmberStackSize = resp.maxGoldEmberStackSize
         prefs.maxGoldEmberTotalCount = resp.maxGoldEmberTotalCount
@@ -56,6 +60,14 @@ class ScriptLauncherResponseHandler @Inject constructor(private val prefs: IPref
             }
 
             is ScriptLauncherResponse.Skill -> ScriptModeEnum.Skill
+
+            is ScriptLauncherResponse.AppendUpgrade -> ScriptModeEnum.AppendUpgrade
+
+            is ScriptLauncherResponse.Grail -> {
+                prefsCore.grail.grailTargetLevel.set(resp.targetLevel)
+                prefsCore.grail.servantRarity.set(resp.servantRarity)
+                ScriptModeEnum.Grail
+            }
         }
     }
 }

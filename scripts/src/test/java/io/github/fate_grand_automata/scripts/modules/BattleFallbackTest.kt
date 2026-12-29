@@ -64,6 +64,7 @@ class BattleFallbackTest {
             mockk(relaxed = true), // enemyHpTracker
             mockk(relaxed = true), // enemyClassDetector
             mockk(relaxed = true), // debugCapture
+            mockk(relaxed = true), // raidDetector
         )
     }
 

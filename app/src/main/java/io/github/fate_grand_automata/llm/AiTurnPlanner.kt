@@ -23,8 +23,13 @@ class AiTurnPlanner(
         mainDpsSlot: FieldSlot?,
         enemyHpFills: Map<FieldSlot, Int?>,
         enemyClasses: Map<FieldSlot, EnemyClass?>,
+        raidHint: String?,
     ): AutoSkillCommand? = try {
         val systemPrompt = buildString {
+            if (!raidHint.isNullOrBlank()) {
+                appendLine(raidHint)
+                appendLine()
+            }
             appendLine(knowledgeBase.farmingContextSummary)
             appendLine()
             appendLine(knowledgeBase.grammarSummary)

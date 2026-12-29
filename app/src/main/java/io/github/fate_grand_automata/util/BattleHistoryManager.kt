@@ -117,6 +117,7 @@ class BattleHistoryManager @Inject constructor(
         AutoBattle.ExitReason.StopAfterThisRun -> "StopAfterThisRun"
         AutoBattle.ExitReason.OutOfCommandSpells -> "OutOfCommandSpells"
         AutoBattle.ExitReason.StopOnBondLevelUp -> "StopOnBondLevelUp"
+        AutoBattle.ExitReason.RaidEndedByCommunity -> "RaidEndedByCommunity"
     }
 
     private fun appendEntry(entry: BattleHistoryEntry) {

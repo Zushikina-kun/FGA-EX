@@ -41,6 +41,9 @@ interface IBattleConfig {
     val addRaidTurnDelay: Boolean
     val raidTurnDelaySeconds: Int
 
+    val autoDetectRaidMode: Boolean
+    val raidModeMaxSpeed: Boolean
+
     val useAiCardPicker: Boolean
 
     val servantNameA: String

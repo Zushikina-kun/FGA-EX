@@ -20,6 +20,7 @@ import io.github.fate_grand_automata.scripts.prefs.enrichNpDescription
 import io.github.lib_automata.ScriptAbortException
 import io.github.lib_automata.dagger.ScriptScope
 import javax.inject.Inject
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
 @ScriptScope
@@ -41,6 +42,7 @@ class Battle @Inject constructor(
     private val enemyHpTracker: EnemyHpTracker,
     private val enemyClassDetector: EnemyClassDetector,
     private val debugCapture: DebugCapture,
+    private val raidDetector: RaidDetector,
 ) : IFgoAutomataApi by api {
     /** Consecutive turns the AI Auto Mode planner returned null; reset on the first success. */
     private var aiPlannerNullStreak = 0
@@ -138,7 +140,11 @@ class Battle @Inject constructor(
         // Wait for Attack button to disappear
         locations.battle.screenCheckRegion.waitVanish(images[Images.BattleScreen], 5.seconds)
 
-        prefs.waitBeforeCards.wait()
+        if (raidDetector.isRaidMode && battleConfig.raidModeMaxSpeed) {
+            maxOf(prefs.waitBeforeCards, 300.milliseconds).wait()
+        } else {
+            prefs.waitBeforeCards.wait()
+        }
 
         return card.readCommandCards()
     }
@@ -149,7 +155,11 @@ class Battle @Inject constructor(
         // Wait for Attack button to disappear
         locations.battle.screenCheckRegion.waitVanish(images[Images.BattleScreen], 5.seconds)
 
-        prefs.waitBeforeCards.wait()
+        if (raidDetector.isRaidMode && battleConfig.raidModeMaxSpeed) {
+            maxOf(prefs.waitBeforeCards, 300.milliseconds).wait()
+        } else {
+            prefs.waitBeforeCards.wait()
+        }
     }
 
     /**
@@ -165,7 +175,13 @@ class Battle @Inject constructor(
      * chosen by AI card picker). The two systems never mix.
      */
     fun performBattle() {
-        prefs.waitBeforeTurn.wait()
+        raidDetector.detect()
+
+        if (raidDetector.isRaidMode && battleConfig.raidModeMaxSpeed) {
+            100.milliseconds.wait()
+        } else {
+            prefs.waitBeforeTurn.wait()
+        }
 
         onTurnStarted()
 
@@ -341,6 +357,15 @@ class Battle @Inject constructor(
                     .associate { (slot, teamSlot) -> slot.name to teamSlot.name }
                 val maxWaves = battleConfig.maxWaves
                 val isFinalWave = state.stage >= maxWaves - 1
+                val raidHint: String? = if (raidDetector.isRaidMode) {
+                    "RAID MODE: This enemy has very high HP shared across all players. " +
+                        "Use ALL Noble Phantasms and Buster face cards every turn without exception. " +
+                        "Do not conserve batteries or cooldowns. " +
+                        "Target enemy priority: largest remaining HP. " +
+                        "Apply buffs to the main DPS servant first."
+                } else {
+                    null
+                }
                 val plannedCommand = try {
                     aiTurnPlannerHolder.planner.planTurn(
                         stage = state.stage,
@@ -354,6 +379,7 @@ class Battle @Inject constructor(
                         mainDpsSlot = mainDpsSlot,
                         enemyHpFills = enemyHpFills,
                         enemyClasses = enemyClasses,
+                        raidHint = raidHint,
                     )
                 } catch (e: Exception) {
                     if (e is ScriptAbortException || e is AutoBattle.BattleExitException) throw e

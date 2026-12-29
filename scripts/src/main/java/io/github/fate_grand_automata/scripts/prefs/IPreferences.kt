@@ -125,6 +125,8 @@ interface IPreferences {
 
     val servant: IServantEnhancementPreferences
 
+    val appendUpgrade: IAppendUpgradePreferences
+
     fun getPerServerConfigPref(server: GameServer): IPerServerConfigPrefs
 
     fun addPerServerConfigPref(server: GameServer): IPerServerConfigPrefs

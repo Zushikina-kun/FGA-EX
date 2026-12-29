@@ -273,6 +273,10 @@ class BattleConfigCore(val id: String, val context: Context) {
 
     val raidTurnDelaySeconds = maker.stringAsInt("raid_delay_seconds", 3)
 
+    val autoDetectRaidMode = maker.bool("auto_detect_raid_mode", default = true)
+
+    val raidModeMaxSpeed = maker.bool("raid_mode_max_speed", default = true)
+
     val useAiCardPicker = maker.bool("use_ai_card_picker")
 
     val servantNameA = maker.string("servant_name_a")

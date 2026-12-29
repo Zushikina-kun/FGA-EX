@@ -14,6 +14,7 @@ import androidx.compose.ui.res.stringResource
 import io.github.fate_grand_automata.R
 import io.github.fate_grand_automata.prefs.core.PrefsCore
 import io.github.fate_grand_automata.scripts.enums.ScriptModeEnum
+import io.github.fate_grand_automata.scripts.models.AppendUpgradeState
 import io.github.fate_grand_automata.scripts.models.SkillUpgradeState
 import io.github.fate_grand_automata.scripts.prefs.IPreferences
 import io.github.fate_grand_automata.ui.FgaScreen
@@ -25,6 +26,7 @@ fun ScriptLauncher(
     prefs: IPreferences,
     prefsCore: PrefsCore,
     skillUpgradeState: SkillUpgradeState,
+    appendUpgradeState: AppendUpgradeState,
 ) {
     FgaScreen {
         Column(
@@ -48,6 +50,15 @@ fun ScriptLauncher(
                 ScriptModeEnum.ServantLevel -> servantLevelLauncher(prefsCore.servantEnhancement, modifier)
 
                 ScriptModeEnum.Skill -> skillLauncher(skillUpgradeState, modifier)
+
+                ScriptModeEnum.AppendUpgrade -> appendLauncher(
+                    state = appendUpgradeState,
+                    prefsCore = prefsCore.appendUpgrade,
+                    gameServer = prefs.gameServer,
+                    modifier = modifier,
+                )
+
+                ScriptModeEnum.Grail -> grailLauncher(prefsCore.grail, modifier)
             }
 
             HorizontalDivider()
