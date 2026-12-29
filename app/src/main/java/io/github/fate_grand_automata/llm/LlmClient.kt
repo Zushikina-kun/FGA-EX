@@ -14,22 +14,28 @@ import java.util.concurrent.TimeUnit
  *
  * Priority order (best → fallback):
  *
- *  OpenRouter (free :free tier, no RPD cap on free models):
- *   1. nvidia/nemotron-3-ultra-550b-a55b:free — 550B MoE, top free model
- *   2. meta-llama/llama-3.3-70b-instruct:free — 70B, strong reasoning
- *   3. google/gemma-4-31b-it:free             — 31B, reliable
- *   4. nvidia/nemotron-3.5-lightning:free      — fastest free OR model
+ *  OpenRouter (free :free tier — IDs from openrouter.ai/collections/free-models, Dec 2026):
+ *   1. nvidia/nemotron-3-ultra-550b-a55b:free  — 550B MoE, highest capability
+ *   2. nvidia/nemotron-3.5-super-vl:free       — 1M ctx, multimodal
+ *   3. prime-intellect/intellect-4:free        — 1M ctx, strong reasoning
+ *   4. meta-llama/llama-3.3-70b-instruct:free  — 70B, reliable fallback
+ *   5. google/gemma-4-31b-it:free              — 31B, low latency
+ *   6. nvidia/nemotron-3.5-lightning:free       — fastest free OR model
+ *   7. openrouter/free                         — auto-router, picks any available free model
  *
  *  Gemini via Google AI Studio (OpenAI-compatible endpoint):
- *   5. gemini-2.0-flash      — 500 RPD free
- *   6. gemini-2.0-flash-lite — 500 RPD free
+ *   IDs from docs.cloud.google.com/gemini/platform/models/model-versions (Dec 2026)
+ *   gemini-2.0-flash / gemini-2.0-flash-lite retired June 1 2026.
+ *   8. gemini-3.8-flash      — GA Sep 2026, fastest + cheapest current Flash
+ *   9. gemini-3.5-flash-lite — GA Jul 2026, lowest latency
+ *  10. gemini-3.5-flash      — GA May 2026, highest quality of the three
  *
- *  Groq:
- *   7. llama-3.3-70b-versatile — 1,000 RPD
- *   8. qwen-qwq-32b            — 1,000 RPD
- *   9. gemma2-9b-it            — 1,000 RPD
- *  10. compound-beta           — 250 RPD
- *  11. compound-beta-mini      — 250 RPD, fastest
+ *  Groq (IDs from console.groq.com/docs/models, Dec 2026):
+ *   llama-3.3-70b-versatile, qwen-qwq-32b, gemma2-9b-it, compound-beta removed from
+ *   free/developer plans (enterprise-only or deprecated as of Aug 2026).
+ *  11. openai/gpt-oss-120b  — 500 T/s, free tier: 100 RPD / 200K TPD
+ *  12. openai/gpt-oss-20b   — 1000 T/s, free tier: 100 RPD / 200K TPD, fastest
+ *  13. qwen/qwen3.8-27b     — preview, 450 T/s, free tier: 100 RPD / 200K TPD
  *
  * On HTTP 401/403/429 or a network timeout the client automatically
  * advances to the next provider and retries, up to [MAX_RETRIES] times total.
@@ -58,9 +64,9 @@ class LlmClient(
         private const val MAX_PROVIDERS = 20
 
         /** Full provider chain — each entry is (url, apiKey, modelName).
-         *  Priority: OR free models → Gemini (highest quota first) → Groq.
-         *  Gemini IDs: from https://ai.google.dev/gemini-api/docs/models/gemini.
-         *  Groq IDs: from https://console.groq.com/docs/models. */
+         *  Priority: OR free models → Gemini (fastest first) → Groq.
+         *  Gemini IDs: docs.cloud.google.com/gemini/platform/models/model-versions (Dec 2026)
+         *  Groq IDs:   console.groq.com/docs/models (Dec 2026) */
         private fun buildChain(
             orKey: String,
             geminiKey: String,
@@ -68,24 +74,31 @@ class LlmClient(
         ): List<Triple<String, String, String>> {
             val chain = mutableListOf<Triple<String, String, String>>()
             if (orKey.isNotEmpty()) {
+                // Free tier: 20 RPM, 50 RPD (1,000 RPD after $10 lifetime credit).
+                // IDs from openrouter.ai/collections/free-models — updated 2026-12-28.
                 chain += Triple(OR_URL, orKey, "nvidia/nemotron-3-ultra-550b-a55b:free")
+                chain += Triple(OR_URL, orKey, "nvidia/nemotron-3.5-super-vl:free")
+                chain += Triple(OR_URL, orKey, "prime-intellect/intellect-4:free")
                 chain += Triple(OR_URL, orKey, "meta-llama/llama-3.3-70b-instruct:free")
                 chain += Triple(OR_URL, orKey, "google/gemma-4-31b-it:free")
                 chain += Triple(OR_URL, orKey, "nvidia/nemotron-3.5-lightning:free")
+                // Auto-router: picks any available free model — last-resort OR fallback.
+                chain += Triple(OR_URL, orKey, "openrouter/free")
             }
             if (geminiKey.isNotEmpty()) {
-                // Ordered by free-tier RPD: 500/day each
-                // IDs from https://ai.google.dev/gemini-api/docs/models/gemini
-                chain += Triple(GEMINI_URL, geminiKey, "gemini-2.0-flash") // 500 RPD free
-                chain += Triple(GEMINI_URL, geminiKey, "gemini-2.0-flash-lite") // 500 RPD free
+                // gemini-2.0-flash / gemini-2.0-flash-lite retired June 1, 2026.
+                // Current GA Flash IDs (docs.cloud.google.com/gemini/platform/models/model-versions):
+                chain += Triple(GEMINI_URL, geminiKey, "gemini-3.8-flash") // GA Sep 2026
+                chain += Triple(GEMINI_URL, geminiKey, "gemini-3.5-flash-lite") // GA Jul 2026
+                chain += Triple(GEMINI_URL, geminiKey, "gemini-3.5-flash") // GA May 2026
             }
             if (groqKey.isNotEmpty()) {
-                // IDs from https://console.groq.com/docs/models
-                chain += Triple(GROQ_URL, groqKey, "llama-3.3-70b-versatile") // 1,000 RPD
-                chain += Triple(GROQ_URL, groqKey, "qwen-qwq-32b") // 1,000 RPD
-                chain += Triple(GROQ_URL, groqKey, "gemma2-9b-it") // 1,000 RPD
-                chain += Triple(GROQ_URL, groqKey, "compound-beta") // 250 RPD
-                chain += Triple(GROQ_URL, groqKey, "compound-beta-mini") // 250 RPD, fastest
+                // llama-3.3-70b-versatile, qwen-qwq-32b, gemma2-9b-it, compound-beta*
+                // removed from free/developer plans Aug 2026 — enterprise-only or deprecated.
+                // Current free-tier models (console.groq.com/docs/models, Dec 2026):
+                chain += Triple(GROQ_URL, groqKey, "openai/gpt-oss-120b") // 100 RPD free, 500 T/s
+                chain += Triple(GROQ_URL, groqKey, "openai/gpt-oss-20b") // 100 RPD free, 1000 T/s
+                chain += Triple(GROQ_URL, groqKey, "qwen/qwen3.8-27b") // 100 RPD free, preview
             }
             return chain
         }
