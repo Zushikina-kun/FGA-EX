@@ -1,7 +1,10 @@
 package io.github.fate_grand_automata.scripts.modules
 
 import io.github.fate_grand_automata.scripts.IFgoAutomataApi
+import io.github.fate_grand_automata.scripts.INpGaugeCalibration
+import io.github.fate_grand_automata.scripts.NoCalibration
 import io.github.fate_grand_automata.scripts.models.FieldSlot
+import io.github.lib_automata.Region
 import io.github.lib_automata.dagger.ScriptScope
 import javax.inject.Inject
 
@@ -13,15 +16,24 @@ import javax.inject.Inject
  * strip of the gauge region, threshold it to isolate bright (lit) pixels, then
  * count lit vs total pixels to estimate the fill percentage.
  *
- * Coordinates are defined in [BattleScreenLocations.npGaugeRegionA/B/C] and measured
- * from real device screenshots per docs/agents/coordinates.md.
+ * **Two-path coordinate resolution:**
+ * - **Primary path (calibrated):** when [INpGaugeCalibration] returns a non-null region
+ *   for a slot, that region is used. The region was derived from [CalibrationData] saved
+ *   during the calibration step and already converted to script space (1440p).
+ * - **Fallback path (hardcoded):** when calibration data is absent or the calibration
+ *   returns null, the coordinates from [BattleScreenLocations.npGaugeRegionA/B/C] are
+ *   used. Those are measured reference coords at 1440p that [IScriptAreaTransforms]
+ *   already anchors to the actual device via [xFromCenter].
  *
  * Returns null for any slot where reading fails (e.g. servant not deployed, region
  * outside screen bounds). The AI prompt uses null to mean "unknown" and falls back
  * to conservative decision-making.
  */
 @ScriptScope
-class NpGaugeTracker @Inject constructor(api: IFgoAutomataApi) : IFgoAutomataApi by api {
+class NpGaugeTracker @Inject constructor(
+    api: IFgoAutomataApi,
+    private val calibration: INpGaugeCalibration = NoCalibration,
+) : IFgoAutomataApi by api {
 
     companion object {
         /** Brightness threshold (0.0–1.0) above which a pixel is counted as "lit".
@@ -30,16 +42,21 @@ class NpGaugeTracker @Inject constructor(api: IFgoAutomataApi) : IFgoAutomataApi
     }
 
     /**
+     * Returns the scan region for [slot]: the calibrated region when available, otherwise
+     * the hardcoded fallback from [BattleScreenLocations].
+     */
+    private fun regionFor(slot: FieldSlot): Region = when (slot) {
+        FieldSlot.A -> calibration.calibratedRegion(0) ?: locations.battle.npGaugeRegionA
+        FieldSlot.B -> calibration.calibratedRegion(1) ?: locations.battle.npGaugeRegionB
+        FieldSlot.C -> calibration.calibratedRegion(2) ?: locations.battle.npGaugeRegionC
+    }
+
+    /**
      * Returns estimated NP gauge percentage (0–100) for the given field slot,
      * or null if reading is not possible.
      */
     fun readGauge(slot: FieldSlot): Int? = try {
-        val region = when (slot) {
-            FieldSlot.A -> locations.battle.npGaugeRegionA
-            FieldSlot.B -> locations.battle.npGaugeRegionB
-            FieldSlot.C -> locations.battle.npGaugeRegionC
-            else -> return null
-        }
+        val region = regionFor(slot)
 
         // Crop the gauge strip and threshold to isolate lit pixels.
         // isWhite() returns true when the thresholded image has any bright pixels —
@@ -54,7 +71,7 @@ class NpGaugeTracker @Inject constructor(api: IFgoAutomataApi) : IFgoAutomataApi
 
             for (i in 0 until slices) {
                 val sliceX = (i * sliceWidth).toInt()
-                val sliceRegion = io.github.lib_automata.Region(
+                val sliceRegion = Region(
                     sliceX,
                     0,
                     maxOf(1, sliceWidth.toInt()),

@@ -1,10 +1,14 @@
 package io.github.fate_grand_automata.di.script
 
+import android.content.Context
 import dagger.Binds
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
 import io.github.fate_grand_automata.accessibility.AccessibilityGestures
+import io.github.fate_grand_automata.calibration.CalibrationData
+import io.github.fate_grand_automata.calibration.NpGaugeCalibrationImpl
 import io.github.fate_grand_automata.imaging.TesseractOcrService
 import io.github.fate_grand_automata.learning.ConfigLearningService
 import io.github.fate_grand_automata.llm.AiCardPicker
@@ -18,6 +22,7 @@ import io.github.fate_grand_automata.scripts.FgoGameAreaManager
 import io.github.fate_grand_automata.scripts.IAiTurnPlanner
 import io.github.fate_grand_automata.scripts.ICardPicker
 import io.github.fate_grand_automata.scripts.IFgoAutomataApi
+import io.github.fate_grand_automata.scripts.INpGaugeCalibration
 import io.github.fate_grand_automata.scripts.enums.BraveChainEnum
 import io.github.fate_grand_automata.scripts.locations.IScriptAreaTransforms
 import io.github.fate_grand_automata.scripts.locations.ScriptAreaTransforms
@@ -31,6 +36,7 @@ import io.github.lib_automata.GameAreaManager
 import io.github.lib_automata.GestureService
 import io.github.lib_automata.OcrService
 import io.github.lib_automata.PlatformImpl
+import io.github.lib_automata.Scale
 import io.github.lib_automata.dagger.ScriptScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
@@ -44,6 +50,18 @@ abstract class ScriptsModule {
          * Pure gating logic, extracted for testability (no Android/Hilt deps).
          * Tests can call these directly without constructing a Hilt component.
          */
+        @ScriptScope
+        @Provides
+        fun provideNpGaugeCalibration(
+            @ApplicationContext context: Context,
+            scale: Scale,
+            gameAreaManager: GameAreaManager,
+        ): INpGaugeCalibration = NpGaugeCalibrationImpl(
+            data = CalibrationData.load(context),
+            scale = scale,
+            gameAreaManager = gameAreaManager,
+        )
+
         @ScriptScope
         @Provides
         fun provideGameAreaManager(platformImpl: PlatformImpl): GameAreaManager = FgoGameAreaManager(

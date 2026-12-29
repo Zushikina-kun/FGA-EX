@@ -870,11 +870,11 @@ If your FGO version isn't recognized or runs inside an app cloner, select your s
     <string name="p_backup_never">Never backed up</string>
     <!-- AI Screen Calibration -->
     <string name="ai_calibration_section_title">AI Screen Calibration</string>
-    <string name="ai_calibration_status_not_calibrated">Not configured. Saves screen dimensions for future NP gauge reading.</string>
-    <string name="ai_calibration_status_calibrated">Screen dimensions saved (%1$dx%2$d). App-side NP gauge calibration not yet active (scripts-side gauge logging is always on when EX Features is enabled).</string>
+    <string name="ai_calibration_status_not_calibrated">Not configured. Without calibration, NP gauge reading uses hardcoded 720p reference coordinates scaled by IScriptAreaTransforms.</string>
+    <string name="ai_calibration_status_calibrated">Calibrated (%1$dx%2$d). NP gauges use calibrated device coordinates (primary path); hardcoded reference coordinates are the fallback.</string>
     <string name="ai_calibration_run_button">Save Screen Dimensions</string>
     <string name="ai_calibration_reset_button">Reset Calibration</string>
-    <string name="ai_calibration_description">Saves your screen dimensions so coordinate scaling works on any device. Full app-side NP gauge calibration also requires a battle screenshot — tap Run during a battle for best results. Scripts-side gauge logging is always on when EX Features is enabled.</string>
+    <string name="ai_calibration_description">NP gauge reading has two paths: primary (calibrated device coordinates saved here) and fallback (hardcoded 720p reference coordinates, always active without calibration). Run calibration once to enable the primary path on your device.</string>
     <string name="ai_calibration_confirm_title">Save Screen Dimensions?</string>
-    <string name="ai_calibration_confirm_message">This will save your screen dimensions for coordinate scaling. App-side NP gauge calibration is not yet active (scripts-side gauge logging is always on when EX Features is enabled).</string>
+    <string name="ai_calibration_confirm_message">Saves your screen dimensions so NP gauge reading uses calibrated device coordinates. Without calibration the fallback path (hardcoded 720p reference coordinates) remains active.</string>
 </resources>
