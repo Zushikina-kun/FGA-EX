@@ -57,6 +57,13 @@ class AutoLottery @Inject constructor(
             }
 
             if (prefs.lotteryLoopToGiftBox) {
+                // Navigate back to the lottery event screen before checking whether the
+                // lottery box is still active. The gift box script exits by throwing
+                // CannotSelectAnyMore, leaving the UI on the gift box / present box screen.
+                // Tapping the Close button returns to the lottery screen.
+                locations.lottery.presentBoxCloseClick.click()
+                2.seconds.wait()
+
                 // Brief settle wait, then check if we're back on the active lottery screen
                 // (box not finished). If the lottery screen is active, resume spinning.
                 3.seconds.wait()

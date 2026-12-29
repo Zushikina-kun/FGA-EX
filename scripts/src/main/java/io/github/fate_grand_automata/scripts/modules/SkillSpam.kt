@@ -47,6 +47,16 @@ class SkillSpam @Inject constructor(
                         skillSpamDelay.wait()
 
                         if (skillImage in locations.battle.imageRegion(skill)) {
+                            // Skip if the AI planner or a prior spam cast already used this
+                            // skill this turn — avoids a wasted tap and UI timing issues.
+                            if (!skillCooldownTracker.isAvailable(
+                                    skill.autoSkillCode,
+                                    skillCooldownTracker.currentTurn,
+                                )
+                            ) {
+                                return@forEachIndexed
+                            }
+
                             val target = skillSpamConfig.determineTarget(servantSlot)
 
                             caster.castServantSkill(skill, target)

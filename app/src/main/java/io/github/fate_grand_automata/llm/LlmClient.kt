@@ -12,8 +12,7 @@ import java.util.concurrent.TimeUnit
 /**
  * OpenAI-compatible LLM client with a multi-provider auto-fallback chain.
  *
- * Priority order (best → fallback), mirroring SmartSpend's AppConfig chain.
- * Model IDs verified against official provider docs and SmartSpend production config:
+ * Priority order (best → fallback):
  *
  *  OpenRouter (free :free tier, no RPD cap on free models):
  *   1. nvidia/nemotron-3-ultra-550b-a55b:free — 550B MoE, top free model
@@ -22,15 +21,15 @@ import java.util.concurrent.TimeUnit
  *   4. nvidia/nemotron-3.5-lightning:free      — fastest free OR model
  *
  *  Gemini via Google AI Studio (OpenAI-compatible endpoint):
- *   5. gemini-2.0-flash      — fastest Gemini 2.0
- *   6. gemini-2.0-flash-lite — lightweight Gemini 2.0
+ *   5. gemini-2.0-flash      — 500 RPD free
+ *   6. gemini-2.0-flash-lite — 500 RPD free
  *
- *  Groq (verified model IDs from Groq public docs):
- *   7. llama-3.3-70b-versatile — 1,000 RPD, best Groq model
+ *  Groq:
+ *   7. llama-3.3-70b-versatile — 1,000 RPD
  *   8. qwen-qwq-32b            — 1,000 RPD
  *   9. gemma2-9b-it            — 1,000 RPD
- *  10. compound-beta           — 250 RPD, 70K TPM
- *  11. compound-beta-mini      — 250 RPD, 70K TPM, fastest
+ *  10. compound-beta           — 250 RPD
+ *  11. compound-beta-mini      — 250 RPD, fastest
  *
  * On HTTP 401/403/429 or a network timeout the client automatically
  * advances to the next provider and retries, up to [MAX_RETRIES] times total.
@@ -60,9 +59,8 @@ class LlmClient(
 
         /** Full provider chain — each entry is (url, apiKey, modelName).
          *  Priority: OR free models → Gemini (highest quota first) → Groq.
-         *  Gemini IDs: verified from aistudio.google.com/docs/models (Dec 2026).
-         *  Groq IDs: verified from SmartSpend production account (Sep 2026).
-         *  llama-3.3-70b-versatile and similar LLaMA IDs were RETIRED from Groq Feb-Aug 2026. */
+         *  Gemini IDs: from https://ai.google.dev/gemini-api/docs/models/gemini.
+         *  Groq IDs: from https://console.groq.com/docs/models. */
         private fun buildChain(
             orKey: String,
             geminiKey: String,
@@ -76,23 +74,18 @@ class LlmClient(
                 chain += Triple(OR_URL, orKey, "nvidia/nemotron-3.5-lightning:free")
             }
             if (geminiKey.isNotEmpty()) {
-                // Ordered by free-tier RPD: 500/day first, then 20/day
-                // IDs from https://aistudio.google.com/docs/models
-                chain += Triple(GEMINI_URL, geminiKey, "gemini-3.5-flash-lite") // 500 RPD free
-                chain += Triple(GEMINI_URL, geminiKey, "gemini-3.1-flash-lite") // 500 RPD free
-                chain += Triple(GEMINI_URL, geminiKey, "gemini-3.8-flash") // 20 RPD free
-                chain += Triple(GEMINI_URL, geminiKey, "gemini-3.6-flash") // 20 RPD free
-                chain += Triple(GEMINI_URL, geminiKey, "gemini-4-hydrogen") // 20 RPD free
+                // Ordered by free-tier RPD: 500/day each
+                // IDs from https://ai.google.dev/gemini-api/docs/models/gemini
+                chain += Triple(GEMINI_URL, geminiKey, "gemini-2.0-flash") // 500 RPD free
+                chain += Triple(GEMINI_URL, geminiKey, "gemini-2.0-flash-lite") // 500 RPD free
             }
             if (groqKey.isNotEmpty()) {
-                // Verified against SmartSpend production account Sep 2026.
-                // LLaMA models (llama-3.3-70b-versatile etc.) RETIRED from Groq Feb-Aug 2026.
-                chain += Triple(GROQ_URL, groqKey, "openai/gpt-oss-120b") // 1,000 RPD
-                chain += Triple(GROQ_URL, groqKey, "openai/gpt-oss-20b") // 1,000 RPD
-                chain += Triple(GROQ_URL, groqKey, "qwen/qwen3.6-27b") // 1,000 RPD
-                chain += Triple(GROQ_URL, groqKey, "qwen/qwen3.8-27b") // 1,000 RPD
-                chain += Triple(GROQ_URL, groqKey, "groq/compound") // 250 RPD
-                chain += Triple(GROQ_URL, groqKey, "groq/compound-mini") // 250 RPD
+                // IDs from https://console.groq.com/docs/models
+                chain += Triple(GROQ_URL, groqKey, "llama-3.3-70b-versatile") // 1,000 RPD
+                chain += Triple(GROQ_URL, groqKey, "qwen-qwq-32b") // 1,000 RPD
+                chain += Triple(GROQ_URL, groqKey, "gemma2-9b-it") // 1,000 RPD
+                chain += Triple(GROQ_URL, groqKey, "compound-beta") // 250 RPD
+                chain += Triple(GROQ_URL, groqKey, "compound-beta-mini") // 250 RPD, fastest
             }
             return chain
         }

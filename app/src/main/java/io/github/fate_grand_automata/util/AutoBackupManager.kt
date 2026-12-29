@@ -91,7 +91,6 @@ class AutoBackupManager @Inject constructor(
     /** Write to the user-configured backup folder (SAF) if set. Returns true on success. */
     private fun writeToSaf(name: String, data: ByteArray): Boolean {
         val folderUri = prefs.autoBackupFolderUri.takeIf { it.isNotEmpty() }?.toUri()
-            ?: prefs.autoBackupFolderUri.takeIf { it.isNotEmpty() }?.toUri()
             ?: return false
 
         return try {

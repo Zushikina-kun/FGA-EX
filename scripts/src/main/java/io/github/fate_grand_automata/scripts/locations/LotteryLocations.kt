@@ -15,4 +15,8 @@ class LotteryLocations @Inject constructor(scriptAreaTransforms: IScriptAreaTran
 
     // when changing from 10 spin to 100 spin there would be a popup
     val transitionRegion = Region(1180, 30, 65, 70).xFromCenter()
+
+    // Close/Back button on the present-box screen — returns to the lottery event screen.
+    // Used by lotteryLoopToGiftBox to navigate back after the gift box empties.
+    val presentBoxCloseClick = Location(1830, 100).xFromCenter()
 }
