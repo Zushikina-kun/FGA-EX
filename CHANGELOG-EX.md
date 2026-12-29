@@ -1,5 +1,15 @@
 # FGA-EX Changelog
 
+## v3094-ex.9.3
+
+- Item 1: Chain priority tests — 171 collateral tests restored, 34 kept method-level disabled
+- Item 2: NP gauge paths unified — calibration now scales coords to actual device resolution
+- Item 3: Multi-mapping support scripts — per-servant script overrides per battle config
+- Item 4: Battle-config storage migration — configs now stored as JSON files in SAF folder
+- Item 5: F-Droid metadata — `metadata/en-US/` with title, descriptions, changelogs
+- Item 6: CalibrationService.detectEnemyClass() — template-based enemy class detection (placeholder assets)
+- Item 7: Laplace/Chaldea integration — real fetch from Chaldea API, test connection UI
+
 ## v3094-ex.9.2
 - **EnemyHpTracker (P1-A)**: new `EnemyHpTracker` module mirrors `NpGaugeTracker` exactly — `@ScriptScope`, `@Inject constructor`, brightness-threshold pixel-column scan of enemy HP bars, returns fill percent 0–100 or null per slot. Reads from `BattleScreenLocations.enemyHpBarRegionA/B/C` (placeholder coordinates added with TODO calibration notes). Entire read body wrapped in try/catch; never throws into the battle loop.
 - **HP-based enemy targeting (P1-B)**: `AutoChooseTarget` now injects `EnemyHpTracker`. When `prefs.useExFeatures` is true, it computes a threat score per enemy slot (`hpFill × waveMultiplier × dangerBonus`) and taps the highest-threat target. Wave multiplier: 1.0 / 1.5 / 2.0 for waves 1 / 2 / 3+. Danger bonus: 1.3 when the existing Danger/Servant icon is detected on that slot. Ties within margin fall back to the rightmost-last icon logic. When all HP reads are null or EX is off, the existing icon-only logic runs unchanged. EX-off path: zero new code executes.

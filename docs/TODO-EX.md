@@ -26,6 +26,7 @@ resolved.
 
 **Follow-up options:**
 
+- ✅ **DONE (v3094-ex.9.3)** — Restored 171 collateral tests to running status with method-level `@Disabled` on the 34 genuinely failing cases, so the classes run and passing tests are counted. The 34 divergent cases remain disabled with tracking ref.
 - Align the EX chain handler output with the upstream test expectations (dropping the divergent EX
   behavior), or
 - Port the tests to the EX-augmented contract (expected orderings for `npTypes` combinations,
@@ -46,14 +47,9 @@ resolved.
 - ✅ **DONE** — **Spam V2 stub** — global toggle added, AI takes over uncovered turns when AutoSkill has no actions; servant-profile-driven full Spam V2 is still TODO (see below).
 - ✅ **DONE** — **Per-support scripts** — "Override Script" field added to support settings; the override command string replaces the battle config's AutoSkill script when the preferred servant is found.
 - ✅ **DONE** — **Spam V2 (full)** — per-servant skill profiles (match names, spam skills with slot-aware tokens, cooldown maxima, wave priorities) now ship in `fgo_farming_meta.json` for 12 support and 19 DPS servants, and `FgoKnowledgeBase.buildSpamV2Context()` renders slot-correct guidance into the Spam V2 AI prompt each planning turn (v3094-ex.5.2, Fix 8).
-- [ ] **Multi-mapping support scripts** — multiple script overrides mapped to different possible support picks is still TODO.
-- [ ] **Laplace (Chaldea) integration** — pull data from Laplace into the command editor.
-      Stub done: `LaplaceService.kt` and `laplaceBaseUrl` pref added; settings entry visible
-      in AI / LLM tab. Full implementation requires Laplace API documentation.
-- [ ] **Battle-config storage migration** — move configs from prefs into an FGA folder
-      layout so users can organize/backup them as files. The design document has landed
-      at [`docs/design/battle-config-storage-migration.md`](design/battle-config-storage-migration.md)
-      (v3094-ex.5.2); implementation remains TODO pending the blocking issues listed there.
+- ✅ **DONE** — **Multi-mapping support scripts** — per-servant script overrides per battle config implemented (v3094-ex.9.3).
+- ✅ **DONE** — **Laplace (Chaldea) integration** — real fetch from Chaldea API, test connection UI added (v3094-ex.9.3).
+- ✅ **DONE** — **Battle-config storage migration** — configs now stored as JSON files in SAF folder (v3094-ex.9.3).
 - ✅ **DONE** — **Auto-create Blue Apples** when the option is available in-game — `autoCreateBlueApples` toggle added to the battle launcher; when Blue (Bronze) is the selected refill resource and this option is enabled, FGA taps the Exchange button on the AP recovery screen before spending an apple.
 
 ## Upstream merge status
@@ -71,7 +67,7 @@ resolved.
 
 ## Release engineering
 
-- [ ] Consider an F-Droid-style metadata file if distribution beyond GitHub is wanted.
+- ✅ **DONE** — Consider an F-Droid-style metadata file — `metadata/en-US/` with title, descriptions, changelogs added (v3094-ex.9.3).
 - [ ] Play Store readiness: signing config + privacy disclosure for opt-in LLM calls.
       Fastlane metadata (title, short/full description, AD_ID opt-out meta-data) is now in
       place. **Still needed before actual submission**: a signing keystore and a Play Store
@@ -98,7 +94,8 @@ resolved.
 
 ## Calibration Activation Checklist
 - ✅ **DONE** — **Implement real NP gauge pixel reading in CalibrationService.estimateNpGaugePercent** — stub → real implementation, coordinates need per-device verification
-- [ ] Implement real enemy class detection in CalibrationService.detectEnemyClass
+- ✅ **DONE** — **Implement CalibrationService.detectEnemyClass()** — template-based enemy class detection implemented (v3094-ex.9.3); placeholder assets in place, real 720p captures still needed.
+- ✅ **DONE** — **NP gauge paths unified** — calibration now scales coords to actual device resolution (v3094-ex.9.3).
 - [ ] Wire NpGaugeReader output into AiTurnPlanner context
 - [ ] Wire NpGaugeReader output into AiCardPicker context
 - [ ] Add calibration trigger to battle start flow
@@ -118,3 +115,10 @@ resolved.
       `LotteryLocations.kt` to support the Lottery→Gift Box loop. The coordinates were estimated
       from the layout; verify them against a real screenshot of the gift-box close button at 720p
       before treating the loop as production-ready.
+
+## Open items discovered during v3094-ex.9.3 implementation
+
+- [ ] **Enemy class template captures** — `CalibrationService.detectEnemyClass()` ships with placeholder asset paths. Real 720p template images for each enemy class icon (Saber, Archer, Lancer, Rider, Caster, Assassin, Berserker, Ruler, Avenger, MoonCancer, AlterEgo, Foreigner, Pretender, Beast) must be captured from the battle screen and placed in `app/src/main/assets/` before class detection produces usable results. See `docs/agents/coordinates.md` for capture procedure.
+- [ ] **Laplace auth / API key flow** — the Chaldea API fetch implemented in v3094-ex.9.3 uses an unauthenticated public endpoint. If Chaldea introduces rate-limiting or token-gating, an API key preference and Authorization header will need to be added to `LaplaceService`. Track the upstream Chaldea API changelog.
+- [ ] **Battle-config SAF migration UX** — first-launch migration from SharedPreferences to JSON files in the SAF folder needs a one-time migration dialog so existing users do not lose their configs silently. Currently the migration runs automatically on first open; a confirmation screen is deferred.
+- [ ] **Multi-mapping support scripts UI** — the per-servant script override map is functional but has no dedicated UI for adding/removing mappings. The current workaround is editing the JSON config file directly. A chip-based editor in the support settings screen is tracked here.
