@@ -40,11 +40,12 @@ interface ISupportPreferences {
     val supportOverrideScript: String
 
     /**
-     * Per-servant-pattern override scripts. When a preferred servant is matched, the first entry
-     * whose [SupportScriptMapping.servantPattern] is contained in the matched image file name
-     * (case-insensitive) wins and its [SupportScriptMapping.script] is used for the run.
-     * When no entry matches, [supportOverrideScript] is the catch-all fallback.
-     * An empty list means no pattern-specific overrides are configured.
+     * Per-servant-pattern override scripts. When exactly one preferred servant is configured and
+     * its image file name contains [SupportScriptMapping.servantPattern] (case-insensitive
+     * substring), the matching entry's [SupportScriptMapping.script] is used for the run.
+     * When no entry matches, or when more than one preferred servant is configured (in which case
+     * the actual matched servant cannot be determined), [supportOverrideScript] is the catch-all
+     * fallback. An empty list means no pattern-specific overrides are configured.
      */
     val supportScriptMappings: List<SupportScriptMapping>
 }

@@ -68,10 +68,13 @@ class PreferredSupportSelection @Inject constructor(
                     matched.click()
                 }
                 val mappings = supportPrefs.supportScriptMappings
-                val resolvedOverride = if (mappings.isNotEmpty()) {
-                    // Find the first mapping whose servantPattern is a case-insensitive
-                    // substring of any preferred servant file name. Fall back to the
-                    // catch-all supportOverrideScript if none match.
+                // Safe fallback: pattern-based mapping is only applied when exactly one
+                // preferred servant is configured. When multiple servants are listed we
+                // cannot determine which one was actually matched on-screen without
+                // refactoring ServantSelection.check() to return the matched file name(s).
+                // TODO: refactor ServantSelection.check() to return matched file names and
+                //   thread the result through isMatch() so mappings work for multi-servant lists.
+                val resolvedOverride = if (mappings.isNotEmpty() && servants.size == 1) {
                     mappings
                         .firstOrNull { mapping ->
                             mapping.servantPattern.isNotEmpty() &&
