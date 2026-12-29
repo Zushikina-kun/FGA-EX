@@ -70,6 +70,7 @@ class BattleFallbackTest {
             SkillCooldownTracker(),
             mockk(relaxed = true), // npGaugeTracker
             mockk<EnemyHpTracker>(relaxed = true), // enemyHpTracker
+            mockk(relaxed = true), // enemyClassDetector
             mockk(relaxed = true), // debugCapture
         )
     }

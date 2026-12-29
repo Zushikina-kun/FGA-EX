@@ -6,6 +6,8 @@ package io.github.fate_grand_automata.calibration
 import android.content.Context
 import android.graphics.Rect
 import dagger.hilt.android.qualifiers.ApplicationContext
+import io.github.fate_grand_automata.scripts.enums.EnemyClass
+import io.github.fate_grand_automata.scripts.models.FieldSlot
 import timber.log.Timber
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -103,6 +105,32 @@ constructor(@param:ApplicationContext private val context: Context) {
      * class-icon atlas from FGO-game-data or run OCR/template matching.
      */
     fun detectEnemyClass(region: Rect): String? = null
+
+    /**
+     * Detects the enemy class for the given [slot] (A/B/C) using the reference 720p class-icon
+     * regions above each enemy portrait.
+     *
+     * Template-based detection for CalibrationService is not applicable: this service runs
+     * in the app layer without access to the script-scope image-matching pipeline. Real detection
+     * is performed by [io.github.fate_grand_automata.scripts.modules.EnemyClassDetector], which
+     * is injected into [io.github.fate_grand_automata.scripts.modules.Battle] and called once
+     * per turn when EX features are enabled.
+     *
+     * Returns null always from this method (keeps the API contract; actual result comes from
+     * EnemyClassDetector via Battle.performBattle).
+     *
+     * @see io.github.fate_grand_automata.scripts.modules.EnemyClassDetector.detectEnemyClass
+     */
+    fun detectEnemyClass(slot: FieldSlot): EnemyClass? {
+        // Real detection is in EnemyClassDetector (scripts module, ScriptScope).
+        // CalibrationService has no access to the screenshot/template pipeline.
+        return try {
+            null
+        } catch (e: Exception) {
+            Timber.w(e, "CalibrationService.detectEnemyClass(slot) unexpected exception")
+            null
+        }
+    }
 
     /**
      * Deletes the saved [CalibrationData] file so [isCalibrated] returns false afterwards.

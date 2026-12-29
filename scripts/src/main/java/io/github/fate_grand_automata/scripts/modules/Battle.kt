@@ -6,6 +6,7 @@ import io.github.fate_grand_automata.scripts.Images
 import io.github.fate_grand_automata.scripts.ScriptLog
 import io.github.fate_grand_automata.scripts.ScriptNotify
 import io.github.fate_grand_automata.scripts.entrypoints.AutoBattle
+import io.github.fate_grand_automata.scripts.enums.EnemyClass
 import io.github.fate_grand_automata.scripts.models.AutoSkillAction
 import io.github.fate_grand_automata.scripts.models.AutoSkillCommand
 import io.github.fate_grand_automata.scripts.models.FieldSlot
@@ -38,6 +39,7 @@ class Battle @Inject constructor(
     private val skillCooldownTracker: SkillCooldownTracker,
     private val npGaugeTracker: NpGaugeTracker,
     private val enemyHpTracker: EnemyHpTracker,
+    private val enemyClassDetector: EnemyClassDetector,
     private val debugCapture: DebugCapture,
 ) : IFgoAutomataApi by api {
     /** Consecutive turns the AI Auto Mode planner returned null; reset on the first success. */
@@ -305,6 +307,15 @@ class Battle @Inject constructor(
                 emptyMap()
             }
 
+            // Detect enemy classes BEFORE the planner so class labels appear in the prompt.
+            // All detection is null-safe; null means undetectable (asset missing or no match).
+            // EnemyClassDetector.detectAll() never throws.
+            val enemyClasses: Map<FieldSlot, EnemyClass?> = try {
+                enemyClassDetector.detectAll()
+            } catch (e: Exception) {
+                emptyMap()
+            }
+
             // Determine main DPS field slot from servant priority when configured.
             // Returns null silently when servant priority is not set for this wave.
             val mainDpsSlot: FieldSlot? = try {
@@ -342,6 +353,7 @@ class Battle @Inject constructor(
                         npGauges = npGauges,
                         mainDpsSlot = mainDpsSlot,
                         enemyHpFills = enemyHpFills,
+                        enemyClasses = enemyClasses,
                     )
                 } catch (e: Exception) {
                     if (e is ScriptAbortException || e is AutoBattle.BattleExitException) throw e

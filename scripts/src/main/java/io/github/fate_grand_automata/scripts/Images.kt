@@ -113,4 +113,23 @@ enum class Images(val path: String) {
     // TODO: replace filename with a real 720p capture of the Storm Pod AP-restore dialog.
     //       Same capture and placement instructions as Teapot above.
     StormPod("storm_pod_dialog.png"),
+
+    // Enemy class icons — small icons above each enemy portrait on the battle screen.
+    // TODO: add real 720p PNG captured from device for each class icon.
+    //       Capture on a device at native resolution, downscale to 720p game-area height,
+    //       crop to the class icon region, place in app/src/main/assets/En/.
+    EnemyClassSaber("enemy_class_saber.png"),
+    EnemyClassArcher("enemy_class_archer.png"),
+    EnemyClassLancer("enemy_class_lancer.png"),
+    EnemyClassRider("enemy_class_rider.png"),
+    EnemyClassCaster("enemy_class_caster.png"),
+    EnemyClassAssassin("enemy_class_assassin.png"),
+    EnemyClassBerserker("enemy_class_berserker.png"),
+    EnemyClassRuler("enemy_class_ruler.png"),
+    EnemyClassAvenger("enemy_class_avenger.png"),
+    EnemyClassMoonCancer("enemy_class_moon_cancer.png"),
+    EnemyClassAlterEgo("enemy_class_alter_ego.png"),
+    EnemyClassForeigner("enemy_class_foreigner.png"),
+    EnemyClassPretender("enemy_class_pretender.png"),
+    EnemyClassBeast("enemy_class_beast.png"),
 }

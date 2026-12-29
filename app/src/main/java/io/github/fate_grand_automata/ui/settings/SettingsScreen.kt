@@ -35,6 +35,7 @@ fun SettingsScreen(
     vm: SettingsViewModel = viewModel(),
     downloadVm: DownloadSupportImagesViewModel = viewModel(),
     gistBackupVm: GistBackupViewModel = viewModel(),
+    laplaceVm: LaplaceViewModel = viewModel(),
     navigateToFineTune: () -> Unit,
 ) {
     val pickDirectory = rememberLauncherForActivityResult(OpenDocTreePersistable()) {
@@ -59,7 +60,7 @@ fun SettingsScreen(
 
                         SettingsTab.Advanced -> advancedGroup(vm, goToFineTune = navigateToFineTune)
 
-                        SettingsTab.Llm -> llmGroup(vm.prefsCore)
+                        SettingsTab.Llm -> llmGroup(vm.prefsCore, laplaceVm)
 
                         SettingsTab.History -> historyGroup(vm)
                     }

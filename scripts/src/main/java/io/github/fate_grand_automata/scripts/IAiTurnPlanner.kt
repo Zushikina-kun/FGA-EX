@@ -1,5 +1,6 @@
 package io.github.fate_grand_automata.scripts
 
+import io.github.fate_grand_automata.scripts.enums.EnemyClass
 import io.github.fate_grand_automata.scripts.models.AutoSkillCommand
 import io.github.fate_grand_automata.scripts.models.FieldSlot
 
@@ -37,5 +38,7 @@ interface IAiTurnPlanner {
         mainDpsSlot: FieldSlot? = null,
         /** Enemy HP fill per field slot (FieldSlot -> 0-100, null = unknown). */
         enemyHpFills: Map<FieldSlot, Int?> = emptyMap(),
+        /** Detected enemy class per field slot (FieldSlot -> EnemyClass, null = unknown). */
+        enemyClasses: Map<FieldSlot, EnemyClass?> = emptyMap(),
     ): AutoSkillCommand?
 }

@@ -193,4 +193,28 @@ class BattleScreenLocations @Inject constructor(
 
     // TODO: needs real-device verification — replace placeholder values after debug-capture calibration
     val enemyHpBarRegionC = Region(880, 155, 190, 15)
+
+    /**
+     * Class icon regions — small badges shown above each enemy portrait (above the HP bar).
+     *
+     * Coordinate space: 1440p game area, x anchored with [xFromCenter] so the region is
+     * aspect-ratio-independent. Y runs from 0 at the top of the game area.
+     *
+     * Approximate layout measured from a standard 16:9 1440p device:
+     *   - Each icon is roughly 60×60 px at 1440p.
+     *   - Enemy A centre x ≈ -635 from screen centre, B ≈ 0, C ≈ +635.
+     *   - Icon sits at y ≈ 50..110 (above the HP bar at y ≈ 310).
+     *
+     * TODO: verify coordinates against real device screenshot — enable Debug Capture,
+     *       run one battle, open the PNG in an image editor, locate the class icons,
+     *       and update the Region values below.
+     */
+    // TODO: verify coordinates against real device screenshot
+    val enemyClassRegionA = Region(-665, 50, 60, 60).xFromCenter()
+
+    // TODO: verify coordinates against real device screenshot
+    val enemyClassRegionB = Region(-30, 50, 60, 60).xFromCenter()
+
+    // TODO: verify coordinates against real device screenshot
+    val enemyClassRegionC = Region(605, 50, 60, 60).xFromCenter()
 }

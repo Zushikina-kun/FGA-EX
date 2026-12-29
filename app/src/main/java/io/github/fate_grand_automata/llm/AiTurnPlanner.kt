@@ -1,6 +1,7 @@
 package io.github.fate_grand_automata.llm
 
 import io.github.fate_grand_automata.scripts.IAiTurnPlanner
+import io.github.fate_grand_automata.scripts.enums.EnemyClass
 import io.github.fate_grand_automata.scripts.models.AutoSkillCommand
 import io.github.fate_grand_automata.scripts.models.FieldSlot
 import timber.log.Timber
@@ -21,6 +22,7 @@ class AiTurnPlanner(
         npGauges: Map<String, Int?>,
         mainDpsSlot: FieldSlot?,
         enemyHpFills: Map<FieldSlot, Int?>,
+        enemyClasses: Map<FieldSlot, EnemyClass?>,
     ): AutoSkillCommand? = try {
         val systemPrompt = buildString {
             appendLine(knowledgeBase.farmingContextSummary)
@@ -91,7 +93,9 @@ class AiTurnPlanner(
             // Enemy HP context — only when at least one slot has real data.
             if (validHpFills.isNotEmpty() && highestHpEntry != null) {
                 val hpStr = listOf(FieldSlot.A, FieldSlot.B, FieldSlot.C).joinToString(", ") { slot ->
-                    "${slot.name}=${enemyHpFills[slot]?.let { "$it%" } ?: "?"}"
+                    val pct = enemyHpFills[slot]?.let { "$it%" } ?: "?"
+                    val cls = enemyClasses[slot]?.takeIf { it != EnemyClass.Unknown }
+                    if (cls != null) "${slot.name}=$pct (${cls.name})" else "${slot.name}=$pct"
                 }
                 appendLine(
                     "Enemy HP fill: $hpStr. Highest threat: slot ${highestHpEntry.key.name}. Direct NPs and face cards at slot ${highestHpEntry.key.name}.",
