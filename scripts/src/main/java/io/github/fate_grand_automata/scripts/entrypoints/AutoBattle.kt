@@ -27,6 +27,7 @@ import io.github.lib_automata.ExitManager
 import io.github.lib_automata.Match
 import io.github.lib_automata.ScriptAbortException
 import io.github.lib_automata.dagger.ScriptScope
+import java.io.IOException
 import javax.inject.Inject
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
@@ -552,10 +553,16 @@ class AutoBattle @Inject constructor(
      * TODO: once teapot_dialog.png is committed, verify this detector against a real screenshot
      *       and remove the IOException guard.
      */
-    private fun isTeapotScreen(): Boolean = try {
-        images[Images.Teapot] in locations.consumable.teapotDialogRegion
-    } catch (_: Exception) {
-        false
+    private var teapotAssetMissing = false
+
+    private fun isTeapotScreen(): Boolean {
+        if (teapotAssetMissing) return false
+        return try {
+            images[Images.Teapot] in locations.consumable.teapotDialogRegion
+        } catch (_: IOException) {
+            teapotAssetMissing = true
+            false
+        }
     }
 
     /**
@@ -565,15 +572,22 @@ class AutoBattle @Inject constructor(
      *
      * TODO: once storm_pod_dialog.png is committed, verify this detector and remove the guard.
      */
-    private fun isStormPodScreen(): Boolean = try {
-        images[Images.StormPod] in locations.consumable.stormPodDialogRegion
-    } catch (_: Exception) {
-        false
+    private var stormPodAssetMissing = false
+
+    private fun isStormPodScreen(): Boolean {
+        if (stormPodAssetMissing) return false
+        return try {
+            images[Images.StormPod] in locations.consumable.stormPodDialogRegion
+        } catch (_: IOException) {
+            stormPodAssetMissing = true
+            false
+        }
     }
 
     /**
      * Handles the Teapot AP-restore dialog.
      * If autoUseTeapot is true, taps the Use button; otherwise taps Cancel.
+     * TODO: replace placeholder coordinates in ConsumableLocations before committing teapot_dialog.png.
      */
     private fun handleTeapot() {
         if (prefs.autoUseTeapot) {
@@ -586,6 +600,7 @@ class AutoBattle @Inject constructor(
     /**
      * Handles the Storm Pod AP-restore dialog.
      * If autoUseStormPod is true, taps the Use button; otherwise taps Cancel.
+     * TODO: replace placeholder coordinates in ConsumableLocations before committing storm_pod_dialog.png.
      */
     private fun handleStormPod() {
         if (prefs.autoUseStormPod) {

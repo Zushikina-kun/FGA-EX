@@ -21,40 +21,48 @@ class ConsumableLocations @Inject constructor(scriptAreaTransforms: IScriptAreaT
     /**
      * Region to search for the teapot_dialog.png template.
      * TODO: measure from a 1440p reference screenshot of the Teapot AP-restore dialog.
-     *       Expected to be a wide center region covering the dialog body, e.g. Region(0, 600, 800, 400).xFromCenter()
+     *       The dialog appears in the centre of the screen. This placeholder covers a wide
+     *       centre band; refine to the exact dialog bounds once a screenshot is available.
      */
-    val teapotDialogRegion: Region = Region(0, 0, 100, 100) // TODO: placeholder — replace
+    // TODO: placeholder — replace
+    val teapotDialogRegion: Region = Region(0, 400, 1280, 640).xFromCenter()
 
     /**
      * Tap location for the "Use" button on the Teapot dialog.
-     * TODO: measure from a 1440p reference screenshot. The Use button is typically on the right side of the dialog.
+     * TODO: measure from a 1440p reference screenshot. Use button is on the right side of the dialog.
+     *       Replace before committing teapot_dialog.png.
      */
-    val teapotUseClick: Location = Location(0, 0) // TODO: placeholder — replace
+    val teapotUseClick: Location = Location(0, 0) // TODO: placeholder
 
     /**
      * Tap location for the "Cancel/Skip" button on the Teapot dialog.
-     * TODO: measure from a 1440p reference screenshot. The Cancel button is typically on the left side of the dialog.
+     * TODO: measure from a 1440p reference screenshot. Cancel button is on the left side of the dialog.
+     *       Replace before committing teapot_dialog.png.
      */
-    val teapotCancelClick: Location = Location(0, 0) // TODO: placeholder — replace
+    val teapotCancelClick: Location = Location(0, 0) // TODO: placeholder
 
     // --- Storm Pod dialog ---
 
     /**
      * Region to search for the storm_pod_dialog.png template.
      * TODO: measure from a 1440p reference screenshot of the Storm Pod AP-restore dialog.
-     *       Expected to be a wide center region covering the dialog body.
+     *       The dialog appears in the centre of the screen. This placeholder covers a wide
+     *       centre band; refine to the exact dialog bounds once a screenshot is available.
      */
-    val stormPodDialogRegion: Region = Region(0, 0, 100, 100) // TODO: placeholder — replace
+    // TODO: placeholder — replace
+    val stormPodDialogRegion: Region = Region(0, 400, 1280, 640).xFromCenter()
 
     /**
      * Tap location for the "Use" button on the Storm Pod dialog.
-     * TODO: measure from a 1440p reference screenshot. The Use button is typically on the right side of the dialog.
+     * TODO: measure from a 1440p reference screenshot. Use button is on the right side of the dialog.
+     *       Replace before committing storm_pod_dialog.png.
      */
-    val stormPodUseClick: Location = Location(0, 0) // TODO: placeholder — replace
+    val stormPodUseClick: Location = Location(0, 0) // TODO: placeholder
 
     /**
      * Tap location for the "Cancel/Skip" button on the Storm Pod dialog.
-     * TODO: measure from a 1440p reference screenshot. The Cancel button is typically on the left side of the dialog.
+     * TODO: measure from a 1440p reference screenshot. Cancel button is on the left side of the dialog.
+     *       Replace before committing storm_pod_dialog.png.
      */
-    val stormPodCancelClick: Location = Location(0, 0) // TODO: placeholder — replace
+    val stormPodCancelClick: Location = Location(0, 0) // TODO: placeholder
 }
