@@ -2,6 +2,7 @@ package io.github.fate_grand_automata.llm
 
 import io.github.fate_grand_automata.scripts.ICardPicker
 import io.github.fate_grand_automata.scripts.enums.BraveChainEnum
+import io.github.fate_grand_automata.scripts.models.FieldSlot
 import io.github.fate_grand_automata.scripts.models.ParsedCard
 import timber.log.Timber
 
@@ -19,6 +20,7 @@ class AiCardPicker(
         isFinalWave: Boolean,
         waveCount: Int,
         braveChainEnum: BraveChainEnum,
+        enemyHpFills: Map<FieldSlot, Int?>,
     ): List<Int>? = try {
         // Per-turn slot -> NP type context; the prompt renders "Unknown" for unmapped slots.
         val npTypes = servantNpTypes
@@ -35,6 +37,19 @@ class AiCardPicker(
         } else {
             "This is an early wave: prioritize Arts cards to build NP gauge."
         }
+
+        // Enemy HP fill context — only injected when at least one slot has real data.
+        val validHpFills = enemyHpFills.filter { it.value != null }
+        val highestHpEntry = validHpFills.entries.maxByOrNull { it.value!! }
+        val hpHint = if (validHpFills.isNotEmpty() && highestHpEntry != null) {
+            val hpStr = listOf(FieldSlot.A, FieldSlot.B, FieldSlot.C).joinToString(", ") { slot ->
+                "${slot.name}=${enemyHpFills[slot]?.let { "$it%" } ?: "?"}"
+            }
+            " Enemy HP fill: $hpStr. Highest threat: slot ${highestHpEntry.key.name}. Direct face cards at slot ${highestHpEntry.key.name}."
+        } else {
+            ""
+        }
+
         val userPromptBase =
             "Wave ${stage + 1} of $waveCount ($waveLabel), Turn ${turn + 1}. Cards: [$cardDescriptions]." +
                 " NP slots active this turn: ${if (npCards.isEmpty()) {
@@ -45,6 +60,7 @@ class AiCardPicker(
                     }.joinToString(", ")
                 }}." +
                 " $waveHint" +
+                hpHint +
                 " User's preferred chain mode: ${braveChainEnum.name}. Prefer this chain type when available." +
                 " Return a JSON array of exactly 3 card indices (0-4) to tap."
         val userPrompt = if (!learningContext.isNullOrBlank()) {

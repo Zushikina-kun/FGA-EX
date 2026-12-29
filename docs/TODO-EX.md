@@ -90,6 +90,11 @@ resolved.
 - ✅ **DONE** — **Stale TODO comments (P2-G / P3-K follow-up)**: the remaining stale `// TODO`
       comments in `Card.kt`, `BattleLauncher.kt`, `MaterialsTracker.kt`, and `Caster.kt` were
       replaced with accurate behavior descriptions in v3094-ex.9.1.
+- ✅ **DONE** — **P1-A EnemyHpTracker**: new module, mirrors NpGaugeTracker, brightness-threshold HP-bar read, all reads null-safe (v3094-ex.9.2).
+- ✅ **DONE** — **P1-B HP-based targeting in AutoChooseTarget**: threat score per slot, EX-only, EX-off path unchanged (v3094-ex.9.2).
+- ✅ **DONE** — **P1-C Main DPS + enemy HP context in AiTurnPlanner and AiCardPicker**: mainDpsSlot and enemyHpFills parameters added, Battle reads and passes both (v3094-ex.9.2).
+- ✅ **DONE** — **P1-D Wave-difficulty prompt stratification**: four-case wave hint (opening / middle / penultimate / FINAL + boss), replaces the simpler two-case hint (v3094-ex.9.2).
+- ✅ **DONE** — **P1-E Danger HP threshold pref**: 0–100 int pref (default 60), SkillSpam Danger fires on HP OR icon, Spam screen stepper UI (v3094-ex.9.2).
 
 ## Calibration Activation Checklist
 - ✅ **DONE** — **Implement real NP gauge pixel reading in CalibrationService.estimateNpGaugePercent** — stub → real implementation, coordinates need per-device verification
@@ -102,6 +107,7 @@ resolved.
 
 ## Coordinate placeholders requiring real-device capture
 
+- [ ] **EnemyHpTracker coordinate verification** — `BattleScreenLocations.enemyHpBarRegionA/B/C` are placeholder 720p values (`Region(100, 155, 190, 15)`, `Region(490, 155, 190, 15)`, `Region(880, 155, 190, 15)`). Enable Debug Capture, run a battle, open the PNG in an image editor, locate the coloured HP bars above each enemy portrait, measure their y-offset and per-slot x positions, then update the three `enemyHpBarRegion*` values. Confirm by checking the debug-capture JSON `enemyHpFills` field — values should be 0–100, not null.
 - [ ] **ConsumableLocations teapot and storm pod Use/Cancel coordinates** — the `Use` and `Cancel`
       `Location` values in `ConsumableLocations.kt` for the teapot dialog and storm pod dialog are
       currently `Location(0, 0)` placeholders. These must be replaced with real 1440p coordinates

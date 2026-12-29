@@ -1,6 +1,7 @@
 package io.github.fate_grand_automata.scripts
 
 import io.github.fate_grand_automata.scripts.models.AutoSkillCommand
+import io.github.fate_grand_automata.scripts.models.FieldSlot
 
 interface IAiTurnPlanner {
     /**
@@ -13,6 +14,14 @@ interface IAiTurnPlanner {
      * [availableSkills] lists the tokens usable this turn: cooldown-gated skill letters that are
      * off cooldown plus the always-usable NP tokens (4/5/6) and command spell (o), so an
      * "only use tokens from this list" instruction never narrows the grammar.
+     *
+     * [mainDpsSlot] is the field slot of the main DPS servant for this wave (derived from
+     * servant priority), or null when not configured. When non-null, the prompt directs ATK/NP
+     * buffs at that slot.
+     *
+     * [enemyHpFills] maps each [FieldSlot] label ("A"/"B"/"C") to 0–100 HP fill percent,
+     * or null per slot when unreadable. When all entries are null the HP context is omitted
+     * from the prompt to avoid confusing the LLM with unknown data.
      */
     fun planTurn(
         stage: Int,
@@ -24,5 +33,9 @@ interface IAiTurnPlanner {
         availableSkills: List<Char> = ('a'..'i') + ('j'..'l') + listOf('4', '5', '6', 'o'),
         /** NP gauge percentages per field slot ("A"/"B"/"C" -> 0-100, null = unknown). */
         npGauges: Map<String, Int?> = emptyMap(),
+        /** Main DPS field slot for this wave, or null when not configured. */
+        mainDpsSlot: FieldSlot? = null,
+        /** Enemy HP fill per field slot (FieldSlot -> 0-100, null = unknown). */
+        enemyHpFills: Map<FieldSlot, Int?> = emptyMap(),
     ): AutoSkillCommand?
 }

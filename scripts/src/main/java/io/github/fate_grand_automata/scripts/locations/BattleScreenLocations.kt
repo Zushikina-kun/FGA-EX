@@ -169,4 +169,28 @@ class BattleScreenLocations @Inject constructor(
     val servantNpChangeTurnsRegion = Region(29, 354, 28, 34) + servantDetailsFaceCardRegion.location
 
     val battleSafeMiddleOfScreenClick = Location(0, 550).xFromCenter()
+
+    /**
+     * HP bar regions — thin horizontal strips used for brightness-threshold HP-fill
+     * percentage estimation. The HP bar fills left-to-right from full (left) to empty (right).
+     *
+     * TODO: These are placeholder coordinates measured at 720p from a rough layout estimate.
+     *       Verify on a real device: enable Debug Capture, run a battle, open the PNG in an
+     *       image editor, locate the HP bars above each enemy portrait, and update the Region
+     *       values below. All three bars share the same y-offset; x positions correspond to
+     *       enemies A (left), B (centre), C (right).
+     *
+     * Coordinate space: 720p cropped game area (same as template images, same as npGaugeRegion*).
+     * At 720p the enemy HP bars are the small coloured bars visible above each enemy portrait
+     * on the battle screen (not the servant HP bars). Approximate layout:
+     *   y ≈ 155, bar height ≈ 15px, widths ≈ 190px each.
+     */
+    // TODO: needs real-device verification — replace placeholder values after debug-capture calibration
+    val enemyHpBarRegionA = Region(100, 155, 190, 15)
+
+    // TODO: needs real-device verification — replace placeholder values after debug-capture calibration
+    val enemyHpBarRegionB = Region(490, 155, 190, 15)
+
+    // TODO: needs real-device verification — replace placeholder values after debug-capture calibration
+    val enemyHpBarRegionC = Region(880, 155, 190, 15)
 }

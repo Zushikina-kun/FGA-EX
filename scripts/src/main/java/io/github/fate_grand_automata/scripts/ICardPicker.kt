@@ -1,6 +1,7 @@
 package io.github.fate_grand_automata.scripts
 
 import io.github.fate_grand_automata.scripts.enums.BraveChainEnum
+import io.github.fate_grand_automata.scripts.models.FieldSlot
 import io.github.fate_grand_automata.scripts.models.ParsedCard
 
 interface ICardPicker {
@@ -14,6 +15,8 @@ interface ICardPicker {
      * the picker guessing finality from the stage index.
      * [braveChainEnum] is the user's preferred chain mode — passed as a soft hint so the AI
      * can prefer that chain type when available, but it is not a hard constraint.
+     * [enemyHpFills] maps each [FieldSlot] to 0–100 HP fill percent, or null per slot when
+     * unreadable. When all entries are null the HP context is omitted from the prompt.
      * This is called from the script thread — implementations must be blocking.
      */
     fun pick(
@@ -25,5 +28,6 @@ interface ICardPicker {
         isFinalWave: Boolean = false,
         waveCount: Int = 3,
         braveChainEnum: BraveChainEnum = BraveChainEnum.None,
+        enemyHpFills: Map<FieldSlot, Int?> = emptyMap(),
     ): List<Int>?
 }

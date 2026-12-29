@@ -11,6 +11,9 @@ enum class SkillSpamTarget {
     Slot3,
     Left,
     Right,
+
+    /** Resolve to the main DPS field slot at runtime via servant priority. Falls back to null (no-op) when not configured. */
+    MainDps,
 }
 
 @Serializable

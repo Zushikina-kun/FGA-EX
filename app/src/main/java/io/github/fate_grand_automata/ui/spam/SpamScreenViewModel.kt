@@ -23,6 +23,9 @@ class SpamScreenViewModel @AssistedInject constructor(prefs: IPreferences, prefs
     val battleConfig = prefs.forBattleConfig(id)
     val battleConfigCore = prefsCore.forBattleConfig(id)
 
+    /** Pref for the Danger HP threshold (global EX setting, not per-config). */
+    val dangerHpThresholdPref = prefsCore.dangerHpThreshold
+
     @AssistedFactory
     interface Factory {
         fun create(id: String): SpamScreenViewModel

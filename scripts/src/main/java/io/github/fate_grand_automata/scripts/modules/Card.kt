@@ -71,7 +71,11 @@ class Card @Inject constructor(
         return npUsage.cardsBeforeNP == 0 && allNps.size >= 3
     }
 
-    private fun pickCards(cards: List<ParsedCard>, npUsage: NPUsage): List<CommandCard.Face> {
+    private fun pickCards(
+        cards: List<ParsedCard>,
+        npUsage: NPUsage,
+        enemyHpFills: Map<FieldSlot, Int?> = emptyMap(),
+    ): List<CommandCard.Face> {
         fun <T> List<T>.inCurrentWave(default: T) = if (isNotEmpty()) {
             this[state.stage.coerceIn(indices)]
         } else {
@@ -114,6 +118,7 @@ class Card @Inject constructor(
                         isFinalWave = state.stage >= maxWaves - 1,
                         waveCount = maxWaves,
                         braveChainEnum = battleConfig.braveChains.inCurrentWave(BraveChainEnum.None),
+                        enemyHpFills = enemyHpFills,
                     )
                     // Must return ALL 5 items with AI-chosen first, same as ApplyBraveChains.pick().
                     // This is critical: clickCommandCards uses take(3) + drop(cardsBeforeNP) which
@@ -185,7 +190,7 @@ class Card @Inject constructor(
         ).map { it.card }
     }
 
-    fun clickCommandCards(cards: List<ParsedCard>, npUsage: NPUsage) {
+    fun clickCommandCards(cards: List<ParsedCard>, npUsage: NPUsage, enemyHpFills: Map<FieldSlot, Int?> = emptyMap()) {
         // Snapshot spamNps once so all checks in this method use the same set.
         val spamNpsSnapshot = spamNps
         val allNps = npUsage.nps + spamNpsSnapshot
@@ -240,7 +245,7 @@ class Card @Inject constructor(
             waveIndex = state.stage,
         )
 
-        val pickedCards = pickCards(cards, npUsage).take(3)
+        val pickedCards = pickCards(cards, npUsage, enemyHpFills).take(3)
 
         val cardsBeforeNp = pickedCards.take(npUsage.cardsBeforeNP)
         if (cardsBeforeNp.isNotEmpty()) {

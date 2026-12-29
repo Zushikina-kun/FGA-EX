@@ -126,6 +126,9 @@ class PrefsCore @Inject constructor(maker: PrefMaker, @param:ApplicationContext 
 
     val useSpamV2 = maker.bool("use_spam_v2", false)
 
+    /** HP fill threshold (0–100) for Danger mode — fires when any enemy HP fill exceeds this value. Default 60. */
+    val dangerHpThreshold = maker.int("danger_hp_threshold", 60)
+
     // Mid-battle AP-restore dialog handlers — true = auto-use, false = auto-dismiss.
     val autoUseTeapot = maker.bool("auto_use_teapot", default = true)
     val autoUseStormPod = maker.bool("auto_use_storm_pod", default = true)

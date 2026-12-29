@@ -333,6 +333,9 @@ NOTE: You might have to use 'Show Internal Storage' in your device's file picker
     <string name="spam_target_slot_3">"Slot3"</string>
     <string name="spam_target_left">"Left"</string>
     <string name="spam_target_right">"Right"</string>
+    <string name="spam_target_main_dps">"Main DPS"</string>
+    <string name="p_danger_hp_threshold">"Danger HP Threshold"</string>
+    <string name="p_danger_hp_threshold_summary">"Fire Danger skills when any enemy HP fill exceeds this value (0–100). EX only."</string>
     <string name="p_spam_none">"None"</string>
     <string name="p_spam_spam">"Spam"</string>
     <string name="p_spam_danger">"Danger"</string>

@@ -38,6 +38,7 @@ import io.github.fate_grand_automata.ui.FGAListItemColors
 import io.github.fate_grand_automata.ui.Heading
 import io.github.fate_grand_automata.ui.HeadingButton
 import io.github.fate_grand_automata.ui.prefs.MultiSelectChip
+import io.github.fate_grand_automata.ui.prefs.StepperPreference
 import io.github.fate_grand_automata.ui.prefs.SwitchPreference
 import io.github.fate_grand_automata.ui.prefs.listDialog
 import io.github.fate_grand_automata.util.stringRes
@@ -63,6 +64,15 @@ fun SpamScreen(vm: SpamScreenViewModel = viewModel()) {
             vm.battleConfigCore.autoChooseTarget.SwitchPreference(
                 title = stringResource(R.string.p_auto_choose_target),
                 summary = stringResource(R.string.p_spam_summary),
+            )
+
+            HorizontalDivider()
+        }
+
+        item {
+            vm.dangerHpThresholdPref.StepperPreference(
+                title = stringResource(R.string.p_danger_hp_threshold),
+                valueRange = 0..100,
             )
 
             HorizontalDivider()

@@ -59,6 +59,7 @@ val SkillSpamTarget.stringRes
         SkillSpamTarget.Slot3 -> R.string.spam_target_slot_3
         SkillSpamTarget.Left -> R.string.spam_target_left
         SkillSpamTarget.Right -> R.string.spam_target_right
+        SkillSpamTarget.MainDps -> R.string.spam_target_main_dps
     }
 
 val SupportClass.stringRes

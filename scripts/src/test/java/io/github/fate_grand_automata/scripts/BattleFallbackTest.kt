@@ -10,6 +10,7 @@ import io.github.fate_grand_automata.scripts.modules.AutoSkill
 import io.github.fate_grand_automata.scripts.modules.Battle
 import io.github.fate_grand_automata.scripts.modules.Card
 import io.github.fate_grand_automata.scripts.modules.Caster
+import io.github.fate_grand_automata.scripts.modules.EnemyHpTracker
 import io.github.fate_grand_automata.scripts.modules.ServantTracker
 import io.github.fate_grand_automata.scripts.modules.ShuffleChecker
 import io.github.fate_grand_automata.scripts.modules.SkillCooldownTracker
@@ -68,6 +69,7 @@ class BattleFallbackTest {
             AiTurnPlannerHolder(planner),
             SkillCooldownTracker(),
             mockk(relaxed = true), // npGaugeTracker
+            mockk<EnemyHpTracker>(relaxed = true), // enemyHpTracker
             mockk(relaxed = true), // debugCapture
         )
     }

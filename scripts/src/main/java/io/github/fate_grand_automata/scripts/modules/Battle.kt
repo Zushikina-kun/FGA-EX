@@ -8,6 +8,7 @@ import io.github.fate_grand_automata.scripts.ScriptNotify
 import io.github.fate_grand_automata.scripts.entrypoints.AutoBattle
 import io.github.fate_grand_automata.scripts.models.AutoSkillAction
 import io.github.fate_grand_automata.scripts.models.AutoSkillCommand
+import io.github.fate_grand_automata.scripts.models.FieldSlot
 import io.github.fate_grand_automata.scripts.models.NPUsage
 import io.github.fate_grand_automata.scripts.models.ParsedCard
 import io.github.fate_grand_automata.scripts.models.Skill
@@ -36,6 +37,7 @@ class Battle @Inject constructor(
     private val aiTurnPlannerHolder: AiTurnPlannerHolder,
     private val skillCooldownTracker: SkillCooldownTracker,
     private val npGaugeTracker: NpGaugeTracker,
+    private val enemyHpTracker: EnemyHpTracker,
     private val debugCapture: DebugCapture,
 ) : IFgoAutomataApi by api {
     /** Consecutive turns the AI Auto Mode planner returned null; reset on the first success. */
@@ -295,6 +297,34 @@ class Battle @Inject constructor(
             val npGauges = npGaugeTracker.readAll()
             messages.log(ScriptLog.NpGaugeReading(npGauges))
 
+            // Read enemy HP fills BEFORE the planner so both the AI prompt and AutoChooseTarget
+            // share the same frame. All reads are null-safe; null means unreadable this frame.
+            val enemyHpFills: Map<FieldSlot, Int?> = try {
+                enemyHpTracker.readAll()
+            } catch (e: Exception) {
+                emptyMap()
+            }
+
+            // Determine main DPS field slot from servant priority when configured.
+            // Returns null silently when servant priority is not set for this wave.
+            val mainDpsSlot: FieldSlot? = try {
+                val waveIdx = state.stage
+                val priorityEnabled = battleConfig.useServantPriority
+                    .getOrElse(waveIdx.coerceIn(battleConfig.useServantPriority.indices)) { false }
+                if (priorityEnabled) {
+                    val topTeamSlot = battleConfig.servantPriority.atWave(waveIdx).firstOrNull()
+                    if (topTeamSlot != null) {
+                        servantTracker.deployed.entries.firstOrNull { (_, team) -> team == topTeamSlot }?.key
+                    } else {
+                        null
+                    }
+                } else {
+                    null
+                }
+            } catch (e: Exception) {
+                null
+            }
+
             val npUsage: NPUsage = if (aiTurnPlannerHolder.planner != null) {
                 val deployedMap = servantTracker.deployed.entries
                     .associate { (slot, teamSlot) -> slot.name to teamSlot.name }
@@ -310,6 +340,8 @@ class Battle @Inject constructor(
                         waveCount = maxWaves,
                         availableSkills = availableTokens,
                         npGauges = npGauges,
+                        mainDpsSlot = mainDpsSlot,
+                        enemyHpFills = enemyHpFills,
                     )
                 } catch (e: Exception) {
                     if (e is ScriptAbortException || e is AutoBattle.BattleExitException) throw e
@@ -360,7 +392,7 @@ class Battle @Inject constructor(
                 deployedServants = servantTracker.deployed.entries
                     .associate { (slot, teamSlot) -> slot.name to teamSlot.name },
             )
-            card.clickCommandCards(cards, npUsage)
+            card.clickCommandCards(cards, npUsage, enemyHpFills)
 
             // Collect a TurnRecord for passive learning.
             try {

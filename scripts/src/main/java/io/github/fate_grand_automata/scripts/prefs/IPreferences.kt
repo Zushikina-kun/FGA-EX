@@ -108,6 +108,13 @@ interface IPreferences {
 
     val useSpamV2: Boolean
 
+    /**
+     * HP fill threshold (0–100) above which the Danger spam mode fires even without a Danger icon.
+     * Default 60: fires on enemies that are clearly still dangerous (> 60% HP remaining).
+     * EX features only — ignored when [useExFeatures] is false.
+     */
+    val dangerHpThreshold: Int
+
     /** Auto-use the Teapot (Mana Prism Tea) AP-restore dialog when it appears mid-battle. */
     val autoUseTeapot: Boolean
 

@@ -21,6 +21,7 @@ import io.github.fate_grand_automata.scripts.IFgoAutomataApi
 import io.github.fate_grand_automata.scripts.enums.BraveChainEnum
 import io.github.fate_grand_automata.scripts.locations.IScriptAreaTransforms
 import io.github.fate_grand_automata.scripts.locations.ScriptAreaTransforms
+import io.github.fate_grand_automata.scripts.models.FieldSlot
 import io.github.fate_grand_automata.scripts.models.ParsedCard
 import io.github.fate_grand_automata.scripts.modules.RealSupportScreen
 import io.github.fate_grand_automata.scripts.modules.SupportScreen
@@ -99,6 +100,7 @@ abstract class ScriptsModule {
                         isFinalWave: Boolean,
                         waveCount: Int,
                         braveChainEnum: BraveChainEnum,
+                        enemyHpFills: Map<FieldSlot, Int?>,
                     ): List<Int>? = null
                 }
             }
