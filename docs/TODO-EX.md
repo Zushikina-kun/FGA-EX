@@ -82,6 +82,14 @@ resolved.
 
 - [ ] Rotate LLM keys if they ever appear in chat/logs again; they live in
       `local.properties` (gitignored) locally and GitHub repo secrets for CI — never code.
+- ✅ **DONE** — **LlmClient model ID fix (P1-A from full-audit-8.1)**: all three provider model ID
+      strings (OpenRouter, Gemini, Groq) were malformed, silently failing AI planning for every
+      user with a key configured. Corrected in v3094-ex.9.1.
+- ✅ **DONE** — **AutoBackupManager dead-expression cleanup**: the dead boolean check masking the
+      backup schedule logic was removed in v3094-ex.9.1.
+- ✅ **DONE** — **Stale TODO comments (P2-G / P3-K follow-up)**: the remaining stale `// TODO`
+      comments in `Card.kt`, `BattleLauncher.kt`, `MaterialsTracker.kt`, and `Caster.kt` were
+      replaced with accurate behavior descriptions in v3094-ex.9.1.
 
 ## Calibration Activation Checklist
 - ✅ **DONE** — **Implement real NP gauge pixel reading in CalibrationService.estimateNpGaugePercent** — stub → real implementation, coordinates need per-device verification
@@ -91,3 +99,16 @@ resolved.
 - [ ] Add calibration trigger to battle start flow
 - [ ] Add per-config calibration support (currently global only)
 - [ ] Test on multiple device aspect ratios
+
+## Coordinate placeholders requiring real-device capture
+
+- [ ] **ConsumableLocations teapot and storm pod Use/Cancel coordinates** — the `Use` and `Cancel`
+      `Location` values in `ConsumableLocations.kt` for the teapot dialog and storm pod dialog are
+      currently `Location(0, 0)` placeholders. These must be replaced with real 1440p coordinates
+      (matched against 720p templates) before `teapot_dialog.png` / `storm_pod_dialog.png` are
+      committed to `app/src/main/assets/`. Without real coordinates the tap will land at the
+      top-left corner of the game area, which is harmless but will not dismiss the dialog.
+- [ ] **AutoLottery PresentBoxCloseClick location** — a `PresentBoxCloseClick` location was added to
+      `LotteryLocations.kt` to support the Lottery→Gift Box loop. The coordinates were estimated
+      from the layout; verify them against a real screenshot of the gift-box close button at 720p
+      before treating the loop as production-ready.

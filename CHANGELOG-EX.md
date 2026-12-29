@@ -1,5 +1,16 @@
 # FGA-EX Changelog
 
+## v3094-ex.9.1
+- **LlmClient model ID fix**: the AI planner was silently failing for all users who had configured an LLM key. The model ID string passed to OpenRouter, Gemini, and Groq was malformed (extra prefix / wrong constant), so every provider rejected the request and the turn ran skill-less. Corrected all three model IDs to the values the APIs actually accept.
+- **AutoBackupManager dead-expression cleanup**: a boolean check in `AutoBackupManager` was a dead expression — it always evaluated to the same value regardless of state, masking a logic path. Cleaned up so the actual intent is expressed and the backup schedule check behaves correctly.
+- **AutoLottery gift-box → lottery navigation fix**: after collecting the present box the loop was not reliably detecting the return to the lottery screen, causing the "Loop: Lottery→Gift Box" feature to exit prematurely with `PresentBoxFull` instead of resuming. Fixed the navigation poll so the loop continues after gift-box collection.
+- **SkillSpam double-cast guard**: a skill marked for spam could be cast twice in the same turn — once by the AI planner and again by the SkillSpam path. Added a guard so SkillSpam skips any skill slot already used by the AI planner this turn.
+- **Wave-difficulty hint in AiTurnPlanner**: the AI turn planner now receives a wave-difficulty note (wave 2 and 3 carry a "harder enemies likely" hint) so the LLM can bias toward spending charge skills and NPs on later waves without additional prompt engineering.
+- **Stale TODO comment removals**: inline `// TODO` comments in `Card.kt`, `BattleLauncher.kt`, `MaterialsTracker.kt`, and `Caster.kt` that described behavior already implemented or intentional were replaced with accurate descriptions, removing misleading guidance for future readers.
+- **Laplace placeholder string fix**: the "Laplace Base URL" settings entry was showing a raw placeholder key instead of a human-readable label. Corrected the string resource so the field displays the intended label text.
+- **Calibration UI string clarification**: the calibration confirmation dialog text was ambiguous about what "reset" affected. String updated to clarify that it resets the per-config calibration offsets, not the global settings.
+- **Material name typos fixed**: several material names in `fgo_farming_meta.json` and related KB text had copy-paste typos (e.g. double-space, transposed characters). Fixed to match in-game names exactly, preventing silent KB-lookup misses when the AI planner searches by name.
+
 ## v3094-ex.9.0
 - **Teapot and Storm Pod auto-toggle** (Settings → Battle): two new toggles — "Auto-use Teapot" and "Auto-use Storm Pod" (both default on). When enabled, FGA automatically taps "Use" on the Teapot (Mana Prism Tea) or Storm Pod (Storm Order) AP-restore dialog when it appears mid-battle; turn off to dismiss the dialog instead. Both dialogs are handled before the withdraw check to prevent false-positive withdraw detection if the dialog obscures the battle UI. Template images for detection are pending real 720p captures — the feature compiles and runs safely without them (detectors return false while asset files are absent, leaving the loop undisturbed).
 
