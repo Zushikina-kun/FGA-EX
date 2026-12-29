@@ -5,16 +5,24 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CardDefaults.cardElevation
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -31,6 +39,7 @@ import io.github.fate_grand_automata.prefs.core.Pref
 import io.github.fate_grand_automata.prefs.core.SupportPrefsCore
 import io.github.fate_grand_automata.scripts.enums.BondCEEffectEnum
 import io.github.fate_grand_automata.scripts.models.AutoSkillCommand
+import io.github.fate_grand_automata.scripts.models.SupportScriptMapping
 import io.github.fate_grand_automata.ui.Heading
 import io.github.fate_grand_automata.ui.OnResume
 import io.github.fate_grand_automata.ui.icon
@@ -38,6 +47,7 @@ import io.github.fate_grand_automata.ui.prefs.EditTextPreference
 import io.github.fate_grand_automata.ui.prefs.ListPreference
 import io.github.fate_grand_automata.ui.prefs.Preference
 import io.github.fate_grand_automata.ui.prefs.PreferenceGroupHeader
+import io.github.fate_grand_automata.ui.prefs.PreferenceTextEditor
 import io.github.fate_grand_automata.ui.prefs.SwitchPreference
 import io.github.fate_grand_automata.ui.prefs.remember
 import io.github.fate_grand_automata.util.SupportNameResources.getLocalizedCEName
@@ -139,6 +149,8 @@ private fun PreferredSupport(config: SupportPrefsCore, vm: SupportViewModel) {
                                 value.isEmpty() || runCatching { AutoSkillCommand.parse(value) }.isSuccess
                             },
                         )
+
+                        SupportScriptMappingsList(config = config)
 
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
@@ -286,6 +298,130 @@ private fun PreferredSupportHelp() {
             style = MaterialTheme.typography.bodyMedium,
             fontWeight = FontWeight.Light,
         )
+    }
+}
+
+@Composable
+private fun SupportScriptMappingsList(config: SupportPrefsCore) {
+    var mappings by config.supportScriptMappings.remember()
+
+    Column(
+        modifier = Modifier
+            .padding(horizontal = 16.dp)
+            .padding(top = 8.dp),
+    ) {
+        PreferenceGroupHeader(
+            title = stringResource(R.string.support_script_mappings_header),
+        )
+
+        Text(
+            stringResource(R.string.support_script_mappings_summary),
+            style = MaterialTheme.typography.bodySmall,
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+        )
+
+        mappings.forEachIndexed { index, mapping ->
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 4.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surface,
+                    contentColor = MaterialTheme.colorScheme.onSurface,
+                ),
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.padding(start = 8.dp),
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        var editingPattern by remember(mapping) { mutableStateOf(false) }
+                        var editingScript by remember(mapping) { mutableStateOf(false) }
+
+                        if (editingPattern) {
+                            PreferenceTextEditor(
+                                label = stringResource(R.string.support_script_mapping_servant_pattern),
+                                prefill = mapping.servantPattern,
+                                onSubmit = { value ->
+                                    mappings = mappings.toMutableList().also {
+                                        it[index] = mapping.copy(servantPattern = value)
+                                    }
+                                    editingPattern = false
+                                },
+                                onCancel = { editingPattern = false },
+                                singleLine = true,
+                            )
+                        } else {
+                            Preference(
+                                title = {
+                                    Text(stringResource(R.string.support_script_mapping_servant_pattern))
+                                },
+                                summary = {
+                                    Text(
+                                        mapping.servantPattern.ifEmpty { "—" },
+                                        style = MaterialTheme.typography.bodyMedium,
+                                    )
+                                },
+                                onClick = { editingPattern = true },
+                            )
+                        }
+
+                        if (editingScript) {
+                            PreferenceTextEditor(
+                                label = stringResource(R.string.support_script_mapping_script),
+                                prefill = mapping.script,
+                                validate = { value ->
+                                    value.isEmpty() || runCatching { AutoSkillCommand.parse(value) }.isSuccess
+                                },
+                                onSubmit = { value ->
+                                    mappings = mappings.toMutableList().also {
+                                        it[index] = mapping.copy(script = value)
+                                    }
+                                    editingScript = false
+                                },
+                                onCancel = { editingScript = false },
+                                singleLine = true,
+                            )
+                        } else {
+                            Preference(
+                                title = {
+                                    Text(stringResource(R.string.support_script_mapping_script))
+                                },
+                                summary = {
+                                    Text(
+                                        mapping.script.ifEmpty { "—" },
+                                        style = MaterialTheme.typography.bodyMedium,
+                                    )
+                                },
+                                onClick = { editingScript = true },
+                            )
+                        }
+                    }
+
+                    IconButton(
+                        onClick = {
+                            mappings = mappings.toMutableList().also { it.removeAt(index) }
+                        },
+                    ) {
+                        Icon(
+                            Icons.Default.Delete,
+                            contentDescription = stringResource(R.string.support_script_mapping_remove),
+                            tint = MaterialTheme.colorScheme.error,
+                        )
+                    }
+                }
+            }
+        }
+
+        TextButton(
+            onClick = {
+                mappings = mappings + SupportScriptMapping()
+            },
+            modifier = Modifier.align(Alignment.End),
+        ) {
+            Icon(Icons.Default.Add, contentDescription = null)
+            Text(stringResource(R.string.support_script_mapping_add))
+        }
     }
 }
 

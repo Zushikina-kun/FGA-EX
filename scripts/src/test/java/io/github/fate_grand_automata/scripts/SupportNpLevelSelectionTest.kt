@@ -6,6 +6,7 @@ import assertk.assertions.isNull
 import io.github.fate_grand_automata.scripts.enums.BondCEEffectEnum
 import io.github.fate_grand_automata.scripts.enums.SupportClass
 import io.github.fate_grand_automata.scripts.enums.SupportSelectionModeEnum
+import io.github.fate_grand_automata.scripts.models.SupportScriptMapping
 import io.github.fate_grand_automata.scripts.prefs.ISupportPreferences
 import io.github.fate_grand_automata.scripts.supportSelection.SupportBounds
 import io.github.fate_grand_automata.scripts.supportSelection.SupportSelectionNpLevelChecker
@@ -35,6 +36,7 @@ class SupportNpLevelSelectionTest {
         override val bondCEEffect = BondCEEffectEnum.Ignore
         override val requireBothNormalAndRewardMatch = false
         override val supportOverrideScript = ""
+        override val supportScriptMappings = emptyList<SupportScriptMapping>()
     }
 
     @Test

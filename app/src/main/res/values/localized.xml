@@ -128,6 +128,12 @@ Skills"</string>
     <string name="p_prefer_min_np_level_summary">"Min NP level for support (requires template capture — currently inactive)"</string>
     <string name="support_override_script">"Override Script"</string>
     <string name="support_override_script_summary">"If preferred support is found, use this command string instead of the battle config\'s script. Has no effect when AI Auto Mode is on."</string>
+    <string name="support_script_mappings_header">"Script Mappings"</string>
+    <string name="support_script_mapping_servant_pattern">"Servant Pattern"</string>
+    <string name="support_script_mapping_script">"Script"</string>
+    <string name="support_script_mapping_add">"Add Mapping"</string>
+    <string name="support_script_mapping_remove">"Remove"</string>
+    <string name="support_script_mappings_summary">"Per-servant script overrides. Matched by servant image name (case-insensitive). Falls back to Override Script when no pattern matches."</string>
     <string name="p_battle_config_support_friend_names">"Friend names"</string>
     <string name="p_battle_config_support_friends_only">"Friends Only"</string>
     <string name="p_battle_config_support_friend_name_hint">"Friend name images can be added using 'Support Image Maker' script"</string>

@@ -67,8 +67,26 @@ class PreferredSupportSelection @Inject constructor(
                 if (images[Images.SupportScreen] in locations.support.screenCheckRegion) {
                     matched.click()
                 }
-                if (supportPrefs.supportOverrideScript.isNotEmpty()) {
-                    prefs.pendingScriptOverride = supportPrefs.supportOverrideScript
+                val mappings = supportPrefs.supportScriptMappings
+                val resolvedOverride = if (mappings.isNotEmpty()) {
+                    // Find the first mapping whose servantPattern is a case-insensitive
+                    // substring of any preferred servant file name. Fall back to the
+                    // catch-all supportOverrideScript if none match.
+                    mappings
+                        .firstOrNull { mapping ->
+                            mapping.servantPattern.isNotEmpty() &&
+                                servants.any { path ->
+                                    path.contains(mapping.servantPattern, ignoreCase = true)
+                                }
+                        }
+                        ?.script
+                        ?.takeIf { it.isNotEmpty() }
+                        ?: supportPrefs.supportOverrideScript.takeIf { it.isNotEmpty() }
+                } else {
+                    supportPrefs.supportOverrideScript.takeIf { it.isNotEmpty() }
+                }
+                if (resolvedOverride != null) {
+                    prefs.pendingScriptOverride = resolvedOverride
                 }
                 SupportSelectionResult.Done
             } else {

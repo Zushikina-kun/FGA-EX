@@ -40,4 +40,5 @@ internal class SupportPreferences(val prefs: SupportPrefsCore) : ISupportPrefere
     override val bondCEEffect by prefs.bondCEEffect
     override val requireBothNormalAndRewardMatch by prefs.requireBothNormalAndRewardMatch
     override val supportOverrideScript by prefs.supportOverrideScript
+    override val supportScriptMappings by prefs.supportScriptMappings
 }

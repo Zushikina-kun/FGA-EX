@@ -3,6 +3,7 @@ package io.github.fate_grand_automata.scripts.prefs
 import io.github.fate_grand_automata.scripts.enums.BondCEEffectEnum
 import io.github.fate_grand_automata.scripts.enums.SupportClass
 import io.github.fate_grand_automata.scripts.enums.SupportSelectionModeEnum
+import io.github.fate_grand_automata.scripts.models.SupportScriptMapping
 
 interface ISupportPreferences {
     val friendNames: List<String>
@@ -37,4 +38,13 @@ interface ISupportPreferences {
      * support servant is found, instead of the battle config's script.
      */
     val supportOverrideScript: String
+
+    /**
+     * Per-servant-pattern override scripts. When a preferred servant is matched, the first entry
+     * whose [SupportScriptMapping.servantPattern] is contained in the matched image file name
+     * (case-insensitive) wins and its [SupportScriptMapping.script] is used for the run.
+     * When no entry matches, [supportOverrideScript] is the catch-all fallback.
+     * An empty list means no pattern-specific overrides are configured.
+     */
+    val supportScriptMappings: List<SupportScriptMapping>
 }

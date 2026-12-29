@@ -1,8 +1,17 @@
 package io.github.fate_grand_automata.prefs.core
 
+import com.fredporciuncula.flow.preferences.Serializer
 import io.github.fate_grand_automata.scripts.enums.BondCEEffectEnum
 import io.github.fate_grand_automata.scripts.enums.SupportClass
 import io.github.fate_grand_automata.scripts.enums.SupportSelectionModeEnum
+import io.github.fate_grand_automata.scripts.models.SupportScriptMapping
+import kotlinx.serialization.SerializationException
+import kotlinx.serialization.json.Json
+
+private val supportMappingsJson = Json {
+    ignoreUnknownKeys = true
+    encodeDefaults = true
+}
 
 class SupportPrefsCore(maker: PrefMaker) {
     val friendNames = maker.stringSet("support_friend_names_list")
@@ -43,4 +52,18 @@ class SupportPrefsCore(maker: PrefMaker) {
     )
     val requireBothNormalAndRewardMatch = maker.bool("support_require_both_normal_and_reward_match")
     val supportOverrideScript = maker.string("support_override_script", "")
+
+    val supportScriptMappings = maker.serialized(
+        "support_script_mappings",
+        serializer = object : Serializer<List<SupportScriptMapping>> {
+            override fun deserialize(serialized: String): List<SupportScriptMapping> = try {
+                supportMappingsJson.decodeFromString(serialized)
+            } catch (e: SerializationException) {
+                emptyList()
+            }
+
+            override fun serialize(value: List<SupportScriptMapping>) = supportMappingsJson.encodeToString(value)
+        },
+        default = emptyList(),
+    )
 }
