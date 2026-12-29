@@ -1,0 +1,21 @@
+FGA-EX is an open-source farming automation app for Fate/Grand Order, built on top of the Fate-Grand-Automata project.
+
+It reads the screen using Android's MediaProjection API and sends taps and swipes through an AccessibilityService — no root required. Template matching is done locally with OpenCV and Tesseract OCR; nothing is uploaded to any server.
+
+The app contains no Firebase, no analytics, no crash reporting SDKs, and no proprietary third-party libraries. All dependencies are open source.
+
+Key features:
+- Automated battle looping with configurable card and skill selection
+- Spam V2: skill-spam mode with configurable per-wave rules
+- Enemy HP targeting: automatically focuses the highest-HP enemy, prioritising dangerous targets in waves 2 and 3
+- Danger detection: identifies buffed or high-threat enemies and directs DPS skills accordingly
+- EX AI mode: optional LLM-assisted decision making using user-supplied API keys (BYOK — no keys are bundled)
+- Laplace integration stub for future battle-data analysis
+- Raid mode with loop and exit conditions
+- Support servant and CE selection with image matching
+- Fully configurable per-node farming scripts
+- Material and QP farming presets
+
+Requires Android 7.0 (API 24) or higher.
+
+LLM features are optional and require the user to provide their own API keys; no keys are included in the app and no LLM calls are made without explicit user configuration.

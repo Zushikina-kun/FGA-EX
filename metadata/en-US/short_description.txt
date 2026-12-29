@@ -1,0 +1,1 @@
+FGO farming automation — no root, no analytics, fully open source.

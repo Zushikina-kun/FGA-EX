@@ -1,0 +1,12 @@
+Initial FGA-EX release.
+
+Changes from stock FGA:
+- Spam V2: per-wave skill-spam rules with configurable targets and priorities
+- Enemy HP targeting: selects the highest-HP enemy each turn; concentrates on threatening targets in waves 2 and 3
+- Danger detection: identifies buffed or high-HP enemies and routes DPS skills to them first
+- EX AI mode: optional LLM-assisted battle decisions via user-supplied API keys (OpenRouter, Gemini, Groq)
+- Laplace integration stub: groundwork for external battle-data reporting
+- Raid mode improvements: reliable loop detection and clean exit conditions
+- Reliability fixes: automation no longer pauses or breaks mid-farm on unexpected screen states
+- Updated to current open-source LLM model identifiers
+- No Firebase, no analytics, no proprietary SDKs
