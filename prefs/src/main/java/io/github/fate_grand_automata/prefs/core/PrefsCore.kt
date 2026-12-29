@@ -30,6 +30,12 @@ class PrefsCore @Inject constructor(maker: PrefMaker, @param:ApplicationContext 
 
     val battleConfigList = maker.stringSet("autoskill_list")
 
+    /**
+     * Incremented whenever a one-time migration step completes. Steps check against this value
+     * to avoid re-running. Current value 1 = JSON file migration done.
+     */
+    val migrationVersion = maker.int("migration_version", 0)
+
     val storySkip = maker.bool("story_skip")
     val withdrawEnabled = maker.bool("withdraw_enabled")
 

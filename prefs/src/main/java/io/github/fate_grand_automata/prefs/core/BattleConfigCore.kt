@@ -59,6 +59,21 @@ class BattleConfigCore(val id: String, val context: Context) {
 
     private val maker = PrefMaker(sharedPrefs)
 
+    /**
+     * When set, called on every SharedPreferences change with the full exported map.
+     * Used by the app module to flush the config to its JSON file on every write.
+     * Must not block; should dispatch to a background thread internally.
+     */
+    var onJsonFlush: ((Map<String, *>) -> Unit)? = null
+
+    private val flushListener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ ->
+        onJsonFlush?.invoke(sharedPrefs.all)
+    }
+
+    init {
+        sharedPrefs.registerOnSharedPreferenceChangeListener(flushListener)
+    }
+
     fun import(map: Map<String, *>) = sharedPrefs.edit {
         import(map)
     }

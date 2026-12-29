@@ -12,10 +12,12 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import io.github.fate_grand_automata.R
+import io.github.fate_grand_automata.prefs.PreferencesImpl
 import io.github.fate_grand_automata.prefs.core.PrefsCore
 import io.github.fate_grand_automata.runner.ScriptRunnerService
 import io.github.fate_grand_automata.scripts.enums.GameServers
 import io.github.fate_grand_automata.scripts.prefs.IPreferences
+import io.github.fate_grand_automata.util.BattleConfigMigration
 import io.github.fate_grand_automata.util.StorageProvider
 import io.github.fate_grand_automata.util.SupportImageExtractor
 import kotlinx.coroutines.CoroutineScope
@@ -31,10 +33,14 @@ class MainScreenViewModel @Inject constructor(
     val prefsCore: PrefsCore,
     val prefs: IPreferences,
     val storageProvider: StorageProvider,
+    private val battleConfigMigration: BattleConfigMigration,
     @ApplicationContext context: Context,
 ) : ViewModel() {
 
     init {
+        // Wire the config-storage adapter so PreferencesImpl uses JSON files for add/remove/list.
+        (prefs as? PreferencesImpl)?.configStorage = battleConfigMigration
+
         // init the perServerConfigs
         CoroutineScope(Dispatchers.IO).launch {
             GameServers.values.filterNot {
@@ -49,6 +55,11 @@ class MainScreenViewModel @Inject constructor(
             if (storageProvider.areSupportImagesOutdated) {
                 extractSupportImages(context)
             }
+        }
+
+        // Migrate battle configs to JSON files (no-op after first successful run).
+        viewModelScope.launch(Dispatchers.IO) {
+            battleConfigMigration.runIfNeeded()
         }
     }
 

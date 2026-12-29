@@ -18,6 +18,14 @@ import kotlin.time.Duration.Companion.milliseconds
 
 class PreferencesImpl @Inject constructor(val prefs: PrefsCore, private val completedRunsHolder: CompletedRunsHolder) :
     IPreferences {
+    /**
+     * Optional file-level storage adapter. When set (by the app module after the storage root
+     * is ready) [battleConfigs] derives its list from the configs directory, [addBattleConfig]
+     * creates a JSON file, and [removeBattleConfig] deletes it. When null the legacy
+     * SharedPreferences-only path is used throughout.
+     */
+    var configStorage: IBattleConfigStorage? = null
+
     override var scriptMode by prefs.scriptMode
 
     override var gameServer = GameServers.default
@@ -25,7 +33,8 @@ class PreferencesImpl @Inject constructor(val prefs: PrefsCore, private val comp
     private var battleConfigList by prefs.battleConfigList
 
     override val battleConfigs
-        get() = battleConfigList.map { forBattleConfig(it) }
+        get() = (configStorage?.listConfigIds() ?: battleConfigList)
+            .map { forBattleConfig(it) }
             .sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.name })
 
     override var showGameServers: List<GameServer> by prefs.showGameServer
@@ -211,11 +220,14 @@ class PreferencesImpl @Inject constructor(val prefs: PrefsCore, private val comp
             .toMutableSet()
             .apply { add(id) }
 
+        configStorage?.createConfig(id)
+
         return forBattleConfig(id)
     }
 
     @Synchronized
     override fun removeBattleConfig(id: String) {
+        configStorage?.deleteConfig(id)
         prefs.context.deleteSharedPreferences(id)
         autoSkillMap.remove(id)
         prefs.removeBattleConfig(id)

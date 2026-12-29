@@ -167,6 +167,10 @@ class StorageProvider @Inject constructor(val prefsCore: PrefsCore, @param:Appli
     private val dropsFolder
         get() = dirRoot.getOrCreateDir("drops")
 
+    /** `<root>/configs/` — created on first access. Each battle config lives here as `<uuid>.json`. */
+    val configsDir: DocumentFile
+        get() = dirRoot.getOrCreateDir("configs")
+
     override fun dropScreenshot(patterns: List<Pattern>) {
         val sdf = SimpleDateFormat("yyyy-MM-dd-hh-mm-ss", Locale.getDefault())
         val timeString = sdf.format(Date())
