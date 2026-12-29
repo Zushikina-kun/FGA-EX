@@ -305,8 +305,8 @@ class Card @Inject constructor(
         return servantTracker.getNpCardType(teamSlot)
     }
 
-    // TODO: Use this to filter NPs for chain planning once NP card detection is reliable.
-    // Note: detected() on Set<CommandCard.NP> is used in the EX chain-priority path (Card.kt).
+    // detected() is used in the EX chain-priority path (Card.pickCards). It is deliberately NOT used to gate the main NP tap sequence —
+    // the 7.5/7.6 regression showed that filtering on unverified coordinates silently drops charged NPs. See v3094-ex.7.7 in CHANGELOG-EX.md.
     fun NPUsage.detected(): NPUsage {
         val validNPs = (this.nps + spamNps).detected()
         return NPUsage(validNPs, this.cardsBeforeNP)

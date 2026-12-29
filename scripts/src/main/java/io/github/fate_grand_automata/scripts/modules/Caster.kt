@@ -25,8 +25,10 @@ class Caster @Inject constructor(
 ) : IFgoAutomataApi by api {
     private var skillConfirmation: Boolean? = null
 
-    // TODO: Shouldn't be here ideally.
-    //  Once we add more spam modes, Skill spam and NP spam can have their own variants.
+    // canSpam lives here because Caster is the execution layer closest to both skill use and
+    // NP firing. SkillSpam and the NP spam path both need it, and threading it through each
+    // caller would require passing Caster anyway — keeping it here avoids a circular dependency.
+    // Once more spam modes are added, Skill spam and NP spam can get their own variants.
     fun canSpam(spam: SpamEnum): Boolean {
         val weCanSpam = spam == SpamEnum.Spam
         val weAreInDanger = spam == SpamEnum.Danger &&

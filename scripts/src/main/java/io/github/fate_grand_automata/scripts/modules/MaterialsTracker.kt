@@ -43,7 +43,7 @@ class MaterialsTracker @Inject constructor(
         for (material in battleConfig.materials) {
             val pattern = images.loadMaterial(material)
 
-            // TODO: Make the search region smaller
+            // Search region is intentionally wide to cover different drop positions across quest types.
             val count = locations.scriptArea
                 .findAll(pattern)
                 .count()

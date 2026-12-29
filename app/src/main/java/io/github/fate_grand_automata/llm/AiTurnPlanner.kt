@@ -77,6 +77,10 @@ class AiTurnPlanner(
                 appendLine(
                     "This is the FINAL wave: use all available batteries. If Oberon is in slot C (g/h/i skills), use g1 and h1 now. Fire all NPs.",
                 )
+            } else if (waveCount > 2 && stage + 1 == waveCount - 1) {
+                appendLine(
+                    "Wave ${stage + 1} of $waveCount (penultimate — enemy HP may be higher. Consider saving one battery for the final wave rather than spending all now.)",
+                )
             } else {
                 appendLine(
                     "This is an early wave: use NP battery skills to charge the DPS. Avoid using Oberon skills. Output the command string or '0' to skip skills.",
