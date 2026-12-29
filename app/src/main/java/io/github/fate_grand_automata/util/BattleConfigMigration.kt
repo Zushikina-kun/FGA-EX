@@ -4,7 +4,10 @@ import androidx.documentfile.provider.DocumentFile
 import io.github.fate_grand_automata.prefs.BattleConfigFile
 import io.github.fate_grand_automata.prefs.IBattleConfigStorage
 import io.github.fate_grand_automata.prefs.core.PrefsCore
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import timber.log.Timber
 import javax.inject.Inject
@@ -34,6 +37,12 @@ class BattleConfigMigration @Inject constructor(
         /** Bump this whenever a new migration step is added. */
         const val CURRENT_MIGRATION_VERSION = 1
     }
+
+    /**
+     * Background scope for JSON flush I/O.  Using [SupervisorJob] so an individual flush
+     * failure does not cancel pending flushes for other configs.
+     */
+    private val flushScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     // ── IBattleConfigStorage ──────────────────────────────────────────────────
 
@@ -150,17 +159,23 @@ class BattleConfigMigration @Inject constructor(
      * Attaches a JSON-flush callback to [io.github.fate_grand_automata.prefs.core.BattleConfigCore]
      * for [uuid] so that every SharedPreferences write is mirrored to `configs/<uuid>.json`.
      * Setting the callback multiple times is safe — it simply replaces the previous one.
+     *
+     * The callback captures [exportMap] and dispatches the SAF I/O to [flushScope] so that
+     * the [android.content.SharedPreferences.OnSharedPreferenceChangeListener] delivery thread
+     * (the main thread) is never blocked.
      */
     fun wireFlushListener(uuid: String) {
         val core = prefsCore.forBattleConfig(uuid)
         core.onJsonFlush = { exportMap ->
-            try {
-                val configsDir = storageProvider.configsDir
-                val fileName = "$uuid.json"
-                val json = BattleConfigFile.encode(exportMap)
-                writeConfigFile(configsDir, fileName, json)
-            } catch (e: Exception) {
-                Timber.w(e, "Failed to flush config $uuid to JSON")
+            flushScope.launch {
+                try {
+                    val configsDir = storageProvider.configsDir
+                    val fileName = "$uuid.json"
+                    val json = BattleConfigFile.encode(exportMap)
+                    writeConfigFile(configsDir, fileName, json)
+                } catch (e: Exception) {
+                    Timber.w(e, "Failed to flush config $uuid to JSON")
+                }
             }
         }
     }
