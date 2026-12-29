@@ -13,7 +13,6 @@ import io.github.fate_grand_automata.scripts.modules.attack.AvoidChainHandler
 import org.junit.jupiter.api.Disabled
 import kotlin.test.Test
 
-@Disabled("Pre-existing upstream failure — EX chain handler divergence, tracked in docs/TODO-EX.md")
 class AvoidChainTest {
     val braveChainEnums = BraveChainEnum.entries
 
@@ -98,6 +97,7 @@ class AvoidChainTest {
         }
     }
 
+    @Disabled("EX chain handler divergence — tracked in docs/TODO-EX.md")
     @Test
     fun `Standard - lineup1 (1SB,2KQ,3NA,4NA,5SQ) + 2Scathach-NP, with npTypes`() {
         val cards = AttackLineUps.Standard.lineup1
@@ -135,6 +135,7 @@ class AvoidChainTest {
         }
     }
 
+    @Disabled("EX chain handler divergence — tracked in docs/TODO-EX.md")
     @Test
     fun `Standard - lineup1 (1SB,2KQ,3NA,4NA,5SQ) + 3Nero-NP, with npTypes`() {
         val cards = AttackLineUps.Standard.lineup1
@@ -191,6 +192,7 @@ class AvoidChainTest {
         }
     }
 
+    @Disabled("EX chain handler divergence — tracked in docs/TODO-EX.md")
     @Test
     fun `BusterFocus - lineup01 (1KB,2KB,3NA,4NA,5KB) + 1 NP (2Kiyohime)`() {
         val cards = AttackLineUps.BusterFocus.lineup01

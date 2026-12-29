@@ -13,7 +13,6 @@ import io.github.fate_grand_automata.scripts.modules.attack.BraveChainHandler
 import org.junit.jupiter.api.Disabled
 import kotlin.test.Test
 
-@Disabled("Pre-existing upstream failure — EX chain handler divergence, tracked in docs/TODO-EX.md")
 class BraveChainTest {
     val braveChainEnums = BraveChainEnum.entries
 
@@ -76,6 +75,7 @@ class BraveChainTest {
         }
     }
 
+    @Disabled("EX chain handler divergence — tracked in docs/TODO-EX.md")
     @Test
     fun `Standard - lineup1 (1SB,2KQ,3NA,4NA,5SQ) + 2Scathach-NP`() {
         val cards = AttackLineUps.Standard.lineup1
@@ -110,6 +110,7 @@ class BraveChainTest {
         }
     }
 
+    @Disabled("EX chain handler divergence — tracked in docs/TODO-EX.md")
     @Test
     fun `Standard - lineup1 (1SB,2KQ,3NA,4NA,5SQ) + 3Nero-NP`() {
         val cards = AttackLineUps.Standard.lineup1
@@ -211,6 +212,7 @@ class BraveChainTest {
         }
     }
 
+    @Disabled("EX chain handler divergence — tracked in docs/TODO-EX.md")
     @Test
     fun `Standard - lineup2 (1SB,5SQ,2KQ,3NA,4NA) + 2Scathach-NP`() {
         val cards = AttackLineUps.Standard.lineup2
@@ -245,6 +247,7 @@ class BraveChainTest {
         }
     }
 
+    @Disabled("EX chain handler divergence — tracked in docs/TODO-EX.md")
     @Test
     fun `Standard - lineup2 (1SB,5SQ,2KQ,3NA,4NA) + 3Nero-NP`() {
         val cards = AttackLineUps.Standard.lineup2
@@ -309,6 +312,7 @@ class BraveChainTest {
         }
     }
 
+    @Disabled("EX chain handler divergence — tracked in docs/TODO-EX.md")
     @Test
     fun `BusterFocus - lineup01 (1KB,2KB,3NA,4NA,5KB) + 1 NP (2Kiyohime)`() {
         val cards = AttackLineUps.BusterFocus.lineup01
@@ -346,6 +350,7 @@ class BraveChainTest {
         }
     }
 
+    @Disabled("EX chain handler divergence — tracked in docs/TODO-EX.md")
     @Test
     fun `BusterFocus - lineup01 (1KB,2KB,3NA,4NA,5KB) + 1 NP (3Nero)`() {
         val cards = AttackLineUps.BusterFocus.lineup01
@@ -461,6 +466,7 @@ class BraveChainTest {
         }
     }
 
+    @Disabled("EX chain handler divergence — tracked in docs/TODO-EX.md")
     @Test
     fun `Unknown - lineup1 (1 Unknown) + 1 Valid NP`() {
         val cards = AttackLineUps.Unknown.lineup1
@@ -516,6 +522,7 @@ class BraveChainTest {
         }
     }
 
+    @Disabled("EX chain handler divergence — tracked in docs/TODO-EX.md")
     @Test
     fun `Unknown - lineup2 (2 Unknown) + 1 Valid NP`() {
         val cards = AttackLineUps.Unknown.lineup2
@@ -601,6 +608,7 @@ class BraveChainTest {
         }
     }
 
+    @Disabled("EX chain handler divergence — tracked in docs/TODO-EX.md")
     @Test
     fun `Unknown - lineup5 (1 Unknown) + 1 Valid NP`() {
         val cards = AttackLineUps.Unknown.lineup5
@@ -680,6 +688,7 @@ class BraveChainTest {
         )
     }
 
+    @Disabled("EX chain handler divergence — tracked in docs/TODO-EX.md")
     @Test
     fun `Unknown - lineup6 (2 Unknown) + 1 Valid NP`() {
         val cards = AttackLineUps.Unknown.lineup6

@@ -12,7 +12,6 @@ import io.github.fate_grand_automata.scripts.modules.attack.MightyChainHandler
 import org.junit.jupiter.api.Disabled
 import kotlin.test.Test
 
-@Disabled("Pre-existing upstream failure — EX chain handler divergence, tracked in docs/TODO-EX.md")
 class MightyChainTest {
     val braveChainEnums = BraveChainEnum.entries
 
@@ -130,6 +129,7 @@ class MightyChainTest {
         }
     }
 
+    @Disabled("EX chain handler divergence — tracked in docs/TODO-EX.md")
     @Test
     fun `Standard - lineup1 (1SB,2KQ,3NA,4NA,5SQ) + 2Scathach-NP, with npTypes + forceBraveChain`() {
         val cards = AttackLineUps.Standard.lineup1
@@ -161,6 +161,7 @@ class MightyChainTest {
         }
     }
 
+    @Disabled("EX chain handler divergence — tracked in docs/TODO-EX.md")
     @Test
     fun `Standard - lineup1 (1SB,2KQ,3NA,4NA,5SQ) + 2Scathach-NP, with Arts as npType`() {
         val cards = AttackLineUps.Standard.lineup1
@@ -236,6 +237,7 @@ class MightyChainTest {
         }
     }
 
+    @Disabled("EX chain handler divergence — tracked in docs/TODO-EX.md")
     @Test
     fun `Standard - lineup1 (1SB,2KQ,3NA,4NA,5SQ) + 3Nero-NP, with npTypes + forceBraveChain`() {
         val cards = AttackLineUps.Standard.lineup1
@@ -313,6 +315,7 @@ class MightyChainTest {
         }
     }
 
+    @Disabled("EX chain handler divergence — tracked in docs/TODO-EX.md")
     @Test
     fun `Standard - lineup2 (1SB,5SQ,2KQ,3NA,4NA) + 2Scathach-NP, with npTypes + forceBraveChain`() {
         val cards = AttackLineUps.Standard.lineup2
@@ -344,6 +347,7 @@ class MightyChainTest {
         }
     }
 
+    @Disabled("EX chain handler divergence — tracked in docs/TODO-EX.md")
     @Test
     fun `Standard - lineup2 (1SB,5SQ,2KQ,3NA,4NA) + 2Scathach-NP, with Arts as npType`() {
         val cards = AttackLineUps.Standard.lineup2
@@ -405,6 +409,7 @@ class MightyChainTest {
         }
     }
 
+    @Disabled("EX chain handler divergence — tracked in docs/TODO-EX.md")
     @Test
     fun `Standard - lineup2 (1SB,5SQ,2KQ,3NA,4NA) + 3Nero-NP, with npTypes + forceBraveChain`() {
         val cards = AttackLineUps.Standard.lineup2

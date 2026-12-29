@@ -16,7 +16,6 @@ import io.github.fate_grand_automata.scripts.modules.attack.ColorChainHandler
 import org.junit.jupiter.api.Disabled
 import kotlin.test.Test
 
-@Disabled("Pre-existing upstream failure — EX chain handler divergence, tracked in docs/TODO-EX.md")
 class ColorChainTest {
     val cardTypeList = CardTypeEnum.entries
 
@@ -104,6 +103,7 @@ class ColorChainTest {
         }
     }
 
+    @Disabled("EX chain handler divergence — tracked in docs/TODO-EX.md")
     @Test
     fun `Standard - lineup1 (1SB,2KQ,3NA,4NA,5SQ) + 2Scathach-NP, with npTypes`() {
         val cards = AttackLineUps.Standard.lineup1
@@ -173,6 +173,7 @@ class ColorChainTest {
         }
     }
 
+    @Disabled("EX chain handler divergence — tracked in docs/TODO-EX.md")
     @Test
     fun `Standard - lineup1 (1SB,2KQ,3NA,4NA,5SQ) + 3Nero-NP, with npTypes`() {
         val cards = AttackLineUps.Standard.lineup1
@@ -420,6 +421,7 @@ class ColorChainTest {
         }
     }
 
+    @Disabled("EX chain handler divergence — tracked in docs/TODO-EX.md")
     @Test
     fun `BusterFocus - lineup1 (1KB,2KB,3NA,4NA,5KB)`() {
         val cards = AttackLineUps.BusterFocus.lineup01
@@ -450,6 +452,7 @@ class ColorChainTest {
         }
     }
 
+    @Disabled("EX chain handler divergence — tracked in docs/TODO-EX.md")
     @Test
     fun `BusterFocus - lineup1 (1KB,2KB,3NA,4NA,5KB) + forceBraveChain`() {
         val cards = AttackLineUps.BusterFocus.lineup01
@@ -481,6 +484,7 @@ class ColorChainTest {
         }
     }
 
+    @Disabled("EX chain handler divergence — tracked in docs/TODO-EX.md")
     @Test
     fun `BusterFocus - lineup1 (1KB,2KB,3NA,4NA,5KB) + 1 NP (2Kiyohime), with npTypes`() {
         val cards = AttackLineUps.BusterFocus.lineup01
@@ -515,6 +519,7 @@ class ColorChainTest {
         }
     }
 
+    @Disabled("EX chain handler divergence — tracked in docs/TODO-EX.md")
     @Test
     fun `BusterFocus - lineup1 (1KB,2KB,3NA,4NA,5KB) + 1 NP (3Nero), with npTypes`() {
         val cards = AttackLineUps.BusterFocus.lineup01
@@ -549,6 +554,7 @@ class ColorChainTest {
         }
     }
 
+    @Disabled("EX chain handler divergence — tracked in docs/TODO-EX.md")
     @Test
     fun `BusterFocus - lineup05 (1KB,2KB,3NA,4NB,5KB)`() {
         val cards = AttackLineUps.BusterFocus.lineup05
@@ -666,6 +672,7 @@ class ColorChainTest {
         }
     }
 
+    @Disabled("EX chain handler divergence — tracked in docs/TODO-EX.md")
     @Test
     fun `Unknown - lineup1 (1 Unknown) + 3Nero-NP, with npTypes`() {
         val cards = AttackLineUps.Unknown.lineup1
@@ -736,6 +743,7 @@ class ColorChainTest {
         }
     }
 
+    @Disabled("EX chain handler divergence — tracked in docs/TODO-EX.md")
     @Test
     fun `Unknown - lineup2 (2 Unknown) + 3Nero-NP, with npTypes`() {
         val cards = AttackLineUps.Unknown.lineup2
@@ -832,6 +840,7 @@ class ColorChainTest {
         }
     }
 
+    @Disabled("EX chain handler divergence — tracked in docs/TODO-EX.md")
     @Test
     fun `Unknown - lineup5 (1 Unknown, Buster Chain)`() {
         val cards = AttackLineUps.Unknown.lineup5
@@ -910,6 +919,7 @@ class ColorChainTest {
         }
     }
 
+    @Disabled("EX chain handler divergence — tracked in docs/TODO-EX.md")
     @Test
     fun `Unknown - lineup6 (1 Unknown) + 1 Valid NP, Buster Chain`() {
         val cards = AttackLineUps.Unknown.lineup6

@@ -12,7 +12,6 @@ import io.github.fate_grand_automata.scripts.modules.attack.AttackUtils
 import org.junit.jupiter.api.Disabled
 import kotlin.test.Test
 
-@Disabled("Pre-existing upstream failure — EX chain handler divergence, tracked in docs/TODO-EX.md")
 class AttackUtilsTest {
     val braveChainEnums = BraveChainEnum.entries
 
@@ -317,6 +316,7 @@ class AttackUtilsTest {
         }
     }
 
+    @Disabled("EX chain handler divergence — tracked in docs/TODO-EX.md")
     @Test
     fun `getBraveChainFieldSlot, Standard - lineup1 (1SB,2KQ,3NA,4NA,5SQ) + 2-ScathachNP`() {
         for (braveChainEnum in braveChainEnums) {
@@ -338,6 +338,7 @@ class AttackUtilsTest {
         }
     }
 
+    @Disabled("EX chain handler divergence — tracked in docs/TODO-EX.md")
     @Test
     fun `getBraveChainFieldSlot, Standard - lineup1 (1SB,2KQ,3NA,4NA,5SQ) + 3-NeroNP`() {
         for (braveChainEnum in braveChainEnums) {
@@ -423,6 +424,7 @@ class AttackUtilsTest {
         }
     }
 
+    @Disabled("EX chain handler divergence — tracked in docs/TODO-EX.md")
     @Test
     fun `getBraveChainFieldSlot, BusterFocus - lineup03 (1KB,2KB,3NA,4NA,5NB) - 2Kiyo-NP`() {
         for (braveChainEnum in braveChainEnums) {
@@ -444,6 +446,7 @@ class AttackUtilsTest {
         }
     }
 
+    @Disabled("EX chain handler divergence — tracked in docs/TODO-EX.md")
     @Test
     fun `getBraveChainFieldSlot, BusterFocus - lineup03 (1KB,2KB,3NA,4NA,5NB) - 3Nero-NP`() {
         for (braveChainEnum in braveChainEnums) {
