@@ -38,6 +38,18 @@ resolved.
 - [ ] **NP level templates (NP1–NP5 badges)** — support-selection NP level detection is
       wired up with a `preferMinNpLevel` pref, but detection returns null until digit
       templates for the NP badge region are captured from support list screenshots.
+- [ ] **AppendLocations placeholder coordinates** — `AppendLocations.kt` contains TODO-marked
+      placeholder `Location`/`Region` values for the append skill slots, the upgrade confirm button,
+      the material cost region, and the OCR region. All must be calibrated against real 720p
+      screenshots from both JP and NA servers before `AutoLevelAppend` can run reliably.
+- [ ] **GrailLocations placeholder coordinates** — `GrailLocations.kt` contains TODO-marked
+      placeholder values for the grail use button, servant select region, level target confirm,
+      and the OCR level-cap region. Calibrate against real 720p screenshots before `AutoGrail`
+      runs reliably.
+- [ ] **RaidDetector template asset** — `RaidDetector.kt` matches against a `raid_indicator`
+      template image that does not yet exist in `app/src/main/assets/`. Capture the raid HP bar
+      header or raid mode banner from a live raid quest at 720p and add it as
+      `app/src/main/assets/raid_indicator.png` (with an `En/` fallback if it differs by server).
 
 ## Deferred fork ports (from ArthurKun21 fork research)
 
@@ -51,6 +63,9 @@ resolved.
 - ✅ **DONE** — **Laplace (Chaldea) integration** — real fetch from Chaldea API, test connection UI added (v3094-ex.9.3).
 - ✅ **DONE** — **Battle-config storage migration** — configs now stored as JSON files in SAF folder (v3094-ex.9.3).
 - ✅ **DONE** — **Auto-create Blue Apples** when the option is available in-game — `autoCreateBlueApples` toggle added to the battle launcher; when Blue (Bronze) is the selected refill resource and this option is enabled, FGA taps the Exchange button on the AP recovery screen before spending an apple.
+- ✅ **DONE** — **AutoLevelAppend** — `AutoLevelAppend` entrypoint with OCR-first + attempt-count fallback, AppendLocations (placeholder coords), AppendUpgradePrefsCore, IAppendUpgradePreferences, AppendUpgradeState, AutoAppendSetup, AppendLauncher, AppendExit, JP 5-append support gated by GameServer.Jp (v3094-ex.9.4).
+- ✅ **DONE** — **AutoGrail** — `AutoGrail` entrypoint with grail loop + OCR level cap reading, GrailLocations (placeholder coords), GrailPrefsCore, GrailLevelTable, mandatory confirmation dialog, rarity selector, target level picker, GrailLauncher, GrailExit (v3094-ex.9.4).
+- ✅ **DONE** — **Raid improvements** — RaidDetector module (template match, false on any exception), raid flag stored in BattleState, AI prompt injection in EX-on branch, raidModeMaxSpeed pacing, end-of-raid handler, autoDetectRaidMode + raidModeMaxSpeed prefs + UI toggles (v3094-ex.9.4).
 
 ## Upstream merge status
 

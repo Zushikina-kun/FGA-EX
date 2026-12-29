@@ -1,5 +1,33 @@
 # FGA-EX Changelog
 
+## v3094-ex.9.4
+
+### Feature B — AutoLevelAppend
+- New `AutoLevelAppend` entrypoint: OCR-first detection of unlocked append skills with attempt-count fallback for reliability on all supported devices.
+- `AppendLocations` added with placeholder coordinates (marked TODO for real-device capture).
+- `AppendUpgradePrefsCore` and `IAppendUpgradePreferences` for per-run configuration (which appends to level, JP 5-append toggle).
+- `AppendUpgradeState`, `AutoAppendSetup`, `AppendLauncher` UI composable, `AppendExit` composable.
+- JP server 5th-append slot gated behind `GameServer.Jp` check; safely no-ops on other servers.
+- Fully wired: `ScriptModeEnum.AppendUpgrade`, `ScriptEntryPoint`, `ScriptManager`, `AutoDetect`.
+
+### Feature C — AutoGrail
+- New `AutoGrail` entrypoint: grail loop with OCR-based level cap reading per servant rarity.
+- `GrailLocations` added with placeholder coordinates (marked TODO for real-device capture).
+- `GrailLevelTable` encodes per-rarity grail level caps (1★–5★, Extra class, JP-only 120+ caps).
+- Mandatory pre-run confirmation dialog: `canBuild = false` until user explicitly confirms the grail operation.
+- `GrailPrefsCore`: rarity selector, target level picker, cost preview.
+- `GrailLauncher` and `GrailExit` composables.
+- Fully wired: `ScriptModeEnum.Grail`, `ScriptEntryPoint`, `ScriptManager`, `AutoDetect`.
+
+### Feature D — Raid improvements
+- New `RaidDetector` module: template-match detection, returns `false` on any exception — never throws into the battle loop.
+- Raid mode flag detected once at battle start and stored in `BattleState`; subsequent turns read the flag without re-detecting.
+- EX-on branch: RAID MODE instruction block injected into the AI planner prompt, directing the LLM toward faster, chain-focused strategies.
+- `raidModeMaxSpeed` pacing: when raid mode is active, inter-action delays are minimised to `minDelay`.
+- End-of-raid screen handler in `AutoBattle` to gracefully exit when the raid boss is defeated.
+- New prefs: `autoDetectRaidMode` (default true) and `raidModeMaxSpeed` (default true), both snake_case with safe defaults.
+- UI toggles added to the battle config screen under a new `RaidSettings` composable.
+
 ## v3094-ex.9.3
 
 - Item 1: Chain priority tests — 171 collateral tests restored, 34 kept method-level disabled
