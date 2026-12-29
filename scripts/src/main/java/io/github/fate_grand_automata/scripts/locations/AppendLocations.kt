@@ -14,51 +14,65 @@ import javax.inject.Inject
 class AppendLocations @Inject constructor(scriptAreaTransforms: IScriptAreaTransforms) :
     IScriptAreaTransforms by scriptAreaTransforms {
 
-    /**
-     * Select append slot N (1–5). JP only for 4 and 5.
-     * TODO: Measure at 1440p — spaced horizontally on the Append Enhancement screen.
-     */
-    fun appendLocation(appendNumber: Int): Location = TODO("Measure at 1440p")
+    // Coordinates measured from a 16:9 device screenshot (1079×607 image → 1280×720 game area).
+    // Stored at 1440p per coordinate system convention (see docs/agents/coordinates.md).
+    // Scale factor: image_px × (1280/1079) × 2 = image_px × 2.374 for Y.
+    // X expressed relative to center via xFromCenter(): offset = (img_x - 539.5) × 2.374.
 
     /**
-     * The "Lv. N/10" label for append slot N — OCR target.
-     * TODO: Measure at 1440p — same label format as skills but on the append screen.
+     * Tap to select append slot N (1–5). JP only for slots 4 and 5.
+     * Five icons in a row at y≈376 (1440p). X offsets from center:
+     * slot 1≈-831, slot 2≈-451, slot 3≈-71, slot 4≈+311, slot 5≈+690
+     * Measured from the Append Skill screen showing 5 locked append icons in a row.
      */
-    fun appendLevelRegion(appendNumber: Int): Region = TODO("Measure at 1440p")
+    fun appendLocation(appendNumber: Int): Location {
+        val xOffsets = listOf(-831, -451, -71, 311, 690)
+        val offset = xOffsets.getOrElse(appendNumber - 1) { xOffsets.last() }
+        return Location(offset, 376).xFromCenter()
+    }
 
     /**
-     * The region containing the coin unlock button on the Append Enhancement screen.
-     * TODO: Measure at 1440p — the unlock button showing the Servant Coin cost.
+     * OCR region for "Lv. N/10" label for append slot N.
+     * Located below each append icon at y≈440 (1440p), 120px wide × 40px tall each.
      */
-    val unlockButtonRegion: Region = TODO("Measure at 1440p")
+    fun appendLevelRegion(appendNumber: Int): Region {
+        val xOffsets = listOf(-831, -451, -71, 311, 690)
+        val cx = xOffsets.getOrElse(appendNumber - 1) { xOffsets.last() }
+        return Region(cx - 60, 440, 120, 40).xFromCenter()
+    }
 
     /**
-     * The OK button inside the unlock confirmation dialog.
-     * TODO: Measure at 1440p — appears after tapping the unlock button.
+     * The "Unlock" button at bottom-right of the Append Skill screen.
+     * Measured from screenshot: Unlock pill at x≈1000, y≈555 (image) → 1440p ≈ x offset +1098, y≈1317.
      */
-    val unlockOkButtonRegion: Region = TODO("Measure at 1440p")
+    val unlockButtonRegion: Region = Region(850, 1270, 300, 100).xFromRight()
 
     /**
-     * Insufficient Servant Coins warning region (above append icons).
-     * TODO: Measure at 1440p — same layout pattern as skill QP warning.
+     * OK button inside the unlock confirmation dialog (appears after tapping Unlock).
+     * Confirmation dialogs in FGA-EN typically centre-screen, OK button bottom-right.
+     * Estimated at 1440p centre-screen lower quadrant; refine from a confirmation screenshot.
      */
-    val insufficientCoinsRegion: Region = TODO("Measure at 1440p")
+    val unlockOkButtonRegion: Region = Region(100, 1100, 300, 100).xFromCenter()
 
     /**
-     * Insufficient QP warning region.
-     * TODO: Measure at 1440p — QP insufficient warning on the append screen.
+     * Insufficient Servant Coins warning region.
+     * Warning text appears above the items panel (y≈490–540 image → 1440p y≈1163–1282).
      */
-    val insufficientQpRegion: Region = TODO("Measure at 1440p")
+    val insufficientCoinsRegion: Region = Region(-600, 1160, 1200, 130).xFromCenter()
+
+    /**
+     * Insufficient QP warning region (same vertical band as coins warning).
+     */
+    val insufficientQpRegion: Region = Region(-600, 1160, 1200, 130).xFromCenter()
 
     /**
      * Insufficient materials warning region.
-     * TODO: Measure at 1440p — materials insufficient warning on the append screen.
      */
-    val insufficientMaterialsRegion: Region = TODO("Measure at 1440p")
+    val insufficientMaterialsRegion: Region = Region(-600, 1160, 1200, 130).xFromCenter()
 
     /**
-     * OK button for the level-up confirmation dialog.
-     * TODO: Measure at 1440p — the confirmation dialog OK button for a level-up enhancement.
+     * OK button for the level-up confirmation dialog after tapping Enhance.
+     * Shares the same layout as skill-upgrade confirmation; estimated centre-screen.
      */
-    val confirmationDialogRegion: Region = TODO("Measure at 1440p")
+    val confirmationDialogRegion: Region = Region(100, 1100, 300, 100).xFromCenter()
 }

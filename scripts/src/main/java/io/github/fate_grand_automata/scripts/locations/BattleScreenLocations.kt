@@ -218,13 +218,20 @@ class BattleScreenLocations @Inject constructor(
     // TODO: verify coordinates against real device screenshot
     val enemyClassRegionC = Region(605, 50, 60, 60).xFromCenter()
 
-    // TODO: Measure at 1440p from a real raid battle debug-capture screenshot.
-    // The shared HP bar appears at the top of the battle screen, wider than normal enemy HP bars.
-    val raidHpBarRegion: Region = TODO("Measure at 1440p from a raid debug-capture screenshot")
+    // Raid mode regions — measured from a 16:9 raid battle screenshot (1079×607 image).
+    // Scale: image_px × (1280/1079) × 2 ≈ image_px × 2.374 for 1440p storage.
 
-    // TODO: Optional event banner above the shared HP bar; not all raids have this.
-    val raidBannerRegion: Region = TODO("Measure at 1440p from a raid debug-capture screenshot")
+    // The raid shared HP bar ("Remaining: 20,076,437") sits immediately below the enemy HP bar.
+    // In the raid screenshot: x≈310–775, y≈22–36 (image) → 1440p: wide centre strip, y≈52–86.
+    // This region is absent on normal (non-raid) quests, making it the reliable raid indicator.
+    val raidHpBarRegion: Region = Region(-570, 52, 1140, 34).xFromCenter()
 
-    // TODO: Distinctive element of the end-of-raid community reward screen.
-    val raidEndRewardCloseRegion: Region = TODO("Measure at 1440p from a raid debug-capture screenshot")
+    // Optional event raid banner area above the HP bars (not all raids have this).
+    // Conservative wide region at the very top of the game area.
+    val raidBannerRegion: Region = Region(-640, 0, 1280, 52).xFromCenter()
+
+    // The close/OK button on the community end-of-raid reward screen.
+    // Reward screens in FGA-EN typically place the close button at bottom-centre.
+    // Estimated — refine from a real raid-completion screenshot.
+    val raidEndRewardCloseRegion: Region = Region(-150, 1300, 300, 100).xFromCenter()
 }
