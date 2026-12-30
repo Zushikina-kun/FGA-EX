@@ -7,6 +7,7 @@ import io.github.fate_grand_automata.scripts.modules.AutoAppendSetup
 import io.github.fate_grand_automata.scripts.modules.AutoSkillSetup
 import io.github.fate_grand_automata.scripts.modules.EnhancementScreen
 import io.github.lib_automata.dagger.ScriptScope
+import java.io.IOException
 import javax.inject.Inject
 
 @ScriptScope
@@ -16,6 +17,9 @@ class AutoDetect @Inject constructor(
     private val autoAppendSetup: AutoAppendSetup,
     private val enhancementScreen: EnhancementScreen,
 ) : IFgoAutomataApi by api {
+    // Missing-asset flags: set on first IOException so we stop retrying each loop iteration.
+    private var appendBannerAssetMissing = false
+    private var grailBannerAssetMissing = false
     fun get(): ScriptModeEnum {
         val mode = useSameSnapIn { detectMode() }
 
@@ -54,15 +58,28 @@ class AutoDetect @Inject constructor(
             ) ->
                 ScriptModeEnum.SupportImageMaker
 
-            // Append check BEFORE skill check — both use enhancementBannerRegion
-            images[Images.AppendMenuBanner] in locations.enhancementBannerRegion ->
+            // Append check BEFORE skill check — both use enhancementBannerRegion.
+            // Guard: AppendMenuBanner asset is a placeholder until real PNG is captured.
+            // Returns false (not AppendUpgrade) silently when asset is missing.
+            !appendBannerAssetMissing && try {
+                images[Images.AppendMenuBanner] in locations.enhancementBannerRegion
+            } catch (_: IOException) {
+                appendBannerAssetMissing = true
+                false
+            } ->
                 ScriptModeEnum.AppendUpgrade
 
             enhancementScreen.isSkillEnhancementMenu() ->
                 ScriptModeEnum.Skill
 
-            // Grail check before ServantLevel — both check enhancementBannerRegion
-            locations.enhancementBannerRegion.exists(images[Images.ServantGrailBanner], similarity = 0.8) ->
+            // Grail check before ServantLevel — both check enhancementBannerRegion.
+            // ServantGrailBanner already exists in assets; guard just in case.
+            !grailBannerAssetMissing && try {
+                locations.enhancementBannerRegion.exists(images[Images.ServantGrailBanner], similarity = 0.8)
+            } catch (_: IOException) {
+                grailBannerAssetMissing = true
+                false
+            } ->
                 ScriptModeEnum.Grail
 
             mapOf(
