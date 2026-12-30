@@ -494,10 +494,18 @@ class AutoBattle @Inject constructor(
      * the lower-center of the screen for the Ok template. KR servers additionally carry a
      * translated variant (ok-kr.png), so both are checked when the server is KR.
      */
+    private var okKrAssetMissing = false
+
     private fun isInQuestConfirmationScreen(): Boolean {
         val region = locations.questConfirmationRegion
         if (images[Images.Ok] in region) return true
-        if (prefs.gameServer is GameServer.Kr && images[Images.OkKR] in region) return true
+        if (prefs.gameServer is GameServer.Kr && !okKrAssetMissing) {
+            try {
+                if (images[Images.OkKR] in region) return true
+            } catch (_: java.io.IOException) {
+                okKrAssetMissing = true
+            }
+        }
         return false
     }
 

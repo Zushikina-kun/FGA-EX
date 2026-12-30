@@ -5,6 +5,7 @@ import io.github.fate_grand_automata.scripts.Images
 import io.github.fate_grand_automata.scripts.enums.GameServer
 import io.github.lib_automata.Region
 import io.github.lib_automata.dagger.ScriptScope
+import java.io.IOException
 import javax.inject.Inject
 
 /**
@@ -25,10 +26,24 @@ class EnhancementScreen @Inject constructor(api: IFgoAutomataApi) : IFgoAutomata
      */
     fun isTemporaryServantWarning() = images[Images.Execute] in locations.tempServantEnhancementRegion
 
+    private var okKrAssetMissing = false
+
     val okButtonPatterns
-        get() = when (prefs.gameServer) {
-            // KR has 2 OK buttons
-            is GameServer.Kr -> listOf(images[Images.Ok], images[Images.OkKR])
+        get() = when {
+            prefs.gameServer is GameServer.Kr && !okKrAssetMissing -> {
+                // ok-kr.png is a KR-server asset — guard against missing file.
+                val krPattern = try {
+                    images[Images.OkKR]
+                } catch (_: IOException) {
+                    okKrAssetMissing = true
+                    null
+                }
+                if (krPattern != null) {
+                    listOf(images[Images.Ok], krPattern)
+                } else {
+                    listOf(images[Images.Ok])
+                }
+            }
 
             else -> listOf(images[Images.Ok])
         }
