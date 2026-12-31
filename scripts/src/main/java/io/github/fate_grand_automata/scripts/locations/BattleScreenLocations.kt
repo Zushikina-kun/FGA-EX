@@ -186,13 +186,16 @@ class BattleScreenLocations @Inject constructor(
      *   y ≈ 155, bar height ≈ 15px, widths ≈ 190px each.
      */
     // TODO: needs real-device verification — replace placeholder values after debug-capture calibration
-    val enemyHpBarRegionA = Region(100, 155, 190, 15)
+    // Using xFromCenter() so the region scales correctly on wide-screen devices (e.g. 1601×720).
+    // On a 1280px wide game area: A centre≈195, B centre≈585, C centre≈975 → xFromCenter offsets:
+    // A: 195-640=-445, B: 585-640=-55, C: 975-640=335 (approximate, needs calibration)
+    val enemyHpBarRegionA = Region(-540, 155, 190, 15).xFromCenter()
 
-    // TODO: needs real-device verification — replace placeholder values after debug-capture calibration
-    val enemyHpBarRegionB = Region(490, 155, 190, 15)
+    // TODO: needs real-device verification
+    val enemyHpBarRegionB = Region(-10, 155, 190, 15).xFromCenter()
 
-    // TODO: needs real-device verification — replace placeholder values after debug-capture calibration
-    val enemyHpBarRegionC = Region(880, 155, 190, 15)
+    // TODO: needs real-device verification
+    val enemyHpBarRegionC = Region(520, 155, 190, 15).xFromCenter()
 
     /**
      * Class icon regions — small badges shown above each enemy portrait (above the HP bar).
