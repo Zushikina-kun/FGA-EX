@@ -5,17 +5,24 @@ import io.github.lib_automata.dagger.ScriptScope
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import timber.log.Timber
+import java.io.Closeable
 import javax.inject.Inject
 
 /**
  * Computes a session performance summary from recent battle history on a background coroutine
  * at construction time. Returns null until the coroutine finishes (non-blocking on the
  * script thread) or when fewer than 5 completed runs are available.
+ *
+ * Implements [Closeable] so callers can cancel the background coroutine when the
+ * [ScriptScope] component is torn down, preventing an orphaned IO thread.
  */
 @ScriptScope
-class SessionContextImpl @Inject constructor(private val historyManager: BattleHistoryManager) : ISessionContext {
+class SessionContextImpl @Inject constructor(private val historyManager: BattleHistoryManager) :
+    ISessionContext,
+    Closeable {
 
     @Volatile
     private var cachedSummary: String? = null
@@ -33,6 +40,10 @@ class SessionContextImpl @Inject constructor(private val historyManager: BattleH
     }
 
     override val sessionSummary: String? get() = cachedSummary
+
+    override fun close() {
+        scope.cancel()
+    }
 
     private fun computeSummary(): String? {
         val entries = historyManager.readLast(10)

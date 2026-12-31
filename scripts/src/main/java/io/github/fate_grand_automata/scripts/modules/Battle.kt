@@ -79,8 +79,8 @@ class Battle @Inject constructor(
     /** Layer 2: completed-wave summaries accumulated this run (one entry per cleared wave). */
     private val waveHistory: MutableList<String> = mutableListOf()
 
-    /** Layer 2: turn index at which the current wave started (0-based, tracks turns-per-wave). */
-    private var waveStartTurn: Int = 0
+    /** Layer 2: turn index at which the current wave started (matches state.turn's -1 initial value). */
+    private var waveStartTurn: Int = -1
 
     /** Layer 3: session-level performance summary, read once per run from [sessionContext]. */
     private var currentSessionSummary: String? = null
@@ -126,11 +126,6 @@ class Battle @Inject constructor(
     }
 
     fun resetState() {
-        // Layer 4: scan turn records for patterns BEFORE clearing them, write hints.
-        if (prefs.useExFeatures) {
-            analyseAndRecordHints()
-        }
-
         // Cooldown state belongs to a single battle run, not to the whole script session.
         skillCooldownTracker.reset()
 
@@ -145,7 +140,7 @@ class Battle @Inject constructor(
         lastTurnSummary = null
         lastSummaryWave = -1
         waveHistory.clear()
-        waveStartTurn = 0
+        waveStartTurn = -1
         currentSessionSummary = null
 
         // Reset the EX-no-key warning so it fires once per run.
@@ -658,6 +653,18 @@ class Battle @Inject constructor(
     }
 
     /**
+     * Layer 4: analyse this run's turn records for inefficiency patterns and persist the hints
+     * immediately. Called at true end-of-run so hints are never lost if the user exits after a
+     * single run. The call in [resetState] was removed in favour of this explicit call from
+     * [AutoBattle.script]'s finally block alongside [BattleHistoryManager.save].
+     */
+    fun savePendingHints() {
+        if (prefs.useExFeatures) {
+            analyseAndRecordHints()
+        }
+    }
+
+    /**
      * Layer 4: scans completed turn records for inefficiency patterns and writes hints via
      * [sessionHints]. Best-effort — any failure is silently ignored.
      */
@@ -674,9 +681,7 @@ class Battle @Inject constructor(
                     sessionHints.recordHint(
                         "Wave $wave consistently takes $turnCount+ turns — consider saving DPS NP for wave $wave",
                     )
-                }
-                // Pattern: wave took more than 3 turns.
-                if (turnCount > 3) {
+                } else if (turnCount > 3) {
                     sessionHints.recordHint(
                         "Wave $wave took $turnCount turns — optimise buff order or NP timing for wave $wave",
                     )
@@ -827,25 +832,31 @@ class Battle @Inject constructor(
         }
 
         // Layer 2: detect wave change and record a completed-wave summary before moving on.
-        // `stageTracker.checkCurrentStage()` may increment `state.stage`, so we capture the
-        // stage index BEFORE the check to know when a wave has just been cleared.
+        // `stageTracker.checkCurrentStage()` may increment `state.stage` AND reset `state.turn`
+        // to -1 (via RunState.nextStage), so we capture BOTH the stage index AND the turn index
+        // BEFORE the check to know when a wave has just been cleared and how many turns it took.
         val stageBefore = state.stage
+        val turnBefore = state.turn
         stageTracker.checkCurrentStage()
         if (prefs.useExFeatures && state.stage != stageBefore && stageBefore >= 0) {
             // A wave was just cleared — build its summary from the records collected so far.
-            val turnsThisWave = state.turn - waveStartTurn
+            // turnBefore is the last turn of the cleared wave (0-based); waveStartTurn is -1
+            // at the start of each wave (mirrors the -1 that nextStage() resets turn to), so
+            // the count is turnBefore - waveStartTurn (e.g. turns 0,1 → 1 - (-1) = 2).
+            val turnsThisWave = turnBefore - waveStartTurn
             val npsThisWave = _turnRecords
                 .filter { it.wave == stageBefore + 1 }
                 .flatMap { it.npsFired }
                 .distinct()
-            val enemyKilledTurn = if (turnsThisWave > 0) turnsThisWave else null
+            val turnsToKill = if (turnsThisWave > 0) turnsThisWave else null
             val summary = buildString {
                 append("Wave ${stageBefore + 1}: $turnsThisWave turn${if (turnsThisWave != 1) "s" else ""}")
                 if (npsThisWave.isNotEmpty()) append(", NPs fired=$npsThisWave")
-                if (enemyKilledTurn != null) append(", enemy killed in turn $enemyKilledTurn")
+                if (turnsToKill != null) append(", enemy killed after $turnsToKill turn(s)")
             }.take(120) // keep wave summaries concise
             waveHistory.add(summary)
-            waveStartTurn = state.turn
+            // Reset to -1 so the next wave's formula (turn - waveStartTurn) starts from zero.
+            waveStartTurn = -1
         }
 
         // nextTurnWithOffset is an EX addition (start-wave/start-turn seeding). When

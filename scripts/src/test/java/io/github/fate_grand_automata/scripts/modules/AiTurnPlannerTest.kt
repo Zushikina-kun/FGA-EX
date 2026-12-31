@@ -531,4 +531,114 @@ class AiTurnPlannerTest {
         battle.performBattle()
         verify(exactly = 2) { messages.notify(any<ScriptNotify.AiPlannerUnavailable>()) }
     }
+
+    /**
+     * Targeted regression for the turnsThisWave count in Layer 2 wave history.
+     *
+     * Runs two turns on wave 1, then simulates a wave change via a StageTracker mock that
+     * calls state.nextStage(). Verifies that the waveHistory entry passed to planTurn on
+     * wave 2's first turn reports "2 turns", not "1 turn" (the off-by-one that would occur
+     * if waveStartTurn were initialised to 0 instead of -1).
+     */
+    @Test
+    fun `waveHistory records correct turn count across a wave boundary`() {
+        val prefs = mockk<IPreferences>(relaxed = true)
+        val autoSkill = mockk<AutoSkill>(relaxed = true)
+        val card = mockk<Card>()
+        val skillSpam = mockk<SkillSpam>()
+        val battleConfig = mockk<IBattleConfig>(relaxed = true)
+
+        every { battleConfig.maxWaves } returns 3
+        every { battleConfig.shuffleCardsWave } returns -1
+        every { prefs.useExFeatures } returns true
+        every { prefs.useAiAutoMode } returns true
+        every { prefs.useAiSkillFallback } returns false
+        every { prefs.waitBeforeTurn } returns Duration.ZERO
+        every { prefs.waitBeforeCards } returns Duration.ZERO
+        every { skillSpam.spamSkills() } just Runs
+        every { card.allSlotsCoveredByNps(any()) } returns false
+        every { card.readCommandCards() } returns emptyList()
+        every { card.clickCommandCards(any(), any(), any(), any()) } just Runs
+
+        val state = BattleState()
+        val api = mockk<IFgoAutomataApi>(relaxed = true)
+        every { api.prefs } returns prefs
+        every { api.messages } returns mockk<IScriptMessages>(relaxed = true)
+        every { api.images } returns mockk<IImageLoader>(relaxed = true)
+        every { api.locations } returns mockk<Locations>(relaxed = true)
+        // Ensure useSameSnapIn executes the block so wave-change detection in onTurnStarted runs.
+        every { api.useSameSnapIn(any<() -> Unit>()) } answers { firstArg<() -> Unit>().invoke() }
+
+        val servantTracker = mockk<ServantTracker>(relaxed = true)
+        every { servantTracker.deployed } returns emptyMap()
+        every { servantTracker.getNpCardType(any()) } returns CardTypeEnum.Unknown
+
+        // Planner that captures the waveHistory argument on each call.
+        val planner = mockk<IAiTurnPlanner>()
+        val capturedWaveHistory = mutableListOf<List<String>>()
+        every {
+            planner.planTurn(
+                any(), any(), any(), any(), any(), any(), any(), any(),
+                any(), any(), any(), any(), any(), any(), any(),
+            )
+        } answers {
+            @Suppress("UNCHECKED_CAST")
+            capturedWaveHistory.add(arg<List<String>>(13))
+            null
+        }
+
+        // StageTracker mock: advances state.stage once, on the third checkCurrentStage() call,
+        // simulating clearing wave 1 at the start of the third turn (= first turn of wave 2).
+        var stageCheckCount = 0
+        val stageTracker = mockk<StageTracker>(relaxed = true)
+        every { stageTracker.checkCurrentStage() } answers {
+            stageCheckCount++
+            if (stageCheckCount == 3) {
+                state.nextStage()
+            }
+        }
+
+        // Set initial stage to 0 so the stageBefore >= 0 guard in onTurnStarted passes on
+        // wave change. Battle.init starts at stage -1; calling nextStage() AFTER construction
+        // brings the state to 0 without being wiped by resetState() in init.
+
+        val battle = Battle(
+            api,
+            servantTracker,
+            state,
+            battleConfig,
+            autoSkill,
+            mockk<Caster>(relaxed = true),
+            card,
+            skillSpam,
+            mockk<ShuffleChecker>(relaxed = true),
+            stageTracker,
+            mockk<AutoChooseTarget>(relaxed = true),
+            AiTurnPlannerHolder(planner),
+            SkillCooldownTracker(),
+            mockk(relaxed = true), // npGaugeTracker
+            mockk(relaxed = true), // enemyHpTracker
+            mockk(relaxed = true), // enemyClassDetector
+            mockk(relaxed = true), // debugCapture
+            mockk(relaxed = true), // raidDetector
+        )
+
+        // Advance to stage 0 after construction so resetState() (called in init) doesn't
+        // wipe this by calling nextRun() — it only calls nextRun() when stage != -1.
+        state.nextStage() // -1 -> 0
+
+        // Turn 1 and turn 2 of wave 1 — no wave change yet.
+        battle.performBattle()
+        battle.performBattle()
+
+        // Turn 3: stageTracker advances stage (wave 1 → 2). waveHistory must record "2 turns".
+        battle.performBattle()
+
+        // The third planTurn call is on wave 2 turn 1; it should receive a non-empty waveHistory.
+        val wave2History = capturedWaveHistory.lastOrNull { it.isNotEmpty() }
+        assertThat(wave2History != null).isTrue()
+        val entry = wave2History!!.first()
+        // The entry must say "2 turns", not "1 turn" (guards against the off-by-one).
+        assertThat(entry.contains("2 turn")).isTrue()
+    }
 }

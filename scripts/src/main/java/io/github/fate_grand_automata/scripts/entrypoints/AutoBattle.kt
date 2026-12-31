@@ -137,6 +137,10 @@ class AutoBattle @Inject constructor(
             // save point, so exiting the script cannot leak its native image.
             debugCapture.discardPending()
 
+            // Layer 4: persist hints for this run immediately at true end-of-run, so a user
+            // who exits after a single run does not lose the recorded patterns.
+            battle.savePendingHints()
+
             refill.autoDecrement()
             matTracker.autoDecrement()
             ceDropsTracker.autoDecrement()
