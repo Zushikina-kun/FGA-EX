@@ -97,6 +97,16 @@ android {
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             signingConfig = signingConfigs.getByName("release")
         }
+        // fgaex: release-grade build signed with the debug keystore, no app-ID suffix.
+        // Installs as io.github.fate_grand_automata — same ID as the green OG FGA-EX build.
+        // Use this for sideloading: minified (~80 MB), no .test/.debug suffix, one install slot.
+        create("fgaex") {
+            initWith(getByName("release"))
+            isMinifyEnabled = true
+            signingConfig = signingConfigs.getByName("debug")
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            matchingFallbacks += listOf("release")
+        }
         create("ci") {
             initWith(getByName("release"))
             applicationIdSuffix = ".debug"
