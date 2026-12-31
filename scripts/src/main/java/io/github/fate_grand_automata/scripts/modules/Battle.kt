@@ -212,10 +212,12 @@ class Battle @Inject constructor(
      * exactly as configured — `autoSkill.execute` → attack → face cards. No AI of any
      * kind runs. This path is a verbatim copy of upstream FGA's battle logic.
      *
-     * **EX Features ON:** The AI planner owns the whole turn. The preset command string
-     * is ignored entirely. If the AI planner is unavailable or returns null, that turn
-     * runs skill-less (no skills fired, NPs from the planner's last result, face cards
-     * chosen by AI card picker). The two systems never mix.
+     * **EX Features ON, AI Assist Mode (default):** the preset command string runs first and the
+     * AI planner only gap-fills skills/NPs the preset did not cover; it can never remove or
+     * reorder what the preset chose. With `useAiAssistMode = false`, the legacy EX-on behaviour
+     * applies instead: the AI planner owns the whole turn and the preset is ignored. If the AI
+     * planner is unavailable or returns null, that turn runs skill-less (NPs from the planner's
+     * last result, face cards chosen by AI card picker).
      */
     fun performBattle() {
         raidDetector.detect()
@@ -376,6 +378,9 @@ class Battle @Inject constructor(
 
             var lastPlannedCommand: String? = null // hoisted for debug capture
 
+            // True when the assist branch activated the no-configured-moves fallback this turn.
+            var assistFallbackActive = false
+
             val servantNpTypes = servantTracker.deployed.entries.associate { (fieldSlot, teamSlot) ->
                 fieldSlot.name to
                     battleConfig.enrichNpDescription(fieldSlot.name, servantTracker.getNpCardType(teamSlot).name)
@@ -447,9 +452,34 @@ class Battle @Inject constructor(
 
             if (prefs.useAiAssistMode) {
                 // ── AI-ASSIST MODE: preset runs first as the law, AI gap-fills ────────────
-                // Step 1: run preset (identical to EX-off path; never skipped)
+                // Consume the support-override script once per run, exactly as the EX-off
+                // path does, so a per-support override chosen during support selection also
+                // applies while EX + assist is on.
+                if (!overrideConsumed) {
+                    overrideConsumed = true
+                    overrideCommand = try {
+                        prefs.pendingScriptOverride?.let { AutoSkillCommand.parse(it) }
+                    } catch (e: Exception) {
+                        if (e is ScriptAbortException || e is AutoBattle.BattleExitException) {
+                            messages.log(
+                                ScriptLog.AutoRecovered(
+                                    "Support override script failed to parse: ${e.message}; " +
+                                        "using the normal command string for this run",
+                                ),
+                            )
+                        }
+                        null
+                    }
+                    prefs.pendingScriptOverride = null
+                }
+
+                // Step 1: run preset (or the support-override script); never skipped
                 val presetNpUsage = try {
-                    autoSkill.execute(state.stage, state.turn)
+                    if (overrideCommand != null) {
+                        autoSkill.executeCommand(overrideCommand!!, state.stage, state.turn, 0)
+                    } else {
+                        autoSkill.execute(state.stage, state.turn)
+                    }
                 } catch (e: Exception) {
                     if (e is ScriptAbortException || e is AutoBattle.BattleExitException) throw e
                     messages.log(
@@ -475,8 +505,31 @@ class Battle @Inject constructor(
                 lastPlannedCommand =
                     if (aiAdditions.nps.isNotEmpty() || presetSkillsUsedSet.isNotEmpty()) "assist" else null
 
+                // Assist fallback: with no planner configured (no LLM key) and no configured
+                // moves for this stage/turn, reuse the EX-off fallback so a battle that outlives
+                // its preset turns cannot stall skill-less. When the planner exists, its
+                // additions (or its clean null) already cover the turn.
+                val presetBase: NPUsage = if (
+                    presetNpUsage == NPUsage.none &&
+                    aiAdditions.nps.isEmpty() &&
+                    aiTurnPlannerHolder.planner == null
+                ) {
+                    val safeStage = state.stage.coerceAtLeast(0)
+                    val safeTurn = state.turn.coerceAtLeast(0)
+                    val hasConfigured = overrideCommand?.get(safeStage, safeTurn)?.isNotEmpty() == true ||
+                        presetSkillCommand[safeStage, safeTurn].isNotEmpty()
+                    if (!hasConfigured) {
+                        assistFallbackActive = true
+                        runExOffFallback(presetNpUsage)
+                    } else {
+                        presetNpUsage
+                    }
+                } else {
+                    presetNpUsage
+                }
+
                 // Step 3: merge — preset NPs + AI NP additions; preset cardsBeforeNP always wins
-                finalNpUsage = mergeNpUsage(presetNpUsage, aiAdditions)
+                finalNpUsage = mergeNpUsage(presetBase, aiAdditions)
             } else {
                 // ── LEGACY EX-ON: AI owns the whole turn ─────────────────────────────────
                 val cooldownTurn = skillCooldownTracker.currentTurn
@@ -572,7 +625,7 @@ class Battle @Inject constructor(
                     .associate { (k, v) -> k.name to v!!.name },
                 chosenTarget = state.chosenTarget?.let { it::class.simpleName },
                 isRaidMode = raidDetector.isRaidMode,
-                fallbackActive = false,
+                fallbackActive = assistFallbackActive,
                 skillsUsedThisTurn = skillsThisTurnEx,
                 npTypes = npTypes.entries.associate { (k, v) -> k to v },
                 waveCount = battleConfig.maxWaves,
@@ -583,7 +636,7 @@ class Battle @Inject constructor(
                 aiPlannerOutput = lastPlannedCommand,
                 mainDpsSlot = mainDpsSlot?.name,
             )
-            card.clickCommandCards(cards, finalNpUsage, enemyHpFills)
+            card.clickCommandCards(cards, finalNpUsage, enemyHpFills, forceDpsPriority = assistFallbackActive)
 
             // Collect a TurnRecord for passive learning.
             try {
@@ -612,7 +665,7 @@ class Battle @Inject constructor(
                     skillsUsed = skillsUsedThisTurn,
                     enemyHpFills = enemyHpFills,
                     chosenTarget = state.chosenTarget,
-                    fallbackActive = false,
+                    fallbackActive = assistFallbackActive,
                     cards = cards,
                 )
                 lastSummaryWave = state.stage
@@ -654,9 +707,12 @@ class Battle @Inject constructor(
 
             val cooldownTurn = skillCooldownTracker.currentTurn
             val availableNow: List<Char> = skillCooldownTracker.availableTokens()
-            val uncovered: List<Char> = availableNow.filter { tok ->
-                tok.toString() !in presetSkillsUsed
-            }
+            // Uncovered = skill letters ('a'..'l') that are off cooldown and were NOT cast by
+            // the preset this turn. The always-available NP/command-spell tokens ('4','5','6','o')
+            // are excluded so the prompt's uncovered list names skills only.
+            val uncovered: List<Char> = availableNow
+                .filter { it in SkillCooldownTracker.SKILL_TOKENS }
+                .filter { tok -> tok.toString() !in presetSkillsUsed }
 
             val deployedMap = servantTracker.deployed.entries
                 .associate { (slot, teamSlot) -> slot.name to teamSlot.name }

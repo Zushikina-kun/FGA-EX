@@ -70,7 +70,12 @@ resolved.
 ## Bug fixes landed in v3094-ex.9.7
 
 - ✅ **DONE** — **Preset-first AI-assist rearchitecture** — When EX is on and `useAiAssistMode = true` (default), the preset (`autoSkill.execute`) now always runs first as the law. After the preset, `runAiGapFill()` computes uncovered skills (available tokens not cast by the preset) and passes them to `planTurn()` with preset context injected into the prompt. The AI may only ADD skills and NPs; it cannot remove or reorder what the preset chose. `mergeNpUsage()` unions preset + AI NPs; `cardsBeforeNP` always comes from the preset. The old "AI owns the whole turn" path remains accessible when `useAiAssistMode = false`.
+- ✅ **DONE** — **Assist-mode planner gating** — `useAiAssistMode` is now wired into `ScriptsModuleGating.shouldUseAiTurnPlanner` (OR-ed with `useAiAutoMode`/`useSpamV2` behind the LLM-key check), so the preset-first gap-fill is reachable through its own toggle; assist/legacy toggle summaries updated to say which one owns the turn.
+- ✅ **DONE** — **Support-override scripts honored in assist mode** — the EX-off consume-and-clear block for `pendingScriptOverride` is mirrored at the top of the assist branch, so per-support override scripts apply while EX + assist is on.
+- ✅ **DONE** — **Assist-mode uncovered-skill filter** — `uncovered` passed to `planTurn()` is narrowed to skill letters (`a`..`l`), so the "No uncovered skills remain this turn." prompt branch is reachable and NP/command-spell tokens are no longer listed as skills.
+- ✅ **DONE** — **Assist-mode no-planner fallback** — when EX + assist is on, no LLM planner exists and nothing is configured for the stage/turn, the EX-off fallback (`runExOffFallback`) now runs instead of leaving the turn skill-less; `fallbackActive`/DPS-priority card handling follow.
 
+## Bug fixes landed in v3094-ex.9.6
 
 - ✅ **DONE** — **AI battle memory Layer 1 (last-turn)** — compact turn summary (NPs, skills, HP, cards) built after each EX-on turn and injected into the next turn's AI prompt as `previousTurnSummary`. Capped at 200 chars; silently skipped on failure.
 - ✅ **DONE** — **AI battle memory Layer 2 (wave history)** — completed-wave summaries accumulated in `waveHistory`; last 3 injected into the user prompt. Combined 500-char budget with layers 1 + 3; layer 3 shed first if over budget.

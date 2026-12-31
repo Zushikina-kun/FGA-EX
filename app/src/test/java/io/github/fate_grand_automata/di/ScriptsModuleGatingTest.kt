@@ -108,4 +108,40 @@ class ScriptsModuleGatingTest {
     fun `shouldUseAiTurnPlanner is false when both are false`() {
         assertFalse(ScriptsModuleGating.shouldUseAiTurnPlanner(hasKey = false, useAiAutoMode = false))
     }
+
+    @Test
+    fun `shouldUseAiTurnPlanner is true when assist mode is on`() {
+        assertTrue(
+            ScriptsModuleGating.shouldUseAiTurnPlanner(
+                hasKey = true,
+                useAiAutoMode = false,
+                useSpamV2 = false,
+                useAiAssistMode = true,
+            ),
+        )
+    }
+
+    @Test
+    fun `shouldUseAiTurnPlanner is false when assist mode is on but no key`() {
+        assertFalse(
+            ScriptsModuleGating.shouldUseAiTurnPlanner(
+                hasKey = false,
+                useAiAutoMode = false,
+                useSpamV2 = false,
+                useAiAssistMode = true,
+            ),
+        )
+    }
+
+    @Test
+    fun `shouldUseAiTurnPlanner is true when assist mode joins any other enabled toggle`() {
+        assertTrue(
+            ScriptsModuleGating.shouldUseAiTurnPlanner(
+                hasKey = true,
+                useAiAutoMode = true,
+                useSpamV2 = false,
+                useAiAssistMode = true,
+            ),
+        )
+    }
 }

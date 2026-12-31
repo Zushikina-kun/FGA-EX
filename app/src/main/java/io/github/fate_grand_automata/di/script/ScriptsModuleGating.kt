@@ -13,6 +13,10 @@ object ScriptsModuleGating {
 
     fun shouldUseAiCardPicker(hasKey: Boolean, useAiCardPicker: Boolean) = hasKey && useAiCardPicker
 
-    fun shouldUseAiTurnPlanner(hasKey: Boolean, useAiAutoMode: Boolean, useSpamV2: Boolean = false) =
-        hasKey && (useAiAutoMode || useSpamV2)
+    fun shouldUseAiTurnPlanner(
+        hasKey: Boolean,
+        useAiAutoMode: Boolean,
+        useSpamV2: Boolean = false,
+        useAiAssistMode: Boolean = false,
+    ) = hasKey && (useAiAutoMode || useSpamV2 || useAiAssistMode)
 }

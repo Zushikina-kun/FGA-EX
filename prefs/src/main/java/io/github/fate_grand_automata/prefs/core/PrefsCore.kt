@@ -130,7 +130,7 @@ class PrefsCore @Inject constructor(maker: PrefMaker, @param:ApplicationContext 
 
     val useAiAutoMode = maker.bool("use_ai_auto_mode", false)
 
-    val useAiAssistMode = maker.bool("pref_ai_assist_mode", true)
+    val useAiAssistMode = maker.bool("use_ai_assist_mode", true)
 
     val useSpamV2 = maker.bool("use_spam_v2", false)
 

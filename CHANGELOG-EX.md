@@ -11,6 +11,14 @@
 - `AiTurnPlanner`: prompt updated to surface preset context, switch mode label, and narrow available tokens to uncovered ones in assist mode.
 - EX-off path: ZERO change.
 
+### Review follow-ups
+- Planner gating: `useAiAssistMode` wired into `ScriptsModuleGating.shouldUseAiTurnPlanner` (`hasKey && (useAiAutoMode || useSpamV2 || useAiAssistMode)`), so the assist path works through its own toggle; an assist-on gating test was added and the AI Auto Mode toggle summary no longer claims the LLM owns every turn as the default.
+- Support-override scripts now apply in assist mode: the assist branch consumes `pendingScriptOverride` once per run and executes the override command instead of the preset when one is set.
+- `uncovered` passed to `planTurn()` is filtered to skill letters `a`..`l`, so NP/command-spell tokens are never listed as uncovered skills and the "No uncovered skills remain this turn." prompt branch is reachable.
+- Assist-mode no-planner fallback: when the preset produced no usage, nothing is configured for the stage/turn and no planner exists (no LLM key), the EX-off fallback runs instead of leaving the turn skill-less.
+- Pref key renamed `pref_ai_assist_mode` → `use_ai_assist_mode` to match sibling toggles before release (no shipped users yet, so no stored values to orphan).
+- Assist-branch tests added: preset-first ordering with AI-addition filtering, planner preset/uncovered context, `mergeNpUsage` union with preset `cardsBeforeNP`, planner-null assist turns, and support-override execution in assist mode.
+
 ## v3094-ex.9.6
 
 ### Layer 1 — Last-turn memory

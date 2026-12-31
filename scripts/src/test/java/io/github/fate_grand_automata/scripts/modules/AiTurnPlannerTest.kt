@@ -14,6 +14,7 @@ import io.github.fate_grand_automata.scripts.enums.CardTypeEnum
 import io.github.fate_grand_automata.scripts.locations.Locations
 import io.github.fate_grand_automata.scripts.models.AutoSkillAction
 import io.github.fate_grand_automata.scripts.models.AutoSkillCommand
+import io.github.fate_grand_automata.scripts.models.CommandCard
 import io.github.fate_grand_automata.scripts.models.FieldSlot
 import io.github.fate_grand_automata.scripts.models.NPUsage
 import io.github.fate_grand_automata.scripts.models.TeamSlot
@@ -27,6 +28,7 @@ import io.mockk.just
 import io.mockk.mockk
 import io.mockk.slot
 import io.mockk.verify
+import io.mockk.verifyOrder
 import kotlin.test.Test
 import kotlin.test.assertFailsWith
 import kotlin.time.Duration
@@ -99,6 +101,27 @@ class AiTurnPlannerTest {
         every { card.allSlotsCoveredByNps(any()) } returns false
         every { card.readCommandCards() } returns emptyList()
         every { card.clickCommandCards(any(), any(), any(), any()) } just Runs
+    }
+
+    private fun expectAssistTurnFlow(prefs: IPreferences, autoSkill: AutoSkill, card: Card, skillSpam: SkillSpam) {
+        every { prefs.useExFeatures } returns true
+        every { prefs.useAiAssistMode } returns true
+        every { prefs.useAiAutoMode } returns false
+        every { prefs.useAiSkillFallback } returns false
+        every { autoSkill.execute(any(), any()) } returns NPUsage.none
+        every { skillSpam.spamSkills() } just Runs
+        every { card.allSlotsCoveredByNps(any()) } returns false
+        every { card.readCommandCards() } returns emptyList()
+        every { card.clickCommandCards(any(), any(), any(), any()) } just Runs
+    }
+
+    private fun stubPlanner(planner: IAiTurnPlanner, command: AutoSkillCommand?) {
+        every {
+            planner.planTurn(
+                any(), any(), any(), any(), any(), any(), any(), any(),
+                any(), any(), any(), any(), any(), any(), any(), any(), any(),
+            )
+        } returns command
     }
 
     @Test
@@ -640,5 +663,112 @@ class AiTurnPlannerTest {
         val entry = wave2History!!.first()
         // The entry must say "2 turns", not "1 turn" (guards against the off-by-one).
         assertThat(entry.contains("2 turn")).isTrue()
+    }
+
+    // ── EX ON + AI ASSIST MODE: preset first, AI gap-fills ────────────────────────────────
+
+    @Test
+    fun `assist mode runs the preset first and executes only AI skills not already used`() {
+        val prefs = mockk<IPreferences>(relaxed = true)
+        val autoSkill = mockk<AutoSkill>()
+        val card = mockk<Card>()
+        val skillSpam = mockk<SkillSpam>()
+        val battleConfig = mockk<IBattleConfig>(relaxed = true)
+
+        every { battleConfig.maxWaves } returns 3
+        every { battleConfig.shuffleCardsWave } returns -1
+
+        val tracker = SkillCooldownTracker()
+        val planner = mockk<IAiTurnPlanner>()
+        stubPlanner(planner, AutoSkillCommand.parse("a1b2"))
+        val executedCommand = slot<AutoSkillCommand>()
+        every {
+            autoSkill.executeCommand(capture(executedCommand), 0, 0, any())
+        } returns NPUsage.none
+        expectAssistTurnFlow(prefs, autoSkill, card, skillSpam)
+
+        val battle = buildBattle(planner, prefs, autoSkill, card, skillSpam, battleConfig, tracker)
+        // Record 'a' AFTER construction (Battle.init resets the tracker). The relaxed API mock
+        // never invokes the useSameSnapIn lambda, so the tracker's turn counter stays 0 — record
+        // against turn 0 so the preset casts 'a' on the current turn and the tracker holds it
+        // as used/on-cooldown.
+        tracker.recordSkillUsed('a', 0)
+        battle.performBattle()
+
+        // Preset first, then the AI gap-fill command.
+        verifyOrder {
+            autoSkill.execute(any(), any())
+            autoSkill.executeCommand(any(), any(), any(), any())
+        }
+        // The executed AI command keeps the uncovered skill but drops the preset-cast one.
+        val actions = executedCommand.captured[0, 0]
+        assertThat(
+            actions.none { it is AutoSkillAction.ServantSkill && it.skill.autoSkillCode == 'a' },
+        ).isTrue()
+        assertThat(
+            actions.any { it is AutoSkillAction.ServantSkill && it.skill.autoSkillCode == 'b' },
+        ).isTrue()
+    }
+
+    @Test
+    fun `assist mode passes preset skills used and uncovered skill letters to the planner`() {
+        val prefs = mockk<IPreferences>(relaxed = true)
+        val autoSkill = mockk<AutoSkill>()
+        val card = mockk<Card>()
+        val skillSpam = mockk<SkillSpam>()
+        val battleConfig = mockk<IBattleConfig>(relaxed = true)
+
+        every { battleConfig.maxWaves } returns 3
+        every { battleConfig.shuffleCardsWave } returns -1
+
+        val tracker = SkillCooldownTracker()
+        val planner = mockk<IAiTurnPlanner>()
+        val capturedPreset = slot<Set<String>>()
+        val capturedUncovered = slot<List<Char>>()
+        every {
+            planner.planTurn(
+                any(), any(), any(), any(), any(), any(), any(), any(),
+                any(), any(), any(), any(), any(), any(), any(),
+                capture(capturedPreset),
+                capture(capturedUncovered),
+            )
+        } returns null
+        expectAssistTurnFlow(prefs, autoSkill, card, skillSpam)
+
+        val battle = buildBattle(planner, prefs, autoSkill, card, skillSpam, battleConfig, tracker)
+        // Turn counter stays 0 (relaxed API mock never runs the useSameSnapIn lambda), so the
+        // preset's cast of 'a' is recorded for turn 0.
+        tracker.recordSkillUsed('a', 0)
+        battle.performBattle()
+
+        assertThat(capturedPreset.captured).isEqualTo(setOf("a"))
+        // Uncovered = skill letters only (NP/command-spell tokens excluded), minus the preset cast.
+        assertThat(capturedUncovered.captured).isEqualTo(('b'..'l').toList())
+        // Preset still ran even though the planner returned null.
+        verify { autoSkill.execute(any(), any()) }
+    }
+
+    @Test
+    fun `assist mode merges preset and AI NP usage keeping the preset cardsBeforeNP`() {
+        val prefs = mockk<IPreferences>(relaxed = true)
+        val autoSkill = mockk<AutoSkill>()
+        val card = mockk<Card>()
+        val skillSpam = mockk<SkillSpam>()
+        val battleConfig = mockk<IBattleConfig>(relaxed = true)
+
+        every { battleConfig.maxWaves } returns 3
+        every { battleConfig.shuffleCardsWave } returns -1
+
+        val planner = mockk<IAiTurnPlanner>()
+        stubPlanner(planner, AutoSkillCommand.parse("b1"))
+        expectAssistTurnFlow(prefs, autoSkill, card, skillSpam)
+        every { autoSkill.execute(any(), any()) } returns NPUsage(setOf(CommandCard.NP.A), 1)
+        every { autoSkill.executeCommand(any(), any(), any(), any()) } returns NPUsage(setOf(CommandCard.NP.B), 3)
+
+        buildBattle(planner, prefs, autoSkill, card, skillSpam, battleConfig).performBattle()
+
+        verify {
+            card.clickCommandCards(any(), NPUsage(setOf(CommandCard.NP.A, CommandCard.NP.B), 1), any(), any())
+        }
     }
 }

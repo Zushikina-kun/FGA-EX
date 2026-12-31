@@ -868,13 +868,13 @@ If your FGO version isn't recognized or runs inside an app cloner, select your s
 
     <!-- AI Auto Mode -->
     <string name="p_use_ai_auto_mode">AI Auto Mode</string>
-    <string name="p_use_ai_auto_mode_summary">LLM decides which skills to use each turn. No AutoSkill script needed. Requires LLM keys. Both AI features can run simultaneously.</string>
+    <string name="p_use_ai_auto_mode_summary">Legacy EX mode: the LLM owns every turn and your AutoSkill script is ignored. Keep this off and leave AI Assist Mode on to run your preset first, with the AI only filling gaps. Requires LLM keys.</string>
     <string name="ai_planner_unavailable">AI Auto Mode: the AI planner failed for %d turns in a row, so the configured AutoSkill script is being used instead. Check your LLM keys.</string>
     <string name="spam_v2_planner_unavailable">Spam V2: AI planner unavailable after %d failures — skipping skills for this turn.</string>
 
     <!-- AI Assist Mode -->
     <string name="p_ai_assist_mode">AI Assist Mode</string>
-    <string name="p_ai_assist_mode_summary">Preset runs first as the law; AI fills gaps and optimises — never overrides the preset</string>
+    <string name="p_ai_assist_mode_summary">Preset runs first as the law; AI fills gaps and optimises — never overrides the preset. Requires EX features plus LLM keys.</string>
 
     <!-- Spam V2 -->
     <string name="use_spam_v2">Spam V2</string>

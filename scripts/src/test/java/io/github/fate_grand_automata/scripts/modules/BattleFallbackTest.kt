@@ -22,10 +22,11 @@ import kotlin.test.assertSame
 import kotlin.time.Duration
 
 /**
- * Tests the two clean battle paths introduced by the EX features toggle:
+ * Tests the battle paths gated by the EX features toggle:
  *
  * - EX OFF: preset command string runs (autoSkill.execute), manual recovery on exception.
- * - EX ON:  AI planner runs, preset is never consulted; planner null = skill-less.
+ * - EX ON (legacy): AI planner runs, preset is never consulted; planner null = skill-less.
+ * - EX ON + AI ASSIST: preset runs first, planner only gap-fills; planner null still runs preset.
  */
 class BattleFallbackTest {
     private val prefs = mockk<IPreferences>(relaxed = true)
@@ -44,7 +45,7 @@ class BattleFallbackTest {
     private val skillCooldownTracker = SkillCooldownTracker()
     private val noAiTurnPlanner = AiTurnPlannerHolder(null)
 
-    private fun buildBattle(useExFeatures: Boolean): Battle {
+    private fun buildBattle(useExFeatures: Boolean, useAiAssistMode: Boolean = false): Battle {
         every { api.prefs } returns prefs
         every { api.messages } returns messages
         every { api.images } returns mockk<IImageLoader>(relaxed = true)
@@ -55,6 +56,7 @@ class BattleFallbackTest {
         every { prefs.waitBeforeCards } returns Duration.ZERO
         every { prefs.pendingScriptOverride } returns null
         every { prefs.useExFeatures } returns useExFeatures
+        every { prefs.useAiAssistMode } returns useAiAssistMode
 
         return Battle(
             api, servantTracker, state, battleConfig, autoSkill, caster, card,
@@ -159,6 +161,33 @@ class BattleFallbackTest {
         buildBattle(useExFeatures = true).performBattle()
 
         // Preset must not run regardless — EX on means AI owns the turn
+        verify(exactly = 0) { autoSkill.execute(any(), any()) }
+    }
+
+    // ── EX ON + AI ASSIST MODE ───────────────────────────────────────────────────────────
+
+    @Test
+    fun `EX on assist — preset still runs when no planner is configured`() {
+        every { autoSkill.execute(any(), any()) } returns NPUsage.none
+        expectNormalAttackFlow()
+
+        buildBattle(useExFeatures = true, useAiAssistMode = true).performBattle()
+
+        verify { autoSkill.execute(any(), any()) }
+        verify { card.clickCommandCards(any(), NPUsage.none, any(), any()) }
+    }
+
+    @Test
+    fun `EX on assist — support override script runs instead of the preset`() {
+        every { autoSkill.executeCommand(any(), any(), any(), any()) } returns NPUsage.none
+        expectNormalAttackFlow()
+
+        val battle = buildBattle(useExFeatures = true, useAiAssistMode = true)
+        // Stub AFTER buildBattle: buildBattle itself stubs pendingScriptOverride to null.
+        every { prefs.pendingScriptOverride } returns "a1"
+        battle.performBattle()
+
+        verify { autoSkill.executeCommand(any(), any(), any(), any()) }
         verify(exactly = 0) { autoSkill.execute(any(), any()) }
     }
 }

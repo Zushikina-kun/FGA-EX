@@ -146,6 +146,7 @@ abstract class ScriptsModule {
                     hasKey,
                     prefs.useAiAutoMode,
                     prefs.useSpamV2,
+                    prefs.useAiAssistMode,
                 )
             ) {
                 val learningContext = runBlocking(Dispatchers.IO) {
