@@ -27,11 +27,13 @@ class GrailLocations @Inject constructor(scriptAreaTransforms: IScriptAreaTransf
     val grailEnhanceClick: Location = Location(-300, 1317).xFromRight()
 
     /**
-     * OK / confirm button in the "Execute Palingenesis?" confirmation dialog.
-     * This dialog is centre-screen with OK on the right side.
-     * Estimated at 1440p centre-lower area; refine from a confirmation dialog screenshot.
+     * OK button in the "Execute Palingenesis?" confirmation dialog.
+     * FGO uses the same standard confirmation dialog layout everywhere — OK button
+     * is at the same position as skill confirmations (SkillLocations.confirmationDialogRegion)
+     * and servant level confirmations (ServantLevelLocations.finalConfirmRegion).
+     * Measured from multiple existing well-tested references: Region(321, 1125, 170, 100).xFromCenter()
      */
-    val grailConfirmOkRegion: Region = Region(50, 1050, 350, 120).xFromCenter()
+    val grailConfirmOkRegion: Region = Region(321, 1125, 170, 100).xFromCenter()
 
     /**
      * OCR region for the servant's current level cap after grailing.
@@ -42,12 +44,15 @@ class GrailLocations @Inject constructor(scriptAreaTransforms: IScriptAreaTransf
 
     /**
      * "Not enough Holy Grails" error dialog region.
-     * Appears in the items panel area, centre-lower screen.
+     * Uses the same standard insufficient-items dialog as servant leveling.
+     * Reference: ServantLevelLocations.emptyEmberOrQPDialogRegion = Region(-113, 1086, 224, 76)
+     * Widened slightly for the longer grail error text.
      */
-    val insufficientGrailsRegion: Region = Region(-600, 1050, 1200, 130).xFromCenter()
+    val insufficientGrailsRegion: Region = Region(-200, 1070, 400, 100).xFromCenter()
 
     /**
      * "Not enough Servant Coins" error dialog region (for grails above lv 100).
+     * Same standard dialog layout.
      */
-    val insufficientCoinsRegion: Region = Region(-600, 1050, 1200, 130).xFromCenter()
+    val insufficientCoinsRegion: Region = Region(-200, 1070, 400, 100).xFromCenter()
 }
