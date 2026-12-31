@@ -1,5 +1,28 @@
 # FGA-EX Changelog
 
+## v3094-ex.9.5
+
+### Bug 1 — EX-off fallback when configured moves run out (`runExOffFallback`)
+- Added `runExOffFallback()` to `Battle.kt`: fires when `autoSkill.execute` returns `NPUsage.none` **and** no configured moves exist for the current stage/turn. The fallback spams all available servant skills toward the main DPS slot and fires any NP whose gauge reads ≥ 90%. Gated entirely inside the `if (!prefs.useExFeatures)` block — the EX-on AI path is unaffected.
+- `maxFallbackSkillAttempts = 20` cap prevents tight loops; cooldown or unavailable skills log and continue rather than stall.
+- `presetSkillCommand` injected as a default parameter with `AutoSkillCommand.parse("")` to preserve all existing constructor call sites.
+
+### Bug 2 — AutoGrail animation/confirmation screen handling and `NeedsLeveling` exit
+- `AutoGrail` animation-screen handler now fires `enhancementSkipRapidClick.click(5)` **and** a `middleOfScreenClick.click()` fallback to cover both the skip button and the center of the confirmation dialog, unblocking the stuck-after-grail-animation report.
+- `otherScreenConsecutiveCount` warning: after 30 consecutive `Screen.Other` polls (~15 s) the counter resets and logs rather than exiting, keeping the session alive through unusually long animations.
+- New `ExitReason.NeedsLeveling`: fires when at least one grail succeeded but the new level cap still falls short of the target, surfacing a clean exit message instead of looping forever. Exit string wired in `GrailExit.kt`.
+
+### Bug 3 — AutoServantLevel false insufficient-embers/QP exits fixed
+- `isRefundWindowClicked` flag now resets at the **top of `performEnhancement`** (per-enhancement attempt) instead of only inside `checkMaxLevelRedirectOrExit` (per-max-level event). Previously, if a servant needed two ember applications to reach the next level, the second call saw the flag still set and incorrectly treated the refund prompt as an empty-embers error — producing false `InsufficientEmbers` / `InsufficientQP` exits.
+- `waitVanish` on the refund dialog with a 3-second timeout replaces the previous fixed 0.5 s wait; falls through gracefully if the dialog is still visible, deferring to the next loop tick.
+
+### Bug 4 — AutoServantLevel Palingenesis cycle now completes level→grail→level loop
+- `performGrailCycle()` replaces the old `throw ServantUpgradeException(ExitReason.RedirectGrail)` with an inline loop: confirm grail dialog → wait for animation → OCR-check if target reached → navigate back to the Enhancement screen, then resume leveling.
+- Two sequential wait-loops with explicit timeouts (60 s for confirmation, 30 s for animation) prevent indefinite hangs; `RedirectGrail` exit thrown if confirmation never appears.
+- `grailsPerformedThisSession` incremented only after a confirmed tap; `maxGrailsAllowed = grailsNeeded(70, targetLevel) + 1` guard stops the cycle if something goes wrong mid-session.
+- `GrailLevelTable` helpers (`grailsNeeded`, `coinsNeeded`) used for the max-grails guard.
+- New `ExitReason.Done` for `AutoServantLevel` wired in `ScriptManager.kt` with a human-readable display string.
+
 ## v3094-ex.9.4
 
 ### Feature B — AutoLevelAppend

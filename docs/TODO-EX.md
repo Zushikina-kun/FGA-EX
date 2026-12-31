@@ -67,6 +67,14 @@ resolved.
 - ✅ **DONE** — **AutoGrail** — `AutoGrail` entrypoint with grail loop + OCR level cap reading, GrailLocations (placeholder coords), GrailPrefsCore, GrailLevelTable, mandatory confirmation dialog, rarity selector, target level picker, GrailLauncher, GrailExit (v3094-ex.9.4).
 - ✅ **DONE** — **Raid improvements** — RaidDetector module (template match, false on any exception), raid flag stored in BattleState, AI prompt injection in EX-on branch, raidModeMaxSpeed pacing, end-of-raid handler, autoDetectRaidMode + raidModeMaxSpeed prefs + UI toggles (v3094-ex.9.4).
 
+## Bug fixes landed in v3094-ex.9.5
+
+- ✅ **DONE** — **Battle EX-off fallback (`runExOffFallback`)** — when no configured moves exist for the current turn, the EX-off path now spams available skills and fires NPs at ≥ 90% gauge rather than stalling. Gated behind `!useExFeatures`; EX-on path unchanged.
+- ✅ **DONE** — **AutoGrail animation/confirmation screen stuck** — `middleOfScreenClick` fallback tap added alongside the skip-button rapid-click; `otherScreenConsecutiveCount` resets and logs after 30 loops instead of exiting, covering slow-animation devices.
+- ✅ **DONE** — **AutoGrail `NeedsLeveling` exit reason** — fires when at least one grail succeeded but the new cap still falls short of target; wired in `GrailExit.kt`.
+- ✅ **DONE** — **AutoServantLevel false insufficient-embers/QP exits** — `isRefundWindowClicked` flag now resets per-enhancement attempt (top of `performEnhancement`) instead of only on max-level events; `waitVanish` refund-dialog timeout raised from 0.5 s to 3 s.
+- ✅ **DONE** — **AutoServantLevel Palingenesis level→grail→level loop** — `performGrailCycle()` replaces the old `throw RedirectGrail` with an inline confirm→animate→OCR-check→navigate-back loop, allowing the enhancement run to continue leveling after each grail.
+
 ## Upstream merge status
 
 - upstream v3100-v3101 merges done.
