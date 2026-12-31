@@ -1,29 +1,46 @@
 package io.github.fate_grand_automata.scripts.supportSelection
 
+import io.github.fate_grand_automata.scripts.IFgoAutomataApi
 import io.github.fate_grand_automata.scripts.prefs.ISupportPreferences
 import io.github.lib_automata.dagger.ScriptScope
 import javax.inject.Inject
 
 /**
- * Pure-JVM seam for NP-level-aware support selection.
+ * Reads the NP level badge (1–5) from a support servant card using OCR.
  *
- * The NP1-NP5 badge templates and their screen region do not exist yet: neither
- * `Images` nor `SupportScreenLocations` carries anything for the NP badge, and adding
- * coordinates or templates requires a real-device capture per the process documented in
- * `docs/agents/coordinates.md` (tracked under the NP level templates entry in
- * `docs/TODO-EX.md`).
+ * The NP badge appears at the top-left of the servant portrait within the support card.
+ * Position relative to SupportBounds.region: approximately x+19, y+12, 47×47px at 1440p.
+ * Measured from the support list screenshot (1079×607, 16:9 device).
  */
 @ScriptScope
-class SupportSelectionNpLevelChecker @Inject constructor(private val supportPrefs: ISupportPreferences) {
+class SupportSelectionNpLevelChecker @Inject constructor(
+    private val supportPrefs: ISupportPreferences,
+    private val api: IFgoAutomataApi,
+) : IFgoAutomataApi by api {
     /**
      * NP level (1-5) of the servant shown in [bounds], or null when it could not be read.
-     *
-     * TODO: Match NP1-NP5 digit templates in the NP badge region of the support entry once
-     *  they are captured at 720p following docs/agents/coordinates.md. Until then this
-     *  returns null, so support selection behaves exactly as it did before the preference
-     *  existed.
+     * Uses OCR on the NP badge region at the top-left of the servant portrait.
+     * Returns null on any OCR failure — never throws.
      */
-    fun detectNpLevel(bounds: SupportBounds): Int? = null
+    fun detectNpLevel(bounds: SupportBounds): Int? {
+        if (supportPrefs.preferMinNpLevel <= 0) return null
+        return try {
+            // NP badge is at top-left of the servant portrait within the card region.
+            // Offset from card top-left: x+19, y+12, size 47×47 at 1440p.
+            val npBadgeRegion = bounds.region.copy(
+                x = bounds.region.x + 19,
+                y = bounds.region.y + 12,
+                width = 47,
+                height = 47,
+            )
+            val text = npBadgeRegion.detectText(upscale = true).trim()
+            // NP badge shows just the digit (1–5) or sometimes "NP1" etc.
+            text.filter { it.isDigit() }.lastOrNull()?.digitToIntOrNull()
+                ?.takeIf { it in 1..5 }
+        } catch (_: Exception) {
+            null
+        }
+    }
 
     /**
      * Whether the support entry in [bounds] stays selectable given the detected NP level and

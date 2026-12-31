@@ -231,6 +231,6 @@ class BattleScreenLocations @Inject constructor(
     val raidBannerRegion: Region = Region(-640, 0, 1280, 45).xFromCenter()
 
     // The close/OK button on the community end-of-raid reward screen.
-    // Estimated from standard FGO close button position — refine from a raid-completion screenshot.
-    val raidEndRewardCloseRegion: Region = Region(-150, 1300, 300, 100).xFromCenter()
+    // Uses the standard FGO OK button position, same as all other confirmation dialogs.
+    val raidEndRewardCloseRegion: Region = Region(321, 1125, 170, 100).xFromCenter()
 }

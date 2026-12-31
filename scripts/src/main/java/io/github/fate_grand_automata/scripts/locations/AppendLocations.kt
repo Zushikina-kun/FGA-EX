@@ -50,30 +50,31 @@ class AppendLocations @Inject constructor(scriptAreaTransforms: IScriptAreaTrans
 
     /**
      * OK button inside the unlock confirmation dialog (appears after tapping Unlock).
-     * Confirmation dialogs in FGA-EN typically centre-screen, OK button bottom-right.
-     * Estimated at 1440p centre-screen lower quadrant; refine from a confirmation screenshot.
+     * FGO uses the same standard confirmation dialog everywhere — matches
+     * SkillLocations.confirmationDialogRegion and ServantLevelLocations.finalConfirmRegion.
      */
-    val unlockOkButtonRegion: Region = Region(100, 1100, 300, 100).xFromCenter()
+    val unlockOkButtonRegion: Region = Region(321, 1125, 170, 100).xFromCenter()
 
     /**
      * Insufficient Servant Coins warning region.
-     * Warning text appears above the items panel (y≈490–540 image → 1440p y≈1163–1282).
+     * Same standard insufficient-items dialog as servant leveling.
+     * Reference: ServantLevelLocations.emptyEmberOrQPDialogRegion = Region(-113, 1086, 224, 76)
      */
-    val insufficientCoinsRegion: Region = Region(-600, 1160, 1200, 130).xFromCenter()
+    val insufficientCoinsRegion: Region = Region(-200, 1070, 400, 100).xFromCenter()
 
     /**
-     * Insufficient QP warning region (same vertical band as coins warning).
+     * Insufficient QP warning region.
      */
-    val insufficientQpRegion: Region = Region(-600, 1160, 1200, 130).xFromCenter()
+    val insufficientQpRegion: Region = Region(-200, 1070, 400, 100).xFromCenter()
 
     /**
      * Insufficient materials warning region.
      */
-    val insufficientMaterialsRegion: Region = Region(-600, 1160, 1200, 130).xFromCenter()
+    val insufficientMaterialsRegion: Region = Region(-200, 1070, 400, 100).xFromCenter()
 
     /**
      * OK button for the level-up confirmation dialog after tapping Enhance.
-     * Shares the same layout as skill-upgrade confirmation; estimated centre-screen.
+     * FGO uses the same standard confirmation dialog everywhere.
      */
-    val confirmationDialogRegion: Region = Region(100, 1100, 300, 100).xFromCenter()
+    val confirmationDialogRegion: Region = Region(321, 1125, 170, 100).xFromCenter()
 }

@@ -3,6 +3,7 @@ package io.github.fate_grand_automata.scripts
 import assertk.assertThat
 import assertk.assertions.isEqualTo
 import assertk.assertions.isNull
+import io.github.fate_grand_automata.scripts.IFgoAutomataApi
 import io.github.fate_grand_automata.scripts.enums.BondCEEffectEnum
 import io.github.fate_grand_automata.scripts.enums.SupportClass
 import io.github.fate_grand_automata.scripts.enums.SupportSelectionModeEnum
@@ -11,6 +12,7 @@ import io.github.fate_grand_automata.scripts.prefs.ISupportPreferences
 import io.github.fate_grand_automata.scripts.supportSelection.SupportBounds
 import io.github.fate_grand_automata.scripts.supportSelection.SupportSelectionNpLevelChecker
 import io.github.lib_automata.Region
+import io.mockk.mockk
 import kotlin.test.Test
 
 class SupportNpLevelSelectionTest {
@@ -41,10 +43,11 @@ class SupportNpLevelSelectionTest {
 
     @Test
     fun `null detected np level leaves selection unchanged`() {
-        // Detection is stubbed to null, so every entry still passes the check,
-        // whatever the preferMinNpLevel preference is set to.
+        // OCR throws in pure-JVM test context (no real screen), so detectNpLevel returns null.
+        // Every entry still passes the check regardless of preferMinNpLevel.
+        val mockApi = mockk<IFgoAutomataApi>(relaxed = true)
         (0..5).forEach { min ->
-            val checker = SupportSelectionNpLevelChecker(supportPrefs(min))
+            val checker = SupportSelectionNpLevelChecker(supportPrefs(min), mockApi)
 
             assertThat(checker.detectNpLevel(bounds)).isNull()
             assertThat(checker.check(bounds)).isEqualTo(true)
