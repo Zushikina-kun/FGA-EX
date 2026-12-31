@@ -43,9 +43,10 @@ class AppendLocations @Inject constructor(scriptAreaTransforms: IScriptAreaTrans
 
     /**
      * The "Unlock" button at bottom-right of the Append Skill screen.
-     * Measured from screenshot: Unlock pill at x≈1000, y≈555 (image) → 1440p ≈ x offset +1098, y≈1317.
+     * Measured from screenshot (slot 5 selected): Unlock pill center x≈1004, y≈557 (image).
+     * 1440p xFromRight: (1079-1004)×2.374 ≈ 178px from right edge, y≈1322.
      */
-    val unlockButtonRegion: Region = Region(850, 1270, 300, 100).xFromRight()
+    val unlockButtonRegion: Region = Region(-230, 1280, 200, 90).xFromRight()
 
     /**
      * OK button inside the unlock confirmation dialog (appears after tapping Unlock).

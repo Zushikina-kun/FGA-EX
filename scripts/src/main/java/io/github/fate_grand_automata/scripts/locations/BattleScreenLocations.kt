@@ -218,20 +218,19 @@ class BattleScreenLocations @Inject constructor(
     // TODO: verify coordinates against real device screenshot
     val enemyClassRegionC = Region(605, 50, 60, 60).xFromCenter()
 
-    // Raid mode regions — measured from a 16:9 raid battle screenshot (1079×607 image).
+    // Raid mode regions — measured from two 16:9 raid battle screenshots (1079×607 image).
     // Scale: image_px × (1280/1079) × 2 ≈ image_px × 2.374 for 1440p storage.
 
-    // The raid shared HP bar ("Remaining: 20,076,437") sits immediately below the enemy HP bar.
-    // In the raid screenshot: x≈310–775, y≈22–36 (image) → 1440p: wide centre strip, y≈52–86.
-    // This region is absent on normal (non-raid) quests, making it the reliable raid indicator.
-    val raidHpBarRegion: Region = Region(-570, 52, 1140, 34).xFromCenter()
+    // The raid shared HP / "Strikes Remaining" counter sits immediately below the enemy HP bar.
+    // Screenshot 1 (King Santa Neco-Arc): "Remaining: 20,076,437" at y≈22-35 → 1440p y≈52-83
+    // Screenshot 2 (Neco 108): "19,297,442 Strikes Remaining" at y≈19-33 → 1440p y≈45-78
+    // Using the union: y=45, height=40 covers both. Spans full width of content area.
+    val raidHpBarRegion: Region = Region(-570, 45, 1140, 40).xFromCenter()
 
     // Optional event raid banner area above the HP bars (not all raids have this).
-    // Conservative wide region at the very top of the game area.
-    val raidBannerRegion: Region = Region(-640, 0, 1280, 52).xFromCenter()
+    val raidBannerRegion: Region = Region(-640, 0, 1280, 45).xFromCenter()
 
     // The close/OK button on the community end-of-raid reward screen.
-    // Reward screens in FGA-EN typically place the close button at bottom-centre.
-    // Estimated — refine from a real raid-completion screenshot.
+    // Estimated from standard FGO close button position — refine from a raid-completion screenshot.
     val raidEndRewardCloseRegion: Region = Region(-150, 1300, 300, 100).xFromCenter()
 }
