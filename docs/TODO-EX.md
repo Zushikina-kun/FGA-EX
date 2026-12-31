@@ -67,7 +67,10 @@ resolved.
 - ✅ **DONE** — **AutoGrail** — `AutoGrail` entrypoint with grail loop + OCR level cap reading, GrailLocations (placeholder coords), GrailPrefsCore, GrailLevelTable, mandatory confirmation dialog, rarity selector, target level picker, GrailLauncher, GrailExit (v3094-ex.9.4).
 - ✅ **DONE** — **Raid improvements** — RaidDetector module (template match, false on any exception), raid flag stored in BattleState, AI prompt injection in EX-on branch, raidModeMaxSpeed pacing, end-of-raid handler, autoDetectRaidMode + raidModeMaxSpeed prefs + UI toggles (v3094-ex.9.4).
 
-## Bug fixes landed in v3094-ex.9.6
+## Bug fixes landed in v3094-ex.9.7
+
+- ✅ **DONE** — **Preset-first AI-assist rearchitecture** — When EX is on and `useAiAssistMode = true` (default), the preset (`autoSkill.execute`) now always runs first as the law. After the preset, `runAiGapFill()` computes uncovered skills (available tokens not cast by the preset) and passes them to `planTurn()` with preset context injected into the prompt. The AI may only ADD skills and NPs; it cannot remove or reorder what the preset chose. `mergeNpUsage()` unions preset + AI NPs; `cardsBeforeNP` always comes from the preset. The old "AI owns the whole turn" path remains accessible when `useAiAssistMode = false`.
+
 
 - ✅ **DONE** — **AI battle memory Layer 1 (last-turn)** — compact turn summary (NPs, skills, HP, cards) built after each EX-on turn and injected into the next turn's AI prompt as `previousTurnSummary`. Capped at 200 chars; silently skipped on failure.
 - ✅ **DONE** — **AI battle memory Layer 2 (wave history)** — completed-wave summaries accumulated in `waveHistory`; last 3 injected into the user prompt. Combined 500-char budget with layers 1 + 3; layer 3 shed first if over budget.

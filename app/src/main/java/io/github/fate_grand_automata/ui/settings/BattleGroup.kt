@@ -231,6 +231,19 @@ fun SettingsEntries.battleGroup(vm: SettingsViewModel) {
     }
 
     item {
+        val useExFeatures by prefs.useExFeatures.remember()
+
+        // AI Assist Mode: preset runs first; AI fills gaps. Only meaningful when EX is on.
+        AnimatedVisibility(useExFeatures) {
+            prefs.useAiAssistMode.SwitchPreference(
+                title = stringResource(R.string.p_ai_assist_mode),
+                summary = stringResource(R.string.p_ai_assist_mode_summary),
+                icon = icon(Icons.Default.TouchApp),
+            )
+        }
+    }
+
+    item {
         val openRouterKey by prefs.llmOpenRouterKey.remember()
         val geminiKey by prefs.llmGeminiKey.remember()
         val groqKey by prefs.llmGroqKey.remember()

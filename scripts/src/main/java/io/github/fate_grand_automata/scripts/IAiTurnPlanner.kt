@@ -48,5 +48,9 @@ interface IAiTurnPlanner {
         waveHistory: List<String> = emptyList(),
         /** Layer 3: cross-run session performance summary from BattleHistoryManager, or null. */
         sessionContext: String? = null,
+        /** Skills the preset cast this turn — AI must not re-cast these (they are on cooldown). */
+        presetSkillsUsed: Set<String> = emptySet(),
+        /** Available skill tokens not cast by the preset this turn — AI may cast any of these. */
+        uncoveredSkills: List<Char> = emptyList(),
     ): AutoSkillCommand?
 }

@@ -361,7 +361,7 @@ class Battle @Inject constructor(
         }
         // ── END UPSTREAM PATH ─────────────────────────────────────────────────────────────
 
-        // ── EX FEATURES ON: AI owns the whole turn, preset is not consulted ──────────────
+        // ── EX FEATURES ON ───────────────────────────────────────────────────────────────
         // The whole EX-on turn body runs under the same recover-and-continue net as the
         // EX-off path: any unexpected exception is logged and the turn is abandoned for the
         // main loop to recover from, instead of surfacing a blocking BattleExit dialog that
@@ -381,8 +381,6 @@ class Battle @Inject constructor(
                     battleConfig.enrichNpDescription(fieldSlot.name, servantTracker.getNpCardType(teamSlot).name)
             }
             val npTypes = servantNpTypes
-            val cooldownTurn = skillCooldownTracker.currentTurn
-            val availableTokens = skillCooldownTracker.availableTokens()
 
             // Read NP gauges BEFORE the planner and BEFORE clickAttack() — the gauge bars render
             // on the battle screen next to the servant portraits, not on the card selection
@@ -431,85 +429,125 @@ class Battle @Inject constructor(
                 null
             }
 
-            val npUsage: NPUsage = if (aiTurnPlannerHolder.planner != null) {
-                val deployedMap = servantTracker.deployed.entries
-                    .associate { (slot, teamSlot) -> slot.name to teamSlot.name }
-                val maxWaves = battleConfig.maxWaves
-                val isFinalWave = state.stage >= maxWaves - 1
-                val raidHint: String? = if (raidDetector.isRaidMode) {
-                    "RAID MODE: This enemy has very high HP shared across all players. " +
-                        "Use ALL Noble Phantasms and Buster face cards every turn without exception. " +
-                        "Do not conserve batteries or cooldowns. " +
-                        "Target enemy priority: largest remaining HP. " +
-                        "Apply buffs to the main DPS servant first."
-                } else {
+            // Layer 3: read session summary once on first turn of a run.
+            if (currentSessionSummary == null && state.turn == 0 && state.stage == 0) {
+                currentSessionSummary = try {
+                    sessionContext.sessionSummary
+                } catch (e: Exception) {
                     null
                 }
+            }
 
-                // Layer 3: read session summary once on first turn of a run.
-                if (currentSessionSummary == null && state.turn == 0 && state.stage == 0) {
-                    currentSessionSummary = try {
-                        sessionContext.sessionSummary
-                    } catch (e: Exception) {
-                        null
-                    }
-                }
+            // Layer 1: reset turn summary when wave changes.
+            if (state.stage != lastSummaryWave) {
+                lastTurnSummary = null
+            }
 
-                // Layer 1: reset turn summary when wave changes.
-                if (state.stage != lastSummaryWave) {
-                    lastTurnSummary = null
-                }
+            val finalNpUsage: NPUsage
 
-                val plannedCommand = try {
-                    aiTurnPlannerHolder.planner.planTurn(
-                        stage = state.stage,
-                        turn = state.turn,
-                        deployedServants = deployedMap,
-                        npCardTypes = npTypes,
-                        isFinalWave = isFinalWave,
-                        waveCount = maxWaves,
-                        availableSkills = availableTokens,
-                        npGauges = npGauges,
-                        mainDpsSlot = mainDpsSlot,
-                        enemyHpFills = enemyHpFills,
-                        enemyClasses = enemyClasses,
-                        raidHint = raidHint,
-                        previousTurnSummary = lastTurnSummary,
-                        waveHistory = waveHistory.takeLast(3),
-                        sessionContext = currentSessionSummary,
-                    )
+            if (prefs.useAiAssistMode) {
+                // ── AI-ASSIST MODE: preset runs first as the law, AI gap-fills ────────────
+                // Step 1: run preset (identical to EX-off path; never skipped)
+                val presetNpUsage = try {
+                    autoSkill.execute(state.stage, state.turn)
                 } catch (e: Exception) {
                     if (e is ScriptAbortException || e is AutoBattle.BattleExitException) throw e
-                    null
+                    messages.log(
+                        ScriptLog.AutoRecovered(
+                            "Preset failed on stage ${state.stage} turn ${state.turn}: ${e.message}",
+                        ),
+                    )
+                    NPUsage.none
                 }
+                val presetSkillsUsedSet: Set<String> =
+                    skillCooldownTracker.skillsUsedThisTurn().map { it.toString() }.toSet()
 
-                if (plannedCommand != null) {
-                    lastPlannedCommand = "planned"
-                    aiPlannerNullStreak = 0
-                    try {
-                        autoSkill.executeCommand(
-                            plannedCommand.withoutOnCooldownSkills(),
-                            0,
-                            0,
-                            cooldownTurn = cooldownTurn,
+                // Step 2: AI gap-fill (preset is law — AI can only ADD)
+                val aiAdditions: NPUsage = runAiGapFill(
+                    presetNpUsage = presetNpUsage,
+                    presetSkillsUsed = presetSkillsUsedSet,
+                    npTypes = npTypes,
+                    npGauges = npGauges,
+                    enemyHpFills = enemyHpFills,
+                    enemyClasses = enemyClasses,
+                    mainDpsSlot = mainDpsSlot,
+                )
+                lastPlannedCommand =
+                    if (aiAdditions.nps.isNotEmpty() || presetSkillsUsedSet.isNotEmpty()) "assist" else null
+
+                // Step 3: merge — preset NPs + AI NP additions; preset cardsBeforeNP always wins
+                finalNpUsage = mergeNpUsage(presetNpUsage, aiAdditions)
+            } else {
+                // ── LEGACY EX-ON: AI owns the whole turn ─────────────────────────────────
+                val cooldownTurn = skillCooldownTracker.currentTurn
+                val availableTokens = skillCooldownTracker.availableTokens()
+
+                val legacyNpUsage: NPUsage = if (aiTurnPlannerHolder.planner != null) {
+                    val deployedMap = servantTracker.deployed.entries
+                        .associate { (slot, teamSlot) -> slot.name to teamSlot.name }
+                    val maxWaves = battleConfig.maxWaves
+                    val isFinalWave = state.stage >= maxWaves - 1
+                    val raidHint: String? = if (raidDetector.isRaidMode) {
+                        "RAID MODE: This enemy has very high HP shared across all players. " +
+                            "Use ALL Noble Phantasms and Buster face cards every turn without exception. " +
+                            "Do not conserve batteries or cooldowns. " +
+                            "Target enemy priority: largest remaining HP. " +
+                            "Apply buffs to the main DPS servant first."
+                    } else {
+                        null
+                    }
+
+                    val plannedCommand = try {
+                        aiTurnPlannerHolder.planner.planTurn(
+                            stage = state.stage,
+                            turn = state.turn,
+                            deployedServants = deployedMap,
+                            npCardTypes = npTypes,
+                            isFinalWave = isFinalWave,
+                            waveCount = maxWaves,
+                            availableSkills = availableTokens,
+                            npGauges = npGauges,
+                            mainDpsSlot = mainDpsSlot,
+                            enemyHpFills = enemyHpFills,
+                            enemyClasses = enemyClasses,
+                            raidHint = raidHint,
+                            previousTurnSummary = lastTurnSummary,
+                            waveHistory = waveHistory.takeLast(3),
+                            sessionContext = currentSessionSummary,
                         )
                     } catch (e: Exception) {
                         if (e is ScriptAbortException || e is AutoBattle.BattleExitException) throw e
+                        null
+                    }
+
+                    if (plannedCommand != null) {
+                        lastPlannedCommand = "planned"
+                        aiPlannerNullStreak = 0
+                        try {
+                            autoSkill.executeCommand(
+                                plannedCommand.withoutOnCooldownSkills(),
+                                0,
+                                0,
+                                cooldownTurn = cooldownTurn,
+                            )
+                        } catch (e: Exception) {
+                            if (e is ScriptAbortException || e is AutoBattle.BattleExitException) throw e
+                            NPUsage.none
+                        }
+                    } else {
+                        aiPlannerNullStreak++
+                        if (aiPlannerNullStreak >= AI_PLANNER_NULL_NOTIFY_THRESHOLD &&
+                            (aiPlannerNullStreak - AI_PLANNER_NULL_NOTIFY_THRESHOLD) % AI_PLANNER_NULL_NOTIFY_REPEAT ==
+                            0
+                        ) {
+                            messages.notify(ScriptNotify.AiPlannerUnavailable(aiPlannerNullStreak))
+                        }
                         NPUsage.none
                     }
                 } else {
-                    // AI returned nothing this turn — run skill-less, don't fall back to preset.
-                    aiPlannerNullStreak++
-                    if (aiPlannerNullStreak >= AI_PLANNER_NULL_NOTIFY_THRESHOLD &&
-                        (aiPlannerNullStreak - AI_PLANNER_NULL_NOTIFY_THRESHOLD) % AI_PLANNER_NULL_NOTIFY_REPEAT == 0
-                    ) {
-                        messages.notify(ScriptNotify.AiPlannerUnavailable(aiPlannerNullStreak))
-                    }
                     NPUsage.none
                 }
-            } else {
-                // No AI planner configured — run skill-less every turn.
-                NPUsage.none
+                finalNpUsage = legacyNpUsage
             }
 
             skillSpam.spamSkills()
@@ -520,11 +558,11 @@ class Battle @Inject constructor(
             debugCapture.captureBattleScreen()
 
             val cards = clickAttack()
-                .takeUnless { shouldShuffle(it, npUsage) }
+                .takeUnless { shouldShuffle(it, finalNpUsage) }
                 ?: shuffleCards()
             val skillsThisTurnEx = skillCooldownTracker.skillsUsedThisTurn().map { it.toString() }
             debugCapture.captureTurn(
-                npUsage = npUsage,
+                npUsage = finalNpUsage,
                 cards = cards,
                 deployedServants = servantTracker.deployed.entries
                     .associate { (slot, teamSlot) -> slot.name to teamSlot.name },
@@ -545,11 +583,11 @@ class Battle @Inject constructor(
                 aiPlannerOutput = lastPlannedCommand,
                 mainDpsSlot = mainDpsSlot?.name,
             )
-            card.clickCommandCards(cards, npUsage, enemyHpFills)
+            card.clickCommandCards(cards, finalNpUsage, enemyHpFills)
 
             // Collect a TurnRecord for passive learning.
             try {
-                val npsFired: List<String> = npUsage.nps.map { it.toString() }
+                val npsFired: List<String> = finalNpUsage.nps.map { it.toString() }
                 val cardsChosen: List<String> = cards.map { it.card.toString() }
                 val cardAffinities: List<String> = cards.map { it.affinity.name }
                 val skillsUsedThisTurn: List<String> = skillCooldownTracker.skillsUsedThisTurn().map { it.toString() }
@@ -593,6 +631,107 @@ class Battle @Inject constructor(
         }
 
         0.5.seconds.wait()
+    }
+
+    /**
+     * EX-on AI-assist gap-fill. Runs AFTER the preset; preset is law.
+     * Computes uncovered skills (available tokens not already cast by the preset),
+     * calls planTurn() with preset context injected, executes any returned skills
+     * that are still uncovered, and returns the AI's NP additions.
+     * Any exception is caught — the preset result always stands.
+     */
+    private fun runAiGapFill(
+        presetNpUsage: NPUsage,
+        presetSkillsUsed: Set<String>,
+        npTypes: Map<String, String>,
+        npGauges: Map<String, Int?>,
+        enemyHpFills: Map<FieldSlot, Int?>,
+        enemyClasses: Map<FieldSlot, EnemyClass?>,
+        mainDpsSlot: FieldSlot?,
+    ): NPUsage {
+        return try {
+            val planner = aiTurnPlannerHolder.planner ?: return NPUsage.none
+
+            val cooldownTurn = skillCooldownTracker.currentTurn
+            val availableNow: List<Char> = skillCooldownTracker.availableTokens()
+            val uncovered: List<Char> = availableNow.filter { tok ->
+                tok.toString() !in presetSkillsUsed
+            }
+
+            val deployedMap = servantTracker.deployed.entries
+                .associate { (slot, teamSlot) -> slot.name to teamSlot.name }
+            val maxWaves = battleConfig.maxWaves
+            val isFinalWave = state.stage >= maxWaves - 1
+            val raidHint: String? = if (raidDetector.isRaidMode) {
+                "RAID MODE: Use ALL Noble Phantasms and Buster face cards every turn. Apply buffs to the main DPS servant first."
+            } else {
+                null
+            }
+
+            val plannedCommand = planner.planTurn(
+                stage = state.stage,
+                turn = state.turn,
+                deployedServants = deployedMap,
+                npCardTypes = npTypes,
+                isFinalWave = isFinalWave,
+                waveCount = maxWaves,
+                availableSkills = availableNow,
+                npGauges = npGauges,
+                mainDpsSlot = mainDpsSlot,
+                enemyHpFills = enemyHpFills,
+                enemyClasses = enemyClasses,
+                raidHint = raidHint,
+                previousTurnSummary = lastTurnSummary,
+                waveHistory = waveHistory.takeLast(3),
+                sessionContext = currentSessionSummary,
+                presetSkillsUsed = presetSkillsUsed,
+                uncoveredSkills = uncovered,
+            ) ?: return NPUsage.none
+
+            // Filter the AI command: only execute skills that are uncovered (not cast by preset)
+            // and still available on the cooldown tracker.
+            val filteredCommand = run {
+                val actions = plannedCommand.withoutOnCooldownSkills()[0, 0]
+                val aiOnly = actions.filterNot { action ->
+                    when (action) {
+                        is AutoSkillAction.ServantSkill ->
+                            action.skill.autoSkillCode.toString() in presetSkillsUsed
+
+                        is AutoSkillAction.MasterSkill ->
+                            action.skill.autoSkillCode.toString() in presetSkillsUsed
+
+                        else -> false
+                    }
+                }
+                if (aiOnly.size == actions.size) {
+                    plannedCommand.withoutOnCooldownSkills()
+                } else {
+                    AutoSkillCommand.of(listOf(listOf(aiOnly)))
+                }
+            }
+
+            // Execute AI-only skills
+            try {
+                autoSkill.executeCommand(filteredCommand, 0, 0, cooldownTurn = cooldownTurn)
+            } catch (e: Exception) {
+                if (e is ScriptAbortException || e is AutoBattle.BattleExitException) throw e
+                NPUsage.none
+            }
+        } catch (e: Exception) {
+            if (e is ScriptAbortException || e is AutoBattle.BattleExitException) throw e
+            // AI gap-fill failed — preset result stands, no extra NPs
+            NPUsage.none
+        }
+    }
+
+    /**
+     * Merges preset and AI NP usages. AI can ADD NPs but cannot change cardsBeforeNP.
+     * Never produces duplicates. Preset's cardsBeforeNP always wins.
+     */
+    private fun mergeNpUsage(preset: NPUsage, aiAdditions: NPUsage): NPUsage {
+        if (aiAdditions.nps.isEmpty()) return preset
+        val merged = (preset.nps + aiAdditions.nps).toSet()
+        return NPUsage(nps = merged, cardsBeforeNP = preset.cardsBeforeNP)
     }
 
     /**

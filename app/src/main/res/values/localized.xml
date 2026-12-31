@@ -872,6 +872,10 @@ If your FGO version isn't recognized or runs inside an app cloner, select your s
     <string name="ai_planner_unavailable">AI Auto Mode: the AI planner failed for %d turns in a row, so the configured AutoSkill script is being used instead. Check your LLM keys.</string>
     <string name="spam_v2_planner_unavailable">Spam V2: AI planner unavailable after %d failures — skipping skills for this turn.</string>
 
+    <!-- AI Assist Mode -->
+    <string name="p_ai_assist_mode">AI Assist Mode</string>
+    <string name="p_ai_assist_mode_summary">Preset runs first as the law; AI fills gaps and optimises — never overrides the preset</string>
+
     <!-- Spam V2 -->
     <string name="use_spam_v2">Spam V2</string>
     <string name="use_spam_v2_summary">When enabled, AI decides skills for turns not covered by your command script.</string>

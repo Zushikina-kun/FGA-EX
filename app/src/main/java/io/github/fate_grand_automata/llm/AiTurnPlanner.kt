@@ -27,6 +27,8 @@ class AiTurnPlanner(
         previousTurnSummary: String?,
         waveHistory: List<String>,
         sessionContext: String?,
+        presetSkillsUsed: Set<String>,
+        uncoveredSkills: List<Char>,
     ): AutoSkillCommand? = try {
         // Build layer strings and enforce combined 500-char cap (layer 3 lowest priority).
         val layer3 = sessionContext?.takeIf { it.isNotBlank() }
@@ -89,7 +91,12 @@ class AiTurnPlanner(
             appendLine(knowledgeBase.adaptiveRecoveryContext)
             appendLine()
             appendLine("=== FULL AUTO MODE INSTRUCTIONS ===")
-            appendLine("You are running in FULL AUTO MODE. No pre-written script exists.")
+            if (presetSkillsUsed.isNotEmpty() || uncoveredSkills.isNotEmpty()) {
+                appendLine("You are running in AI ASSIST MODE. A preset script ran first this turn.")
+                appendLine("Your role: fill gaps and optimise. Do NOT re-cast skills the preset already used.")
+            } else {
+                appendLine("You are running in FULL AUTO MODE. No pre-written script exists.")
+            }
             appendLine("Each turn you decide which skills to use based on wave position and deployed servants.")
             appendLine(
                 "Wave strategy: early waves = build NP gauge (prefer using battery skills efficiently); final wave = use ALL available batteries and fire all NPs.",
@@ -144,8 +151,9 @@ class AiTurnPlanner(
                 }
                 appendLine("NP gauge: $gaugeStr. Servants at 100% can fire their NP this turn.")
             }
+            val skillTokensForPrompt = if (uncoveredSkills.isNotEmpty()) uncoveredSkills else availableSkills
             appendLine(
-                "Available skill tokens this turn: $availableSkills. " +
+                "Available skill tokens this turn: $skillTokensForPrompt. " +
                     "Skill letters outside this list are on cooldown; " +
                     "NP tokens (4/5/6) and the command spell (o) are always usable. Only use tokens from this list.",
             )
@@ -169,7 +177,28 @@ class AiTurnPlanner(
                 )
             }
 
-            appendLine("Decide which skills to use this turn for maximum farming efficiency.")
+            if (presetSkillsUsed.isNotEmpty()) {
+                appendLine(
+                    "Preset already cast this turn: ${presetSkillsUsed.sorted().joinToString(", ")}. " +
+                        "These are on cooldown — do not include them.",
+                )
+                if (uncoveredSkills.isNotEmpty()) {
+                    appendLine(
+                        "Uncovered available skills: ${uncoveredSkills.sorted().joinToString(", ")}. " +
+                            "You may cast any of these if beneficial.",
+                    )
+                } else {
+                    appendLine("No uncovered skills remain this turn.")
+                }
+            } else if (uncoveredSkills.isNotEmpty()) {
+                appendLine(
+                    "No preset moves for this turn. All available skills: ${uncoveredSkills.sorted().joinToString(
+                        ", ",
+                    )}. Use as beneficial.",
+                )
+            } else {
+                appendLine("Decide which skills to use this turn for maximum farming efficiency.")
+            }
 
             // P1-D: Wave-difficulty hint (replaces the simpler wave hint from earlier versions).
             if (isFinalWave) {

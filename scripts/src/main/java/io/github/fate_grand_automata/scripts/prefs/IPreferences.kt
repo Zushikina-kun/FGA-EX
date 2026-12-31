@@ -109,6 +109,8 @@ interface IPreferences {
 
     val useAiAutoMode: Boolean
 
+    val useAiAssistMode: Boolean
+
     val useSpamV2: Boolean
 
     /**

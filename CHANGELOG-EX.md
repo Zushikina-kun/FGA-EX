@@ -1,5 +1,16 @@
 # FGA-EX Changelog
 
+## v3094-ex.9.7
+
+### Preset-first, AI-assist rearchitecture
+- When `useExFeatures = true` and `useAiAssistMode = true` (default): the preset (`autoSkill.execute`) always runs first as the law. After the preset, an AI gap-fill phase (`runAiGapFill`) computes uncovered skills (available tokens not cast by the preset) and passes them to `planTurn()` with explicit preset context in the prompt. The AI may only ADD skills and NPs; it cannot remove or reorder what the preset chose.
+- `mergeNpUsage`: union of preset + AI NPs; `cardsBeforeNP` always taken from the preset.
+- `runAiGapFill` is fully exception-guarded — if the AI fails, the preset result stands.
+- New `useAiAssistMode` pref (default true): when false, the legacy EX-on "AI owns the whole turn" path is used (backward compat).
+- `IAiTurnPlanner.planTurn()` gains `presetSkillsUsed: Set<String>` and `uncoveredSkills: List<Char>` with safe defaults; all existing callers unchanged.
+- `AiTurnPlanner`: prompt updated to surface preset context, switch mode label, and narrow available tokens to uncovered ones in assist mode.
+- EX-off path: ZERO change.
+
 ## v3094-ex.9.6
 
 ### Layer 1 — Last-turn memory
