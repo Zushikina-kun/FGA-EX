@@ -285,11 +285,20 @@ class Battle @Inject constructor(
             val cards = clickAttack()
                 .takeUnless { shouldShuffle(it, npUsageFinal) }
                 ?: shuffleCards()
+            val skillsThisTurn = skillCooldownTracker.skillsUsedThisTurn().map { it.toString() }
             debugCapture.captureTurn(
                 npUsage = npUsageFinal,
                 cards = cards,
                 deployedServants = servantTracker.deployed.entries
                     .associate { (slot, teamSlot) -> slot.name to teamSlot.name },
+                fallbackActive = fallbackActive,
+                isRaidMode = raidDetector.isRaidMode,
+                skillsUsedThisTurn = skillsThisTurn,
+                waveCount = battleConfig.maxWaves,
+                runNumber = state.runs,
+                configName = battleConfig.name,
+                useExFeatures = false,
+                useServantPriority = battleConfig.useServantPriority.isNotEmpty(),
             )
             card.clickCommandCards(cards, npUsageFinal, forceDpsPriority = fallbackActive)
             // Collect a TurnRecord — same try/catch as EX-on; cannot break a run.
@@ -330,6 +339,8 @@ class Battle @Inject constructor(
                 messages.notify(ScriptNotify.ExFeaturesNoLlmKey)
                 exNoKeyWarningFired = true
             }
+
+            var lastPlannedCommand: String? = null // hoisted for debug capture
 
             val servantNpTypes = servantTracker.deployed.entries.associate { (fieldSlot, teamSlot) ->
                 fieldSlot.name to
@@ -421,6 +432,7 @@ class Battle @Inject constructor(
                 }
 
                 if (plannedCommand != null) {
+                    lastPlannedCommand = "planned"
                     aiPlannerNullStreak = 0
                     try {
                         autoSkill.executeCommand(
@@ -458,11 +470,28 @@ class Battle @Inject constructor(
             val cards = clickAttack()
                 .takeUnless { shouldShuffle(it, npUsage) }
                 ?: shuffleCards()
+            val skillsThisTurnEx = skillCooldownTracker.skillsUsedThisTurn().map { it.toString() }
             debugCapture.captureTurn(
                 npUsage = npUsage,
                 cards = cards,
                 deployedServants = servantTracker.deployed.entries
                     .associate { (slot, teamSlot) -> slot.name to teamSlot.name },
+                enemyHpFills = enemyHpFills.entries.associate { (k, v) -> k.name to v },
+                enemyClasses = enemyClasses.entries
+                    .filter { it.value != null }
+                    .associate { (k, v) -> k.name to v!!.name },
+                chosenTarget = state.chosenTarget?.let { it::class.simpleName },
+                isRaidMode = raidDetector.isRaidMode,
+                fallbackActive = false,
+                skillsUsedThisTurn = skillsThisTurnEx,
+                npTypes = npTypes.entries.associate { (k, v) -> k to v },
+                waveCount = battleConfig.maxWaves,
+                runNumber = state.runs,
+                configName = battleConfig.name,
+                useExFeatures = true,
+                useServantPriority = battleConfig.useServantPriority.isNotEmpty(),
+                aiPlannerOutput = lastPlannedCommand,
+                mainDpsSlot = mainDpsSlot?.name,
             )
             card.clickCommandCards(cards, npUsage, enemyHpFills)
 
@@ -569,19 +598,27 @@ class Battle @Inject constructor(
             FieldSlot.C -> ServantTarget.C
         }
 
-        // Spam all servant skills toward the DPS target.
-        // maxFallbackSkillAttempts guards against any potential infinite loop.
+        // Spam all servant skills. Each servant's skills target their own slot by default
+        // (self-buffs, batteries, etc. land correctly). DPS servant skills also self-target
+        // which is correct — the DPS benefits from their own skills.
+        // This prevents support servants (Castoria, Merlin etc.) from misdirecting their
+        // self-buffs to the DPS slot.
         var fallbackSkillAttempts = 0
         val maxFallbackSkillAttempts = 20
         for (servantSlot in FieldSlot.list) {
+            // Each servant targets themselves — correct for self-buffs and batteries.
+            val selfTarget: ServantTarget = when (servantSlot) {
+                FieldSlot.A -> ServantTarget.A
+                FieldSlot.B -> ServantTarget.B
+                FieldSlot.C -> ServantTarget.C
+            }
             for (skill in servantSlot.skills()) {
                 if (fallbackSkillAttempts >= maxFallbackSkillAttempts) break
                 fallbackSkillAttempts++
                 try {
-                    caster.castServantSkill(skill, dpsTarget)
+                    caster.castServantSkill(skill, selfTarget)
                 } catch (e: Exception) {
                     if (e is ScriptAbortException || e is AutoBattle.BattleExitException) throw e
-                    // Skill cast failed (cooldown, not available, etc.) — log and continue.
                     messages.log(
                         ScriptLog.AutoRecovered(
                             "EX-off fallback: skill $skill cast failed: ${e.message}; skipping",

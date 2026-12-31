@@ -19,6 +19,15 @@ import kotlin.time.Duration.Companion.milliseconds
 
 class PreferencesImpl @Inject constructor(val prefs: PrefsCore, private val completedRunsHolder: CompletedRunsHolder) :
     IPreferences {
+
+    // Set by the app module after construction via setAppVersion() so the prefs module
+    // doesn't need a direct dependency on BuildConfig.
+    private var _appVersion: String = ""
+    override val appVersion: String get() = _appVersion
+    fun setAppVersion(version: String) {
+        _appVersion = version
+    }
+
     /**
      * Optional file-level storage adapter. When set (by the app module after the storage root
      * is ready) [battleConfigs] derives its list from the configs directory, [addBattleConfig]

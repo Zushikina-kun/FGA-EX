@@ -14,6 +14,9 @@ interface IPreferences {
     var selectedBattleConfig: IBattleConfig
     val storySkip: Boolean
     val withdrawEnabled: Boolean
+
+    /** App version string (e.g. "v3094-ex.9.5.5") — provided by PreferencesImpl from BuildConfig. */
+    val appVersion: String get() = ""
     val stopOnCEGet: Boolean
     val stopOnFirstClearRewards: Boolean
     val stopOnBondLevelUp: Boolean

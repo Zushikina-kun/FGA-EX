@@ -41,6 +41,11 @@ class MainScreenViewModel @Inject constructor(
         // Wire the config-storage adapter so PreferencesImpl uses JSON files for add/remove/list.
         (prefs as? PreferencesImpl)?.configStorage = battleConfigMigration
 
+        // Set the app version string so debug captures and logs can record it.
+        (prefs as? PreferencesImpl)?.setAppVersion(
+            "${io.github.fate_grand_automata.BuildConfig.VERSION_NAME} (${io.github.fate_grand_automata.BuildConfig.VERSION_CODE})",
+        )
+
         // init the perServerConfigs
         CoroutineScope(Dispatchers.IO).launch {
             GameServers.values.filterNot {

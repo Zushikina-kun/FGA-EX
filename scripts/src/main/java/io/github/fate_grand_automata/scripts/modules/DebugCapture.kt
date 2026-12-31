@@ -79,13 +79,31 @@ class DebugCapture @Inject constructor(
     }
 
     /**
-     * Saves this turn's debug capture: the pre-Attack screenshot plus a sidecar built from the
-     * gauge readings taken on that same screen, the turn's NP usage, the parsed cards and the
-     * deployed servants. Called after the cards are known but before they are clicked. Skips
-     * the turn when no pre-Attack screenshot is pending — there is no faithful fallback after
-     * the Attack tap has replaced the battle screen.
+     * Saves this turn's debug capture: the pre-Attack screenshot plus a comprehensive sidecar
+     * containing everything the script knew at decision time — gauges, cards, servants, enemy
+     * state, targeting, AI decisions, session context, and app version. Called after the cards
+     * are known but before they are clicked.
      */
-    fun captureTurn(npUsage: NPUsage, cards: List<ParsedCard>, deployedServants: Map<String, String>) {
+    fun captureTurn(
+        npUsage: NPUsage,
+        cards: List<ParsedCard>,
+        deployedServants: Map<String, String>,
+        // Extended fields — all optional/nullable so callers don't break when not provided
+        enemyHpFills: Map<String, Int?> = emptyMap(),
+        enemyClasses: Map<String, String> = emptyMap(),
+        chosenTarget: String? = null,
+        isRaidMode: Boolean = false,
+        fallbackActive: Boolean = false,
+        skillsUsedThisTurn: List<String> = emptyList(),
+        npTypes: Map<String, String> = emptyMap(),
+        waveCount: Int = 0,
+        runNumber: Int = 0,
+        configName: String = "",
+        useExFeatures: Boolean = false,
+        useServantPriority: Boolean = false,
+        aiPlannerOutput: String? = null,
+        mainDpsSlot: String? = null,
+    ) {
         if (!prefs.debugCapture) {
             return
         }
@@ -125,6 +143,20 @@ class DebugCapture @Inject constructor(
                         npUsage = npUsage,
                         cards = cards,
                         deployedServants = deployedServants,
+                        enemyHpFills = enemyHpFills,
+                        enemyClasses = enemyClasses,
+                        chosenTarget = chosenTarget,
+                        isRaidMode = isRaidMode,
+                        fallbackActive = fallbackActive,
+                        skillsUsedThisTurn = skillsUsedThisTurn,
+                        npTypes = npTypes,
+                        waveCount = waveCount,
+                        runNumber = runNumber,
+                        configName = configName,
+                        useExFeatures = useExFeatures,
+                        useServantPriority = useServantPriority,
+                        aiPlannerOutput = aiPlannerOutput,
+                        mainDpsSlot = mainDpsSlot,
                     ),
                 )
             }
@@ -163,13 +195,53 @@ class DebugCapture @Inject constructor(
         npUsage: NPUsage,
         cards: List<ParsedCard>,
         deployedServants: Map<String, String>,
+        enemyHpFills: Map<String, Int?> = emptyMap(),
+        enemyClasses: Map<String, String> = emptyMap(),
+        chosenTarget: String? = null,
+        isRaidMode: Boolean = false,
+        fallbackActive: Boolean = false,
+        skillsUsedThisTurn: List<String> = emptyList(),
+        npTypes: Map<String, String> = emptyMap(),
+        waveCount: Int = 0,
+        runNumber: Int = 0,
+        configName: String = "",
+        useExFeatures: Boolean = false,
+        useServantPriority: Boolean = false,
+        aiPlannerOutput: String? = null,
+        mainDpsSlot: String? = null,
     ): String = buildString {
         append("{\n")
+        // --- Session context ---
+        append("  \"appVersion\": ").append(jsonString(prefs.appVersion)).append(",\n")
+        append("  \"runNumber\": ").append(runNumber).append(",\n")
+        append("  \"configName\": ").append(jsonString(configName)).append(",\n")
+        append("  \"useExFeatures\": ").append(useExFeatures).append(",\n")
+        append("  \"useServantPriority\": ").append(useServantPriority).append(",\n")
+        // --- Turn identity ---
         append("  \"wave\": ").append(wave).append(",\n")
+        append("  \"waveCount\": ").append(waveCount).append(",\n")
         append("  \"turn\": ").append(turn).append(",\n")
         append("  \"timestamp\": ").append(timestamp).append(",\n")
+        // --- Screenshot / device info ---
         append("  \"screenshotWidth\": ").append(screenshotWidth).append(",\n")
         append("  \"screenshotHeight\": ").append(screenshotHeight).append(",\n")
+        // --- Servant state ---
+        append("  \"deployedServants\": {")
+        append(
+            deployedServants.entries.joinToString(", ") { (slot, teamSlot) ->
+                "${jsonString(slot)}: ${jsonString(teamSlot)}"
+            },
+        )
+        append("},\n")
+        append("  \"npTypes\": {")
+        append(
+            npTypes.entries.joinToString(", ") { (slot, type) ->
+                "${jsonString(slot)}: ${jsonString(type)}"
+            },
+        )
+        append("},\n")
+        append("  \"mainDpsSlot\": ").append(if (mainDpsSlot != null) jsonString(mainDpsSlot) else "null").append(",\n")
+        // --- NP gauges ---
         append("  \"npGauges\": {")
         append(
             npGauges.entries.joinToString(", ") { (slot, value) ->
@@ -177,25 +249,62 @@ class DebugCapture @Inject constructor(
             },
         )
         append("},\n")
+        // --- Enemy state ---
+        append("  \"enemyHpFills\": {")
+        append(
+            enemyHpFills.entries.joinToString(", ") { (slot, value) ->
+                "${jsonString(slot)}: ${value ?: "null"}"
+            },
+        )
+        append("},\n")
+        append("  \"enemyClasses\": {")
+        append(
+            enemyClasses.entries.joinToString(", ") { (slot, cls) ->
+                "${jsonString(slot)}: ${jsonString(cls)}"
+            },
+        )
+        append("},\n")
+        append("  \"chosenTarget\": ").append(
+            if (chosenTarget !=
+                null
+            ) {
+                jsonString(chosenTarget)
+            } else {
+                "null"
+            },
+        ).append(",\n")
+        // --- Battle flags ---
+        append("  \"isRaidMode\": ").append(isRaidMode).append(",\n")
+        append("  \"fallbackActive\": ").append(fallbackActive).append(",\n")
+        // --- NP usage ---
         append("  \"npUsage\": {\"nps\": [")
         append(npUsage.nps.joinToString(", ") { jsonString(it.toString()) })
         append("], \"cardsBeforeNP\": ").append(npUsage.cardsBeforeNP).append("},\n")
+        // --- Skills ---
+        append("  \"skillsUsedThisTurn\": [")
+        append(skillsUsedThisTurn.joinToString(", ") { jsonString(it) })
+        append("],\n")
+        // --- Face cards ---
         append("  \"cards\": [")
         append(
             cards.joinToString(", ") { card ->
                 "{\"card\": ${jsonString(card.card.toString())}, " +
                     "\"type\": ${jsonString(card.type.name)}, " +
-                    "\"affinity\": ${jsonString(card.affinity.name)}}"
+                    "\"affinity\": ${jsonString(card.affinity.name)}, " +
+                    "\"servant\": ${jsonString(card.servant.name)}}"
             },
         )
         append("],\n")
-        append("  \"deployedServants\": {")
-        append(
-            deployedServants.entries.joinToString(", ") { (slot, teamSlot) ->
-                "${jsonString(slot)}: ${jsonString(teamSlot)}"
+        // --- AI planner output (EX on only) ---
+        append("  \"aiPlannerOutput\": ").append(
+            if (aiPlannerOutput !=
+                null
+            ) {
+                jsonString(aiPlannerOutput)
+            } else {
+                "null"
             },
-        )
-        append("}\n")
+        ).append("\n")
         append("}\n")
     }
 
