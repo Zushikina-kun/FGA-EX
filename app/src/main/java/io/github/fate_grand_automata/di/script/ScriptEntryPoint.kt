@@ -2,6 +2,7 @@ package io.github.fate_grand_automata.di.script
 
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
+import io.github.fate_grand_automata.scripts.ISessionContext
 import io.github.fate_grand_automata.scripts.entrypoints.AutoBattle
 import io.github.fate_grand_automata.scripts.entrypoints.AutoCEBomb
 import io.github.fate_grand_automata.scripts.entrypoints.AutoDetect
@@ -49,4 +50,7 @@ interface ScriptEntryPoint {
 
     /** Exposed so [ScriptComponent]'s cached screenshot can be released when the run ends. */
     fun screenshotManager(): ScreenshotManager
+
+    /** Exposed so [ScriptComponent]'s [ISessionContext] background coroutine can be cancelled when the run ends. */
+    fun sessionContext(): ISessionContext
 }

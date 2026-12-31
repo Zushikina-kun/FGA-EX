@@ -557,6 +557,10 @@ class ScriptManager @Inject constructor(
         runResources = listOf(
             hiltEntryPoint.ocrService(),
             hiltEntryPoint.screenshotManager(),
+            // Cancel the SessionContextImpl background IO coroutine so its scope is not held
+            // past this run. Without this, the coroutine from run N could still be alive when
+            // run N+1 starts its own SessionContextImpl on a memory-pressured device.
+            hiltEntryPoint.sessionContext() as? AutoCloseable ?: AutoCloseable {},
             AutoCloseable(screenshotService::releaseBetweenRuns),
         )
 

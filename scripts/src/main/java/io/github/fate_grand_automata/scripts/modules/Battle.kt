@@ -752,9 +752,12 @@ class Battle @Inject constructor(
                 if (!skillCooldownTracker.isAvailable(skill.autoSkillCode, skillCooldownTracker.currentTurn)) {
                     continue
                 }
-                fallbackSkillAttempts++
                 try {
                     caster.castServantSkill(skill, dpsTarget)
+                    // Only count a successful cast against the attempt budget and record it in
+                    // the tracker. A throw before this line leaves the slot free for a future
+                    // attempt and does not burn one of the 20 slots unnecessarily.
+                    fallbackSkillAttempts++
                 } catch (e: Exception) {
                     if (e is ScriptAbortException || e is AutoBattle.BattleExitException) throw e
                     messages.log(

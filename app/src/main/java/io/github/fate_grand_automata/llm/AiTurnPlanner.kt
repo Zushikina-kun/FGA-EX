@@ -44,6 +44,11 @@ class AiTurnPlanner(
                 Triple(layer1, layer2, layer3)
             } else {
                 // Drop lowest-value layers first (3→2→1) until under budget.
+                // ASSUMPTION: layer 1 (previousTurnSummary) fits within 500 chars on its own.
+                // This is currently guaranteed by buildTurnSummary's 200-char truncation cap.
+                // If that cap is relaxed (e.g. to surface more card data), update this shedding
+                // logic too — otherwise a large layer 1 would cause layers 2 and 3 to be
+                // silently dropped even when the total is only marginally over budget.
                 var budget = 500
                 var l3: String? = null
                 var l2: String? = null
