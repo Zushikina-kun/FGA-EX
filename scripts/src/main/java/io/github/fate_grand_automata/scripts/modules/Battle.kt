@@ -9,12 +9,15 @@ import io.github.fate_grand_automata.scripts.entrypoints.AutoBattle
 import io.github.fate_grand_automata.scripts.enums.EnemyClass
 import io.github.fate_grand_automata.scripts.models.AutoSkillAction
 import io.github.fate_grand_automata.scripts.models.AutoSkillCommand
+import io.github.fate_grand_automata.scripts.models.CommandCard
 import io.github.fate_grand_automata.scripts.models.FieldSlot
 import io.github.fate_grand_automata.scripts.models.NPUsage
 import io.github.fate_grand_automata.scripts.models.ParsedCard
+import io.github.fate_grand_automata.scripts.models.ServantTarget
 import io.github.fate_grand_automata.scripts.models.Skill
 import io.github.fate_grand_automata.scripts.models.TurnRecord
 import io.github.fate_grand_automata.scripts.models.battle.BattleState
+import io.github.fate_grand_automata.scripts.models.skills
 import io.github.fate_grand_automata.scripts.prefs.IBattleConfig
 import io.github.fate_grand_automata.scripts.prefs.enrichNpDescription
 import io.github.lib_automata.ScriptAbortException
@@ -43,6 +46,13 @@ class Battle @Inject constructor(
     private val enemyClassDetector: EnemyClassDetector,
     private val debugCapture: DebugCapture,
     private val raidDetector: RaidDetector,
+    /**
+     * The preset AutoSkillCommand for the current run. Injected directly so the EX-off fallback
+     * can check whether any actions are configured without calling through the AutoSkill mock
+     * (which may be a strict mock in tests). Defaults to an empty command so test call sites
+     * that don't supply this argument continue to work.
+     */
+    private val presetSkillCommand: AutoSkillCommand = AutoSkillCommand.parse(""),
 ) : IFgoAutomataApi by api {
     /** Consecutive turns the AI Auto Mode planner returned null; reset on the first success. */
     private var aiPlannerNullStreak = 0
@@ -241,6 +251,24 @@ class Battle @Inject constructor(
                 )
                 NPUsage.none
             }
+
+            // EX-off fallback: activated when no configured moves exist for this stage/turn.
+            // Skills are spammed to the DPS target; NPs fired for gauges >= 90.
+            // This prevents a stall when the battle runs longer than the configured command list.
+            // hasConfigured uses presetSkillCommand (injected directly) to avoid calling through
+            // the AutoSkill mock in strict-mock test scenarios.
+            val npUsageFinal = if (npUsage == NPUsage.none) {
+                // Guard against negative stage/turn indices (stage starts at -1 before the first
+                // checkCurrentStage(), e.g. when stageTracker is a no-op mock in tests).
+                val safeStage = state.stage.coerceAtLeast(0)
+                val safeTurn = state.turn.coerceAtLeast(0)
+                val hasConfigured = overrideCommand?.get(safeStage, safeTurn)?.isNotEmpty() == true ||
+                    presetSkillCommand[safeStage, safeTurn].isNotEmpty()
+                if (!hasConfigured) runExOffFallback(npUsage) else npUsage
+            } else {
+                npUsage
+            }
+
             skillSpam.spamSkills()
 
             // Debug Capture: grab the battle screen while the NP gauge bars are still visible
@@ -249,18 +277,18 @@ class Battle @Inject constructor(
             debugCapture.captureBattleScreen()
 
             val cards = clickAttack()
-                .takeUnless { shouldShuffle(it, npUsage) }
+                .takeUnless { shouldShuffle(it, npUsageFinal) }
                 ?: shuffleCards()
             debugCapture.captureTurn(
-                npUsage = npUsage,
+                npUsage = npUsageFinal,
                 cards = cards,
                 deployedServants = servantTracker.deployed.entries
                     .associate { (slot, teamSlot) -> slot.name to teamSlot.name },
             )
-            card.clickCommandCards(cards, npUsage)
+            card.clickCommandCards(cards, npUsageFinal)
             // Collect a TurnRecord — same try/catch as EX-on; cannot break a run.
             try {
-                val npsFired: List<String> = npUsage.nps.map { it.toString() }
+                val npsFired: List<String> = npUsageFinal.nps.map { it.toString() }
                 val cardsChosen: List<String> = cards.map { it.card.toString() }
                 val cardAffinities: List<String> = cards.map { it.affinity.name }
                 val skillsUsedThisTurn: List<String> = skillCooldownTracker.skillsUsedThisTurn().map { it.toString() }
@@ -489,6 +517,98 @@ class Battle @Inject constructor(
             }
         }
         return if (filtered.size == actions.size) this else AutoSkillCommand.of(listOf(listOf(filtered)))
+    }
+
+    /**
+     * EX-off fallback for turns where no AutoSkill moves are configured.
+     * Spams all servant skills targeting the DPS (from servantPriority or FieldSlot.A as default).
+     * Fires NPs for any servant at >= 90% gauge. Guards against infinite loops with a cast counter.
+     * Never throws — all failures are caught and logged.
+     */
+    private fun runExOffFallback(currentNpUsage: NPUsage): NPUsage {
+        messages.log(
+            ScriptLog.AutoRecovered(
+                "EX-off fallback activated for stage ${state.stage} turn ${state.turn}: " +
+                    "no configured moves. Spamming skills to DPS; firing NPs at >= 90% gauge.",
+            ),
+        )
+
+        // Determine DPS target slot from servant priority, fall back to FieldSlot.A.
+        val dpsFieldSlot: FieldSlot = try {
+            val waveIdx = state.stage
+            val priorities = battleConfig.useServantPriority
+            val priorityEnabled = if (priorities.isEmpty()) {
+                false
+            } else {
+                priorities.getOrElse(waveIdx.coerceIn(0, priorities.lastIndex)) { false }
+            }
+            if (priorityEnabled) {
+                val topTeamSlot = battleConfig.servantPriority.atWave(waveIdx).firstOrNull()
+                if (topTeamSlot != null) {
+                    servantTracker.deployed.entries.firstOrNull { (_, team) -> team == topTeamSlot }?.key
+                        ?: FieldSlot.A
+                } else {
+                    FieldSlot.A
+                }
+            } else {
+                FieldSlot.A
+            }
+        } catch (e: Exception) {
+            FieldSlot.A
+        }
+
+        val dpsTarget: ServantTarget = when (dpsFieldSlot) {
+            FieldSlot.A -> ServantTarget.A
+            FieldSlot.B -> ServantTarget.B
+            FieldSlot.C -> ServantTarget.C
+        }
+
+        // Spam all servant skills toward the DPS target.
+        // maxFallbackSkillAttempts guards against any potential infinite loop.
+        var fallbackSkillAttempts = 0
+        val maxFallbackSkillAttempts = 20
+        for (servantSlot in FieldSlot.list) {
+            for (skill in servantSlot.skills()) {
+                if (fallbackSkillAttempts >= maxFallbackSkillAttempts) break
+                fallbackSkillAttempts++
+                try {
+                    caster.castServantSkill(skill, dpsTarget)
+                } catch (e: Exception) {
+                    if (e is ScriptAbortException || e is AutoBattle.BattleExitException) throw e
+                    // Skill cast failed (cooldown, not available, etc.) — log and continue.
+                    messages.log(
+                        ScriptLog.AutoRecovered(
+                            "EX-off fallback: skill $skill cast failed: ${e.message}; skipping",
+                        ),
+                    )
+                }
+            }
+            if (fallbackSkillAttempts >= maxFallbackSkillAttempts) break
+        }
+
+        // Build NP usage from gauges >= 90%.
+        val npGauges = try {
+            npGaugeTracker.readAll()
+        } catch (e: Exception) {
+            emptyMap()
+        }
+        val npsToFire = mutableSetOf<CommandCard.NP>()
+        val slotToNp = mapOf(
+            "A" to CommandCard.NP.A,
+            "B" to CommandCard.NP.B,
+            "C" to CommandCard.NP.C,
+        )
+        for ((slotName, gauge) in npGauges) {
+            if (gauge != null && gauge >= 90) {
+                slotToNp[slotName]?.let { npsToFire.add(it) }
+            }
+        }
+
+        return if (npsToFire.isNotEmpty()) {
+            NPUsage(nps = npsToFire, cardsBeforeNP = currentNpUsage.cardsBeforeNP)
+        } else {
+            currentNpUsage
+        }
     }
 
     private fun shouldShuffle(cards: List<ParsedCard>, npUsage: NPUsage): Boolean {

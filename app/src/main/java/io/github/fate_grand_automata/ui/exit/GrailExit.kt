@@ -67,5 +67,6 @@ private fun AutoGrail.ExitReason.text(): String = when (this) {
     AutoGrail.ExitReason.InsufficientCoins -> stringResource(R.string.grail_exit_title_insufficient_coins)
     AutoGrail.ExitReason.NoServantSelected -> stringResource(R.string.grail_exit_title_no_servant)
     AutoGrail.ExitReason.Abort -> stringResource(R.string.stopped_by_user)
+    AutoGrail.ExitReason.NeedsLeveling -> stringResource(R.string.grail_exit_title_needs_leveling)
     is AutoGrail.ExitReason.Unexpected -> cause.displayMessage(LocalContext.current)
 }

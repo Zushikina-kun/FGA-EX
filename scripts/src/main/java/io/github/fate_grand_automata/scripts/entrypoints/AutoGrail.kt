@@ -2,6 +2,7 @@ package io.github.fate_grand_automata.scripts.entrypoints
 
 import io.github.fate_grand_automata.scripts.IFgoAutomataApi
 import io.github.fate_grand_automata.scripts.Images
+import io.github.fate_grand_automata.scripts.ScriptLog
 import io.github.fate_grand_automata.scripts.modules.ConnectionRetry
 import io.github.fate_grand_automata.scripts.modules.EnhancementScreen
 import io.github.lib_automata.EntryPoint
@@ -32,6 +33,13 @@ class AutoGrail @Inject constructor(
         data object InsufficientCoins : ExitReason()
         data object NoServantSelected : ExitReason()
         data object Abort : ExitReason()
+
+        /**
+         * At least one grail was performed but the servant's new level cap is still below
+         * the target — leveling is needed before the next grail can be attempted.
+         * The calling code can surface this to the user as a notification.
+         */
+        data object NeedsLeveling : ExitReason()
         class Unexpected(cause: Exception) : ExitReason(cause)
     }
 
@@ -60,9 +68,17 @@ class AutoGrail @Inject constructor(
 
         val targetLevel = prefs.servant.grailTargetLevel
         var grailsUsed = 0
+        // Consecutive Screen.Other detections: if this exceeds 30 (≈15 s at 0.5 s/loop),
+        // log a warning and reset the counter — do NOT exit, just surface the stall.
+        var otherScreenConsecutiveCount = 0
 
         while (true) {
             val screen = useSameSnapIn { detectScreen() }
+
+            // Reset the consecutive-Other counter whenever we see a non-Other screen.
+            if (screen !is Screen.Other) {
+                otherScreenConsecutiveCount = 0
+            }
 
             when (screen) {
                 Screen.ConnectionError -> {
@@ -89,9 +105,17 @@ class AutoGrail @Inject constructor(
                 }
 
                 Screen.GrailMenu -> {
+                    // GrailMenu detection (images[Images.ServantGrailBanner] in
+                    // locations.enhancementBannerRegion) correctly identifies when we
+                    // return to the grail menu after animation — no code change needed here.
                     val currentCap = readCurrentLevelCap()
                     if (currentCap != null && currentCap >= targetLevel) {
                         throw GrailStopException(ExitReason.TargetReached)
+                    }
+                    // If we have already grailed at least once and the cap is still below target,
+                    // the servant needs leveling before we can grail again.
+                    if (grailsUsed > 0 && currentCap != null && currentCap < targetLevel) {
+                        throw GrailStopException(ExitReason.NeedsLeveling)
                     }
                     try {
                         locations.grail.grailEnhanceClick.click()
@@ -101,8 +125,26 @@ class AutoGrail @Inject constructor(
                 }
 
                 Screen.Other -> {
+                    otherScreenConsecutiveCount++
+                    if (otherScreenConsecutiveCount > 30) {
+                        messages.log(
+                            ScriptLog.AutoRecovered(
+                                "AutoGrail: animation screen detected for $otherScreenConsecutiveCount " +
+                                    "consecutive loops (≈${otherScreenConsecutiveCount / 2}s); " +
+                                    "still waiting for grail menu to return.",
+                            ),
+                        )
+                        otherScreenConsecutiveCount = 0
+                    }
+                    // Up to 5 rapid taps to advance the animation/result screen.
                     try {
                         locations.enhancementSkipRapidClick.click(5)
+                    } catch (e: Exception) {
+                        // ignore
+                    }
+                    // Secondary tap at the middle of the screen as a fallback.
+                    try {
+                        locations.middleOfScreenClick.click()
                     } catch (e: Exception) {
                         // ignore
                     }

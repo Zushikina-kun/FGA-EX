@@ -651,6 +651,7 @@ Please turn on accessibility for this app from System settings. If it is already
     <string name="servant_enhancement_max_level">Max Level Achieved</string>
     <string name="servant_enhancement_none_selected">No Servant Selected. Please select a Servant before proceeding.</string>
     <string name="servant_enhancement_aborted">Enhancement was aborted</string>
+    <string name="servant_enhancement_grail_cycle_done">Grail target level reached</string>
     <string name="note">"Note:"</string>
     <string name="skill_upgrade">Skill Upgrade</string>
     <string name="skill_upgrade_skill_number">"Skill %d"</string>
@@ -707,6 +708,7 @@ Please turn on accessibility for this app from System settings. If it is already
     <string name="grail_exit_grails_used">"Grails used: %d"</string>
     <string name="grail_exit_final_cap">"Final level cap: %d"</string>
     <string name="grail_exit_final_cap_unknown">Final level cap: unknown</string>
+    <string name="grail_exit_title_needs_leveling">Grailed — servant needs leveling before next grail</string>
 
     <!-- Raid (Feature D) -->
     <string name="battle_exit_raid_ended_by_community">Raid ended — boss defeated by community.</string>

@@ -329,6 +329,9 @@ class ScriptManager @Inject constructor(
 
                     AutoServantLevel.ExitReason.UnableToPerformAscension ->
                         context.getString(R.string.servant_enhancement_perform_ascension_failed)
+
+                    AutoServantLevel.ExitReason.Done ->
+                        context.getString(R.string.servant_enhancement_grail_cycle_done)
                 }
                 messageBox.show(scriptExitedString, msg)
             }

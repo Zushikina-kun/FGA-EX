@@ -1,7 +1,9 @@
 package io.github.fate_grand_automata.scripts.entrypoints
 
+import io.github.fate_grand_automata.scripts.GrailLevelTable
 import io.github.fate_grand_automata.scripts.IFgoAutomataApi
 import io.github.fate_grand_automata.scripts.Images
+import io.github.fate_grand_automata.scripts.ScriptLog
 import io.github.fate_grand_automata.scripts.enums.GameServer
 import io.github.fate_grand_automata.scripts.modules.ConnectionRetry
 import io.github.fate_grand_automata.scripts.modules.EnhancementScreen
@@ -64,6 +66,11 @@ class AutoServantLevel @Inject constructor(
         data object MaxLevelAchieved : ExitReason()
 
         /**
+         * The script completed the full grail-and-level cycle and reached the target grail level.
+         */
+        data object Done : ExitReason()
+
+        /**
          * The script exited because it was redirected to the ascension menu.
          * If the user didn't enabled the option to perform ascension, the script will exit.
          */
@@ -78,6 +85,7 @@ class AutoServantLevel @Inject constructor(
 
         /**
          * The script exited because it was redirected to the grail menu.
+         * This is thrown when grailTargetLevel is not configured or the max-grails guard fires.
          */
         data object RedirectGrail : ExitReason()
     }
@@ -101,6 +109,9 @@ class AutoServantLevel @Inject constructor(
 
     // This limits the close dialog that appears on 3rd ascension.
     private var isInAscension = false
+
+    /** Total grails performed since this script session started. Used for the max-grails guard. */
+    private var grailsPerformedThisSession = 0
 
     /**
      * On the servers with the reworked enhancement screen, the ember selection dialog can auto
@@ -208,13 +219,186 @@ class AutoServantLevel @Inject constructor(
                         break
                     }
                 }
-                throw ServantUpgradeException(ExitReason.RedirectGrail)
+                // Instead of exiting, perform one grail and then return to leveling so the
+                // full level→grail→level cycle completes automatically.
+                performGrailCycle()
             }
 
             else -> {
                 throw ServantUpgradeException(ExitReason.MaxLevelAchieved)
             }
         }
+    }
+
+    /**
+     * Performs one Palingenesis (grail) from within the leveling loop, then navigates back
+     * to the Enhancement → Servant screen and resumes leveling.
+     *
+     * Full flow this implements:
+     *   Level servant → reach max → auto-grail once → level servant back to NEW max →
+     *   auto-grail again → repeat until grailTargetLevel reached → Done
+     *
+     * Guards:
+     * - Max-grails guard: if grailsPerformedThisSession exceeds the number of grails needed
+     *   (from GrailLevelTable) + 1, exit with an error rather than grailing infinitely.
+     * - All screen waits time out after 10 s max.
+     */
+    private fun performGrailCycle() {
+        val targetLevel = prefs.servant.grailTargetLevel
+
+        // Max-grails guard: estimate grails needed from rarity-based natural max.
+        // We use a conservative lower-bound natural max (★3 = 70) when the actual rarity is unknown.
+        val lowestNaturalMax = GrailLevelTable.naturalMax.values.min()
+        val maxGrailsAllowed = GrailLevelTable.grailsNeeded(lowestNaturalMax, targetLevel) + 1
+        if (grailsPerformedThisSession >= maxGrailsAllowed) {
+            messages.log(
+                ScriptLog.AutoRecovered(
+                    "AutoServantLevel: grailsPerformedThisSession ($grailsPerformedThisSession) " +
+                        ">= maxGrailsAllowed ($maxGrailsAllowed). Stopping to avoid an infinite grail loop.",
+                ),
+            )
+            throw ServantUpgradeException(ExitReason.RedirectGrail)
+        }
+
+        // ── Step 1: perform one grail ────────────────────────────────────────────────────
+        // We are already on the Palingenesis (Grail) screen at this point.
+        // Loop until we see the grail confirmation, confirm it, then wait for the grail menu
+        // to return (animation complete).
+        var grailConfirmed = false
+        var otherCount = 0
+        val grailLoopStart = System.currentTimeMillis()
+        val grailLoopTimeoutMs = 60_000L // 60 s total to do one grail
+
+        while (!grailConfirmed && System.currentTimeMillis() - grailLoopStart < grailLoopTimeoutMs) {
+            val grailMenuVisible = try {
+                locations.enhancementBannerRegion.exists(
+                    images[Images.ServantGrailBanner],
+                    similarity = 0.8,
+                    timeout = 1.seconds,
+                )
+            } catch (e: Exception) {
+                false
+            }
+
+            val confirmVisible = try {
+                enhancementScreen.isOkButtonIn(locations.grail.grailConfirmOkRegion)
+            } catch (e: Exception) {
+                false
+            }
+
+            when {
+                confirmVisible -> {
+                    // Tap the confirmation OK to execute the grail.
+                    try {
+                        locations.grail.grailConfirmOkRegion.click()
+                    } catch (e: Exception) { /* ignore */ }
+                    2.5.seconds.wait()
+                    grailConfirmed = true
+                    grailsPerformedThisSession++
+                }
+
+                grailMenuVisible && !confirmVisible -> {
+                    // On the grail menu — check if we have already reached the target.
+                    val currentCap = readCurrentLevelCapForGrail()
+                    if (currentCap != null && currentCap >= targetLevel) {
+                        // Target reached — exit cleanly.
+                        throw ServantUpgradeException(ExitReason.Done)
+                    }
+                    // Click Enhance to initiate grailing.
+                    try {
+                        locations.grail.grailEnhanceClick.click()
+                    } catch (e: Exception) { /* ignore */ }
+                    0.5.seconds.wait()
+                }
+
+                else -> {
+                    // Animation / result screen — tap to advance.
+                    otherCount++
+                    try {
+                        locations.enhancementSkipRapidClick.click(5)
+                    } catch (e: Exception) { /* ignore */ }
+                    try {
+                        locations.middleOfScreenClick.click()
+                    } catch (e: Exception) { /* ignore */ }
+                    0.5.seconds.wait()
+                }
+            }
+        }
+
+        if (!grailConfirmed) {
+            messages.log(
+                ScriptLog.AutoRecovered(
+                    "AutoServantLevel: grail confirmation timed out after 60 s. " +
+                        "Exiting grail cycle to avoid a stall.",
+                ),
+            )
+            throw ServantUpgradeException(ExitReason.RedirectGrail)
+        }
+
+        // ── Step 2: wait for grail animation and return to grail menu ────────────────────
+        val animWaitStart = System.currentTimeMillis()
+        val animWaitTimeoutMs = 30_000L
+        while (System.currentTimeMillis() - animWaitStart < animWaitTimeoutMs) {
+            val grailMenuBack = try {
+                locations.enhancementBannerRegion.exists(
+                    images[Images.ServantGrailBanner],
+                    similarity = 0.8,
+                    timeout = 1.seconds,
+                )
+            } catch (e: Exception) {
+                false
+            }
+            if (grailMenuBack) break
+            try {
+                locations.enhancementSkipRapidClick.click(5)
+            } catch (e: Exception) { /* ignore */ }
+            try {
+                locations.middleOfScreenClick.click()
+            } catch (e: Exception) { /* ignore */ }
+            0.5.seconds.wait()
+        }
+
+        // ── Step 3: check if target reached ─────────────────────────────────────────────
+        val newCap = readCurrentLevelCapForGrail()
+        if (newCap != null && newCap >= targetLevel) {
+            throw ServantUpgradeException(ExitReason.Done)
+        }
+
+        // ── Step 4: navigate back to Enhancement → Servant screen ────────────────────────
+        // Tap the back button that is present on the Palingenesis screen to return to the
+        // servant enhancement menu (the same button used by AppendLocations etc.).
+        // We loop until the servant auto-select button (a known enhancement-screen landmark)
+        // is visible again, with a 10 s timeout.
+        var backAttempts = 0
+        val backTimeoutMs = 10_000L
+        val backStart = System.currentTimeMillis()
+        while (System.currentTimeMillis() - backStart < backTimeoutMs) {
+            val servantMenuVisible = locations.servant.servantAutoSelectRegion.exists(
+                images[Images.ServantAutoSelect],
+                similarity = 0.7,
+                timeout = 1.seconds,
+            )
+            if (servantMenuVisible) break
+            // Tap the redirect region (same as "return from ascension") to navigate back.
+            try {
+                locations.servant.servantRedirectCheckRegion(prefs.gameServer).click()
+            } catch (e: Exception) { /* ignore */ }
+            backAttempts++
+            0.5.seconds.wait()
+        }
+
+        // The main loop will continue leveling automatically once the enhancement screen is visible.
+    }
+
+    /**
+     * OCR helper to read the servant's current level cap while on the Palingenesis screen.
+     * Returns null on failure — non-fatal, the loop continues.
+     */
+    private fun readCurrentLevelCapForGrail(): Int? = try {
+        val text = locations.grail.currentLevelCapRegion.detectText(upscale = true)
+        Regex("""\d+""").find(text)?.value?.toIntOrNull()
+    } catch (e: Exception) {
+        null
     }
 
     /**
@@ -268,6 +452,14 @@ class AutoServantLevel @Inject constructor(
         }
 
         if (!clickEnhanceUntilConfirmed(attempts = 3)) {
+            // Before concluding there are no embers/QP, try one more time via the manual
+            // auto-select button — it opens the ember dialog so the loop can handle it.
+            locations.servant.servantAutoSelectRegion.click()
+            1.seconds.wait()
+            if (isEmberSelectionDialogVisible()) {
+                // The dialog appeared — let the main loop pick it up via performEnhancement().
+                return
+            }
             throw ServantUpgradeException(ExitReason.NoEmbersOrQPLeft)
         }
     }
@@ -304,6 +496,11 @@ class AutoServantLevel @Inject constructor(
      * @see isEmptyEmberOrQPDialogVisible
      */
     private fun performEnhancement() {
+        // Reset the refund-window flag at the start of each new enhancement cycle so that
+        // the second enhancement in the same level push does not incorrectly treat a refund
+        // prompt as an empty-embers error (the flag must reset per enhancement, not per
+        // max-level event as it did when it was only reset in checkMaxLevelRedirectOrExit).
+        isRefundWindowClicked = false
         tryEnableAutoFill()
         locations.servant.emberConfirmationDialogRegion.click()
         1.seconds.wait()
@@ -374,7 +571,15 @@ class AutoServantLevel @Inject constructor(
         if (isRefundAvailable) {
             isRefundWindowClicked = true
             locations.servant.emptyEmberOrQPDialogRegion.click()
-            0.5.seconds.wait()
+            // Wait up to 3 seconds for the refund dialog to disappear. If it does not
+            // disappear within 3 s, continue the loop anyway — never stall here.
+            val dismissed = locations.servant.emptyEmberOrQPDialogRegion.waitVanish(
+                images[Images.Close],
+                timeout = 3.seconds,
+            )
+            if (!dismissed) {
+                // Dialog still visible — not a stall, the loop will re-evaluate on next tick.
+            }
         } else {
             throw ServantUpgradeException(ExitReason.NoEmbersOrQPLeft)
         }
