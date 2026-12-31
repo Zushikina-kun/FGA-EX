@@ -1,5 +1,35 @@
 # FGA-EX Changelog
 
+## v3094-ex.9.6
+
+### Layer 1 — Last-turn memory
+- `Battle.kt` accumulates a compact turn summary (NPs fired, skills used, enemy HP, face cards, target) after each EX-on turn and passes it as `previousTurnSummary` into the next call to `IAiTurnPlanner.planTurn()`.
+- Summary resets on wave change and is capped at 200 characters; any failure during summary construction is silently swallowed so it cannot stop a run.
+
+### Layer 2 — Wave history
+- Completed-wave summaries (turns taken, NPs fired, enemy-killed turn) are accumulated in `waveHistory: MutableList<String>` during the run.
+- The last 3 wave summaries are passed as `waveHistory` to `planTurn()` and injected into the user prompt under a `Battle history this run:` header.
+- Budget cap: layers 1 + 2 + 3 combined stay under 500 characters; layer 3 is dropped first if over budget, then layer 2, then layer 1 as a last resort.
+
+### Layer 3 — Session context
+- New interface `ISessionContext` (scripts module) exposes `sessionSummary: String?`.
+- New `SessionContextImpl` (app module, `@ScriptScope`): on construction it launches a background coroutine that reads the last 10 `BattleHistoryEntry` records via `BattleHistoryManager`, computes average turns/wave and average NPs/run, identifies the longest wave, and formats a one-sentence summary. Returns null until ready or when fewer than 5 runs exist.
+- Summary read once per run at the first turn of the first wave; passed as `sessionContext` to `planTurn()`.
+- Hilt wiring: `ScriptsModule` binds `SessionContextImpl` → `ISessionContext` with `@ScriptScope`.
+
+### Layer 4 — KB session hints
+- New interface `ISessionHints` (scripts module) exposes `recordHint(hint: String)` (fire-and-forget, never throws).
+- New `SessionHintsManager` (app module, `@Singleton`): writes hints to `filesDir/knowledge/session_hints.json` (max 10 entries) on a background coroutine; `readHints()` returns up to 5 most recent hints.
+- `Battle.analyseAndRecordHints()` runs at the top of `resetState()` (before clearing turn records) when `useExFeatures` is true: patterns detected are "wave took 3+ turns with no NP fired" and "wave took >3 turns".
+- `FgoKnowledgeBase.buildSessionHintsContext()` reads from `SessionHintsManager` and injects the hints under a `=== SESSION HINTS ===` header into the AI system prompt.
+- Hilt wiring: `ScriptsModule` binds `SessionHintsManager` → `ISessionHints`; `FgoKnowledgeBase` injects `SessionHintsManager` directly (same singleton).
+
+### Skill availability fix — `runExOffFallback`
+- `runExOffFallback()` now calls `skillCooldownTracker.isAvailable(skill.autoSkillCode, skillCooldownTracker.currentTurn)` before each `castServantSkill` tap.
+- Skills still on cooldown per the tracker are skipped with `continue`; the attempt counter is not incremented for skipped skills.
+- Each individual cast is still wrapped in its own try/catch — a cast failure logs `AutoRecovered` and continues to the next skill, never stalling the run.
+- EX-on path is completely unaffected; this fix applies only inside the `if (!prefs.useExFeatures)` block.
+
 ## v3094-ex.9.5
 
 ### Bug 1 — EX-off fallback when configured moves run out (`runExOffFallback`)

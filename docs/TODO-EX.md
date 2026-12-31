@@ -67,6 +67,14 @@ resolved.
 - ✅ **DONE** — **AutoGrail** — `AutoGrail` entrypoint with grail loop + OCR level cap reading, GrailLocations (placeholder coords), GrailPrefsCore, GrailLevelTable, mandatory confirmation dialog, rarity selector, target level picker, GrailLauncher, GrailExit (v3094-ex.9.4).
 - ✅ **DONE** — **Raid improvements** — RaidDetector module (template match, false on any exception), raid flag stored in BattleState, AI prompt injection in EX-on branch, raidModeMaxSpeed pacing, end-of-raid handler, autoDetectRaidMode + raidModeMaxSpeed prefs + UI toggles (v3094-ex.9.4).
 
+## Bug fixes landed in v3094-ex.9.6
+
+- ✅ **DONE** — **AI battle memory Layer 1 (last-turn)** — compact turn summary (NPs, skills, HP, cards) built after each EX-on turn and injected into the next turn's AI prompt as `previousTurnSummary`. Capped at 200 chars; silently skipped on failure.
+- ✅ **DONE** — **AI battle memory Layer 2 (wave history)** — completed-wave summaries accumulated in `waveHistory`; last 3 injected into the user prompt. Combined 500-char budget with layers 1 + 3; layer 3 shed first if over budget.
+- ✅ **DONE** — **AI battle memory Layer 3 (session context)** — `ISessionContext` / `SessionContextImpl`: background coroutine computes avg turns/wave + avg NPs/run from last 10 `BattleHistoryEntry` records; returned as `sessionContext` in `planTurn()`.
+- ✅ **DONE** — **AI battle memory Layer 4 (KB session hints)** — `ISessionHints` / `SessionHintsManager`: post-run pattern analysis writes hints to `filesDir/knowledge/session_hints.json`; `FgoKnowledgeBase.buildSessionHintsContext()` injects them into the AI system prompt.
+- ✅ **DONE** — **EX-off fallback skill availability check** — `runExOffFallback()` now skips skills that `skillCooldownTracker.isAvailable()` reports as on cooldown, eliminating wasted taps on greyed-out skills. Each cast still wrapped in try/catch; never stalls.
+
 ## Bug fixes landed in v3094-ex.9.5
 
 - ✅ **DONE** — **Battle EX-off fallback (`runExOffFallback`)** — when no configured moves exist for the current turn, the EX-off path now spams available skills and fires NPs at ≥ 90% gauge rather than stalling. Gated behind `!useExFeatures`; EX-on path unchanged.
