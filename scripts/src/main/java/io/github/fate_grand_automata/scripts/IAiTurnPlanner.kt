@@ -42,5 +42,11 @@ interface IAiTurnPlanner {
         enemyClasses: Map<FieldSlot, EnemyClass?> = emptyMap(),
         /** Optional raid context prepended to the system prompt (EX-on, raid mode only). */
         raidHint: String? = null,
+        /** Layer 1: summary of what happened last turn, or null on the first turn of a wave. */
+        previousTurnSummary: String? = null,
+        /** Layer 2: one-line summaries of each completed wave this run (oldest first, max 3). */
+        waveHistory: List<String> = emptyList(),
+        /** Layer 3: cross-run session performance summary from BattleHistoryManager, or null. */
+        sessionContext: String? = null,
     ): AutoSkillCommand?
 }

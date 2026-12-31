@@ -24,10 +24,57 @@ class AiTurnPlanner(
         enemyHpFills: Map<FieldSlot, Int?>,
         enemyClasses: Map<FieldSlot, EnemyClass?>,
         raidHint: String?,
+        previousTurnSummary: String?,
+        waveHistory: List<String>,
+        sessionContext: String?,
     ): AutoSkillCommand? = try {
+        // Build layer strings and enforce combined 500-char cap (layer 3 lowest priority).
+        val layer3 = sessionContext?.takeIf { it.isNotBlank() }
+        val layer2 = waveHistory.takeLast(3).takeIf { it.isNotEmpty() }
+            ?.let { "Battle history this run:\n${it.joinToString("\n")}" }
+        val layer1 = previousTurnSummary?.takeIf { it.isNotBlank() }
+            ?.let { "Previous turn result: $it" }
+
+        val (injectL1, injectL2, injectL3) = run {
+            val l1len = layer1?.length ?: 0
+            val l2len = layer2?.length ?: 0
+            val l3len = layer3?.length ?: 0
+            val total = l1len + l2len + l3len
+            if (total <= 500) {
+                Triple(layer1, layer2, layer3)
+            } else {
+                // Drop lowest-value layers first (3→2→1) until under budget.
+                var budget = 500
+                var l3: String? = null
+                var l2: String? = null
+                var l1: String? = null
+                budget -= l1len
+                if (budget >= 0) l1 = layer1
+                budget -= l2len
+                if (budget >= 0) l2 = layer2
+                budget -= l3len
+                if (budget >= 0) l3 = layer3
+                Triple(l1, l2, l3)
+            }
+        }
+
         val systemPrompt = buildString {
+            if (!injectL3.isNullOrBlank()) {
+                appendLine(injectL3)
+                appendLine()
+            }
             if (!raidHint.isNullOrBlank()) {
                 appendLine(raidHint)
+                appendLine()
+            }
+            // Layer 4: KB session hints from internal storage.
+            val hintsContext = try {
+                knowledgeBase.buildSessionHintsContext()
+            } catch (e: Exception) {
+                ""
+            }
+            if (hintsContext.isNotBlank()) {
+                appendLine(hintsContext)
                 appendLine()
             }
             appendLine(knowledgeBase.farmingContextSummary)
@@ -70,6 +117,16 @@ class AiTurnPlanner(
             }
             if (!learningContext.isNullOrBlank()) {
                 appendLine("Learning context: $learningContext")
+                appendLine()
+            }
+            // Layer 2: wave history (earlier waves this run)
+            if (!injectL2.isNullOrBlank()) {
+                appendLine(injectL2)
+                appendLine()
+            }
+            // Layer 1: previous turn summary
+            if (!injectL1.isNullOrBlank()) {
+                appendLine(injectL1)
                 appendLine()
             }
             appendLine("$waveLabel, Turn ${turn + 1}.")

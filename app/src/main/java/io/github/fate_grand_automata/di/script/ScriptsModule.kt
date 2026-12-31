@@ -23,6 +23,8 @@ import io.github.fate_grand_automata.scripts.IAiTurnPlanner
 import io.github.fate_grand_automata.scripts.ICardPicker
 import io.github.fate_grand_automata.scripts.IFgoAutomataApi
 import io.github.fate_grand_automata.scripts.INpGaugeCalibration
+import io.github.fate_grand_automata.scripts.ISessionContext
+import io.github.fate_grand_automata.scripts.ISessionHints
 import io.github.fate_grand_automata.scripts.enums.BraveChainEnum
 import io.github.fate_grand_automata.scripts.locations.IScriptAreaTransforms
 import io.github.fate_grand_automata.scripts.locations.ScriptAreaTransforms
@@ -32,6 +34,8 @@ import io.github.fate_grand_automata.scripts.modules.RealSupportScreen
 import io.github.fate_grand_automata.scripts.modules.SupportScreen
 import io.github.fate_grand_automata.scripts.prefs.IPreferences
 import io.github.fate_grand_automata.shizuku.ShizukuGestures
+import io.github.fate_grand_automata.util.SessionContextImpl
+import io.github.fate_grand_automata.util.SessionHintsManager
 import io.github.lib_automata.GameAreaManager
 import io.github.lib_automata.GestureService
 import io.github.lib_automata.OcrService
@@ -181,4 +185,11 @@ abstract class ScriptsModule {
     @ScriptScope
     @Binds
     abstract fun bindOcrService(ocrService: TesseractOcrService): OcrService
+
+    @ScriptScope
+    @Binds
+    abstract fun bindSessionContext(impl: SessionContextImpl): ISessionContext
+
+    @Binds
+    abstract fun bindSessionHints(impl: SessionHintsManager): ISessionHints
 }

@@ -2,6 +2,7 @@ package io.github.fate_grand_automata.llm
 
 import android.content.Context
 import dagger.hilt.android.qualifiers.ApplicationContext
+import io.github.fate_grand_automata.util.SessionHintsManager
 import org.json.JSONObject
 import timber.log.Timber
 import javax.inject.Inject
@@ -23,7 +24,10 @@ import javax.inject.Singleton
  * stopping or blindly continuing.
  */
 @Singleton
-class FgoKnowledgeBase @Inject constructor(@ApplicationContext private val context: Context) {
+class FgoKnowledgeBase @Inject constructor(
+    @ApplicationContext private val context: Context,
+    private val sessionHintsManager: SessionHintsManager,
+) {
     private val raw: JSONObject? by lazy {
         try {
             context.assets.open("knowledge/fgo_farming_meta.json")
@@ -56,6 +60,24 @@ class FgoKnowledgeBase @Inject constructor(@ApplicationContext private val conte
     /** Summary of the AutoSkill grammar for injection into generation prompts. */
     val grammarSummary: String by lazy {
         raw?.buildGrammarSummary() ?: fallbackGrammarSummary
+    }
+
+    /**
+     * Session improvement hints derived from post-run pattern analysis.
+     * Reads up to 5 recent hints from internal storage and formats them under a header.
+     * Returns an empty string when no hints are available.
+     */
+    fun buildSessionHintsContext(): String {
+        val hints = try {
+            sessionHintsManager.readHints()
+        } catch (e: Exception) {
+            return ""
+        }
+        if (hints.isEmpty()) return ""
+        return buildString {
+            appendLine("=== SESSION HINTS ===")
+            hints.forEach { appendLine("- $it") }
+        }.trimEnd()
     }
 
     /**

@@ -114,7 +114,12 @@ class AiTurnPlannerTest {
 
         val plannerCommand = AutoSkillCommand.parse("a1")
         val planner = mockk<IAiTurnPlanner>()
-        every { planner.planTurn(any(), any(), any(), any(), any(), any(), any()) } returns plannerCommand
+        every {
+            planner.planTurn(
+                any(), any(), any(), any(), any(), any(), any(), any(),
+                any(), any(), any(), any(), any(), any(), any(),
+            )
+        } returns plannerCommand
         every { autoSkill.executeCommand(any(), any(), any(), any()) } returns NPUsage.none
         expectAiTurnFlow(prefs, autoSkill, card, skillSpam)
 
@@ -136,7 +141,12 @@ class AiTurnPlannerTest {
         every { battleConfig.shuffleCardsWave } returns -1
 
         val planner = mockk<IAiTurnPlanner>()
-        every { planner.planTurn(any(), any(), any(), any(), any(), any(), any()) } returns null
+        every {
+            planner.planTurn(
+                any(), any(), any(), any(), any(), any(), any(), any(),
+                any(), any(), any(), any(), any(), any(), any(),
+            )
+        } returns null
         expectAiTurnFlow(prefs, autoSkill, card, skillSpam)
 
         buildBattle(planner, prefs, autoSkill, card, skillSpam, battleConfig).performBattle()
@@ -183,7 +193,12 @@ class AiTurnPlannerTest {
 
         val plannerCommand = AutoSkillCommand.parse("a1")
         val planner = mockk<IAiTurnPlanner>()
-        every { planner.planTurn(any(), any(), any(), any(), any(), any(), any()) } returns plannerCommand
+        every {
+            planner.planTurn(
+                any(), any(), any(), any(), any(), any(), any(), any(),
+                any(), any(), any(), any(), any(), any(), any(),
+            )
+        } returns plannerCommand
         every { autoSkill.executeCommand(any(), any(), any(), any()) } throws RuntimeException("boom")
         expectAiTurnFlow(prefs, autoSkill, card, skillSpam)
 
@@ -205,7 +220,12 @@ class AiTurnPlannerTest {
 
         val plannerCommand = AutoSkillCommand.parse("a1")
         val planner = mockk<IAiTurnPlanner>()
-        every { planner.planTurn(any(), any(), any(), any(), any(), any(), any()) } returns plannerCommand
+        every {
+            planner.planTurn(
+                any(), any(), any(), any(), any(), any(), any(), any(),
+                any(), any(), any(), any(), any(), any(), any(),
+            )
+        } returns plannerCommand
 
         listOf(
             ScriptAbortException(),
@@ -252,7 +272,12 @@ class AiTurnPlannerTest {
         every { prefs.waitBeforeCards } returns Duration.ZERO
 
         val planner = mockk<IAiTurnPlanner>()
-        every { planner.planTurn(any(), any(), any(), any(), any(), any(), any()) } returns null
+        every {
+            planner.planTurn(
+                any(), any(), any(), any(), any(), any(), any(), any(),
+                any(), any(), any(), any(), any(), any(), any(),
+            )
+        } returns null
         every { autoSkill.execute(any(), any()) } returns NPUsage.none
         every { skillSpam.spamSkills() } just Runs
         every { card.allSlotsCoveredByNps(any()) } returns false
@@ -330,7 +355,12 @@ class AiTurnPlannerTest {
 
         val planner = mockk<IAiTurnPlanner>()
         val finalWaveCalls = mutableListOf<Boolean>()
-        every { planner.planTurn(any(), any(), any(), any(), any(), any(), any()) } answers {
+        every {
+            planner.planTurn(
+                any(), any(), any(), any(), any(), any(), any(), any(),
+                any(), any(), any(), any(), any(), any(), any(),
+            )
+        } answers {
             finalWaveCalls.add(arg<Boolean>(4))
             null
         }
@@ -397,7 +427,12 @@ class AiTurnPlannerTest {
 
         val plannerCommand = AutoSkillCommand.parse("a1b2")
         val planner = mockk<IAiTurnPlanner>()
-        every { planner.planTurn(any(), any(), any(), any(), any(), any(), any()) } returns plannerCommand
+        every {
+            planner.planTurn(
+                any(), any(), any(), any(), any(), any(), any(), any(),
+                any(), any(), any(), any(), any(), any(), any(),
+            )
+        } returns plannerCommand
         val executedCommand = slot<AutoSkillCommand>()
         val cooldownTurnSlot = slot<Int>()
         every {
@@ -448,7 +483,12 @@ class AiTurnPlannerTest {
         every { battleConfig.shuffleCardsWave } returns -1
 
         val planner = mockk<IAiTurnPlanner>()
-        every { planner.planTurn(any(), any(), any(), any(), any(), any(), any()) } returns null
+        every {
+            planner.planTurn(
+                any(), any(), any(), any(), any(), any(), any(), any(),
+                any(), any(), any(), any(), any(), any(), any(),
+            )
+        } returns null
         expectAiTurnFlow(prefs, autoSkill, card, skillSpam)
 
         val battle = buildBattle(
@@ -472,10 +512,20 @@ class AiTurnPlannerTest {
         verify(exactly = 3) { card.clickCommandCards(any(), NPUsage.none, any(), any()) }
 
         // A later planner success clears the streak, so a following outage notifies again.
-        every { planner.planTurn(any(), any(), any(), any(), any(), any(), any()) } returns AutoSkillCommand.parse("a1")
+        every {
+            planner.planTurn(
+                any(), any(), any(), any(), any(), any(), any(), any(),
+                any(), any(), any(), any(), any(), any(), any(),
+            )
+        } returns AutoSkillCommand.parse("a1")
         every { autoSkill.executeCommand(any(), any(), any(), any()) } returns NPUsage.none
         battle.performBattle()
-        every { planner.planTurn(any(), any(), any(), any(), any(), any(), any()) } returns null
+        every {
+            planner.planTurn(
+                any(), any(), any(), any(), any(), any(), any(), any(),
+                any(), any(), any(), any(), any(), any(), any(),
+            )
+        } returns null
         battle.performBattle()
         battle.performBattle()
         battle.performBattle()

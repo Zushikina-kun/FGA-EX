@@ -2,6 +2,8 @@ package io.github.fate_grand_automata.scripts.modules
 
 import io.github.fate_grand_automata.scripts.AiTurnPlannerHolder
 import io.github.fate_grand_automata.scripts.IFgoAutomataApi
+import io.github.fate_grand_automata.scripts.ISessionContext
+import io.github.fate_grand_automata.scripts.ISessionHints
 import io.github.fate_grand_automata.scripts.Images
 import io.github.fate_grand_automata.scripts.ScriptLog
 import io.github.fate_grand_automata.scripts.ScriptNotify
@@ -46,6 +48,12 @@ class Battle @Inject constructor(
     private val enemyClassDetector: EnemyClassDetector,
     private val debugCapture: DebugCapture,
     private val raidDetector: RaidDetector,
+    private val sessionContext: ISessionContext = object : ISessionContext {
+        override val sessionSummary: String? get() = null
+    },
+    private val sessionHints: ISessionHints = object : ISessionHints {
+        override fun recordHint(hint: String) = Unit
+    },
     /**
      * The preset AutoSkillCommand for the current run. Injected directly so the EX-off fallback
      * can check whether any actions are configured without calling through the AutoSkill mock
@@ -59,6 +67,24 @@ class Battle @Inject constructor(
 
     /** True after the first EX-on-but-no-LLM-key warning fires this run; resets in [resetState]. */
     private var exNoKeyWarningFired = false
+
+    // ── Memory Layer fields ───────────────────────────────────────────────────────────────
+
+    /** Layer 1: summary string from the last completed turn, passed to the next turn's planTurn(). */
+    private var lastTurnSummary: String? = null
+
+    /** Layer 1: wave index when [lastTurnSummary] was produced; resets summary on wave change. */
+    private var lastSummaryWave: Int = -1
+
+    /** Layer 2: completed-wave summaries accumulated this run (one entry per cleared wave). */
+    private val waveHistory: MutableList<String> = mutableListOf()
+
+    /** Layer 2: turn index at which the current wave started (0-based, tracks turns-per-wave). */
+    private var waveStartTurn: Int = 0
+
+    /** Layer 3: session-level performance summary, read once per run from [sessionContext]. */
+    private var currentSessionSummary: String? = null
+    // ── End memory layer fields ───────────────────────────────────────────────────────────
 
     /**
      * Parsed [AutoSkillCommand] for a pending support-override script, or null when no override
@@ -100,6 +126,11 @@ class Battle @Inject constructor(
     }
 
     fun resetState() {
+        // Layer 4: scan turn records for patterns BEFORE clearing them, write hints.
+        if (prefs.useExFeatures) {
+            analyseAndRecordHints()
+        }
+
         // Cooldown state belongs to a single battle run, not to the whole script session.
         skillCooldownTracker.reset()
 
@@ -109,6 +140,13 @@ class Battle @Inject constructor(
 
         // Clear per-turn records for the new run.
         _turnRecords.clear()
+
+        // Reset memory layer state for the new run.
+        lastTurnSummary = null
+        lastSummaryWave = -1
+        waveHistory.clear()
+        waveStartTurn = 0
+        currentSessionSummary = null
 
         // Reset the EX-no-key warning so it fires once per run.
         exNoKeyWarningFired = false
@@ -411,6 +449,21 @@ class Battle @Inject constructor(
                 } else {
                     null
                 }
+
+                // Layer 3: read session summary once on first turn of a run.
+                if (currentSessionSummary == null && state.turn == 0 && state.stage == 0) {
+                    currentSessionSummary = try {
+                        sessionContext.sessionSummary
+                    } catch (e: Exception) {
+                        null
+                    }
+                }
+
+                // Layer 1: reset turn summary when wave changes.
+                if (state.stage != lastSummaryWave) {
+                    lastTurnSummary = null
+                }
+
                 val plannedCommand = try {
                     aiTurnPlannerHolder.planner.planTurn(
                         stage = state.stage,
@@ -425,6 +478,9 @@ class Battle @Inject constructor(
                         enemyHpFills = enemyHpFills,
                         enemyClasses = enemyClasses,
                         raidHint = raidHint,
+                        previousTurnSummary = lastTurnSummary,
+                        waveHistory = waveHistory.takeLast(3),
+                        sessionContext = currentSessionSummary,
                     )
                 } catch (e: Exception) {
                     if (e is ScriptAbortException || e is AutoBattle.BattleExitException) throw e
@@ -513,6 +569,19 @@ class Battle @Inject constructor(
                         skillsUsed = skillsUsedThisTurn,
                     ),
                 )
+
+                // Layer 1: build turn summary for injection into the NEXT turn's prompt.
+                lastTurnSummary = buildTurnSummary(
+                    wave = state.stage + 1,
+                    turn = state.turn + 1,
+                    npsFired = npsFired,
+                    skillsUsed = skillsUsedThisTurn,
+                    enemyHpFills = enemyHpFills,
+                    chosenTarget = state.chosenTarget,
+                    fallbackActive = false,
+                    cards = cards,
+                )
+                lastSummaryWave = state.stage
             } catch (e: Exception) {
                 // History collection must never stop a run.
             }
@@ -552,6 +621,70 @@ class Battle @Inject constructor(
             }
         }
         return if (filtered.size == actions.size) this else AutoSkillCommand.of(listOf(listOf(filtered)))
+    }
+
+    /**
+     * Builds a compact turn summary for Layer 1 (previous-turn context).
+     * Returns null on any failure. Truncates to 200 chars.
+     */
+    private fun buildTurnSummary(
+        wave: Int,
+        turn: Int,
+        npsFired: List<String>,
+        skillsUsed: List<String>,
+        enemyHpFills: Map<FieldSlot, Int?>,
+        chosenTarget: Any?,
+        fallbackActive: Boolean,
+        cards: List<ParsedCard>,
+    ): String? = try {
+        buildString {
+            append("Wave $wave Turn $turn:")
+            if (npsFired.isNotEmpty()) append(" NPs=$npsFired")
+            if (skillsUsed.isNotEmpty()) append(", skills=$skillsUsed")
+            val validHp = enemyHpFills.filter { it.value != null }
+            if (validHp.isNotEmpty()) {
+                val hpStr = validHp.entries.joinToString(",") { (k, v) -> "${k.name}:$v%" }
+                append(", enemy HP=[$hpStr]")
+            }
+            if (chosenTarget != null) append(", target=${chosenTarget::class.simpleName}")
+            if (fallbackActive) append(", fallback=true")
+            if (cards.isNotEmpty()) {
+                val cardStr = cards.joinToString(",") { "${it.card::class.simpleName}(${it.affinity.name})" }
+                append(", cards=[$cardStr]")
+            }
+        }.take(200)
+    } catch (e: Exception) {
+        null
+    }
+
+    /**
+     * Layer 4: scans completed turn records for inefficiency patterns and writes hints via
+     * [sessionHints]. Best-effort — any failure is silently ignored.
+     */
+    private fun analyseAndRecordHints() {
+        try {
+            if (_turnRecords.isEmpty()) return
+            // Group by wave.
+            val byWave = _turnRecords.groupBy { it.wave }
+            for ((wave, records) in byWave) {
+                val turnCount = records.size
+                // Pattern: wave took 3+ turns and NP never fired.
+                val npNeverFired = records.all { it.npsFired.isEmpty() }
+                if (turnCount >= 3 && npNeverFired) {
+                    sessionHints.recordHint(
+                        "Wave $wave consistently takes $turnCount+ turns — consider saving DPS NP for wave $wave",
+                    )
+                }
+                // Pattern: wave took more than 3 turns.
+                if (turnCount > 3) {
+                    sessionHints.recordHint(
+                        "Wave $wave took $turnCount turns — optimise buff order or NP timing for wave $wave",
+                    )
+                }
+            }
+        } catch (e: Exception) {
+            // Best-effort only.
+        }
     }
 
     /**
@@ -603,11 +736,17 @@ class Battle @Inject constructor(
         // - Self-only skills auto-fire regardless of target passed — no harm done.
         // Using dpsTarget for all servants because: top priority slot = DPS,
         // and all support buffs/batteries should go to that servant.
+        // Skills still on cooldown per the tracker are skipped without tapping to avoid
+        // wasted taps and misclicks during the cooldown animation.
         var fallbackSkillAttempts = 0
         val maxFallbackSkillAttempts = 20
         for (servantSlot in FieldSlot.list) {
             for (skill in servantSlot.skills()) {
                 if (fallbackSkillAttempts >= maxFallbackSkillAttempts) break
+                // Skip skills the cooldown tracker knows are still on cooldown.
+                if (!skillCooldownTracker.isAvailable(skill.autoSkillCode, skillCooldownTracker.currentTurn)) {
+                    continue
+                }
                 fallbackSkillAttempts++
                 try {
                     caster.castServantSkill(skill, dpsTarget)
@@ -687,7 +826,27 @@ class Battle @Inject constructor(
             skillCooldownTracker.nextTurn()
         }
 
+        // Layer 2: detect wave change and record a completed-wave summary before moving on.
+        // `stageTracker.checkCurrentStage()` may increment `state.stage`, so we capture the
+        // stage index BEFORE the check to know when a wave has just been cleared.
+        val stageBefore = state.stage
         stageTracker.checkCurrentStage()
+        if (prefs.useExFeatures && state.stage != stageBefore && stageBefore >= 0) {
+            // A wave was just cleared — build its summary from the records collected so far.
+            val turnsThisWave = state.turn - waveStartTurn
+            val npsThisWave = _turnRecords
+                .filter { it.wave == stageBefore + 1 }
+                .flatMap { it.npsFired }
+                .distinct()
+            val enemyKilledTurn = if (turnsThisWave > 0) turnsThisWave else null
+            val summary = buildString {
+                append("Wave ${stageBefore + 1}: $turnsThisWave turn${if (turnsThisWave != 1) "s" else ""}")
+                if (npsThisWave.isNotEmpty()) append(", NPs fired=$npsThisWave")
+                if (enemyKilledTurn != null) append(", enemy killed in turn $enemyKilledTurn")
+            }.take(120) // keep wave summaries concise
+            waveHistory.add(summary)
+            waveStartTurn = state.turn
+        }
 
         // nextTurnWithOffset is an EX addition (start-wave/start-turn seeding). When
         // startWave=0 and startTurn=0 (the defaults), it behaves identically to upstream's

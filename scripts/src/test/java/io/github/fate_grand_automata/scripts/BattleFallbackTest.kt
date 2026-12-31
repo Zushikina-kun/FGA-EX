@@ -128,7 +128,12 @@ class BattleFallbackTest {
 
         val plannerCommand = AutoSkillCommand.parse("a1")
         val planner = mockk<IAiTurnPlanner>()
-        every { planner.planTurn(any(), any(), any(), any(), any(), any(), any()) } returns plannerCommand
+        every {
+            planner.planTurn(
+                any(), any(), any(), any(), any(), any(), any(), any(),
+                any(), any(), any(), any(), any(), any(), any(),
+            )
+        } returns plannerCommand
         every { autoSkill.executeCommand(any(), any(), any(), any()) } returns NPUsage.none
 
         buildBattle(planner, prefs, autoSkill, card, skillSpam, battleConfig).performBattle()
