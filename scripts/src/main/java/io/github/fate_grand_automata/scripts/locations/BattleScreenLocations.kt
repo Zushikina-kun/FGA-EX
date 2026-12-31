@@ -134,9 +134,14 @@ class BattleScreenLocations @Inject constructor(
      *   6. Update npGaugeRegionA/B/C below (all 3 share the same y)
      *   7. Confirm with the matching .json file — npGauges should show 0–100 not null
      */
-    val npGaugeRegionA = Region(-1204, 1295, 300, 10).xFromCenter()
-    val npGaugeRegionB = Region(-150, 1295, 300, 10).xFromCenter()
-    val npGaugeRegionC = Region(907, 1295, 300, 10).xFromCenter()
+    // NP gauge scan regions — xFromCenter() offsets calibrated for Poco X6 Pro (1601×720).
+    // Servant portrait centres measured from battle screenshot (1079px image → 1601px game):
+    //   Image x: A≈125, B≈540, C≈870 → 1601px: A≈185, B≈801, C≈1291
+    //   Offsets from centre(800): A=-615, B=+1, C=+491 → 1440p (×2): A=-1230, B=+2, C=+982
+    // Region width 300px, start = offset - 150: A=-1380, B=-148, C=+832
+    val npGaugeRegionA = Region(-1380, 1295, 300, 10).xFromCenter()
+    val npGaugeRegionB = Region(-148, 1295, 300, 10).xFromCenter()
+    val npGaugeRegionC = Region(832, 1295, 300, 10).xFromCenter()
 
     fun servantOpenDetailsClick(slot: FieldSlot) = Location(locate(slot.skill2()).x, 810)
 
@@ -185,17 +190,17 @@ class BattleScreenLocations @Inject constructor(
      * on the battle screen (not the servant HP bars). Approximate layout:
      *   y ≈ 155, bar height ≈ 15px, widths ≈ 190px each.
      */
-    // TODO: needs real-device verification — replace placeholder values after debug-capture calibration
-    // Using xFromCenter() so the region scales correctly on wide-screen devices (e.g. 1601×720).
-    // On a 1280px wide game area: A centre≈195, B centre≈585, C centre≈975 → xFromCenter offsets:
-    // A: 195-640=-445, B: 585-640=-55, C: 975-640=335 (approximate, needs calibration)
-    val enemyHpBarRegionA = Region(-540, 155, 190, 15).xFromCenter()
-
-    // TODO: needs real-device verification
-    val enemyHpBarRegionB = Region(-10, 155, 190, 15).xFromCenter()
-
-    // TODO: needs real-device verification
-    val enemyHpBarRegionC = Region(520, 155, 190, 15).xFromCenter()
+    // Enemy HP bar regions — using xFromCenter() for device-width independence.
+    // Poco X6 Pro: 2712×1220 native → 1601×720 game area after FGA scaling.
+    // Measured from battle screenshots (3-enemy layout, 1079px wide image → 1601px game):
+    //   Image x centres: A≈125px, B≈540px, C≈860px → 1601px: A≈185, B≈801, C≈1276
+    //   Offsets from centre(800): A=-615, B=+1, C=+476
+    //   At 720p (÷2 of 1440p reference): A=-307, B=0, C=+238
+    //   1440p xFromCenter offsets (×2): A=-614, B=+2, C=+476
+    // Region width 190px, start = offset - 95 → A=-709, B=-93, C=+381
+    val enemyHpBarRegionA = Region(-709, 155, 190, 15).xFromCenter()
+    val enemyHpBarRegionB = Region(-93, 155, 190, 15).xFromCenter()
+    val enemyHpBarRegionC = Region(381, 155, 190, 15).xFromCenter()
 
     /**
      * Class icon regions — small badges shown above each enemy portrait (above the HP bar).
