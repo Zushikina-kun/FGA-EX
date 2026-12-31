@@ -257,6 +257,7 @@ class Battle @Inject constructor(
             // This prevents a stall when the battle runs longer than the configured command list.
             // hasConfigured uses presetSkillCommand (injected directly) to avoid calling through
             // the AutoSkill mock in strict-mock test scenarios.
+            var fallbackActive = false
             val npUsageFinal = if (npUsage == NPUsage.none) {
                 // Guard against negative stage/turn indices (stage starts at -1 before the first
                 // checkCurrentStage(), e.g. when stageTracker is a no-op mock in tests).
@@ -264,7 +265,12 @@ class Battle @Inject constructor(
                 val safeTurn = state.turn.coerceAtLeast(0)
                 val hasConfigured = overrideCommand?.get(safeStage, safeTurn)?.isNotEmpty() == true ||
                     presetSkillCommand[safeStage, safeTurn].isNotEmpty()
-                if (!hasConfigured) runExOffFallback(npUsage) else npUsage
+                if (!hasConfigured) {
+                    fallbackActive = true
+                    runExOffFallback(npUsage)
+                } else {
+                    npUsage
+                }
             } else {
                 npUsage
             }
@@ -285,7 +291,7 @@ class Battle @Inject constructor(
                 deployedServants = servantTracker.deployed.entries
                     .associate { (slot, teamSlot) -> slot.name to teamSlot.name },
             )
-            card.clickCommandCards(cards, npUsageFinal)
+            card.clickCommandCards(cards, npUsageFinal, forceDpsPriority = fallbackActive)
             // Collect a TurnRecord — same try/catch as EX-on; cannot break a run.
             try {
                 val npsFired: List<String> = npUsageFinal.nps.map { it.toString() }

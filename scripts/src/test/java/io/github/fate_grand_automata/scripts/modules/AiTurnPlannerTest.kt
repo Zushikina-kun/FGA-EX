@@ -98,7 +98,7 @@ class AiTurnPlannerTest {
         every { skillSpam.spamSkills() } just Runs
         every { card.allSlotsCoveredByNps(any()) } returns false
         every { card.readCommandCards() } returns emptyList()
-        every { card.clickCommandCards(any(), any()) } just Runs
+        every { card.clickCommandCards(any(), any(), any(), any()) } just Runs
     }
 
     @Test
@@ -144,7 +144,7 @@ class AiTurnPlannerTest {
         // EX on + planner null = skill-less. The preset (autoSkill.execute) must NOT run.
         verify(exactly = 0) { autoSkill.execute(any(), any()) }
         verify(exactly = 0) { autoSkill.executeCommand(any(), any(), any(), any()) }
-        verify { card.clickCommandCards(any(), NPUsage.none) }
+        verify { card.clickCommandCards(any(), NPUsage.none, any(), any()) }
     }
 
     @Test
@@ -161,13 +161,13 @@ class AiTurnPlannerTest {
         every { skillSpam.spamSkills() } just Runs
         every { card.allSlotsCoveredByNps(any()) } returns false
         every { card.readCommandCards() } returns emptyList()
-        every { card.clickCommandCards(any(), any()) } just Runs
+        every { card.clickCommandCards(any(), any(), any(), any()) } just Runs
 
         // null planner — EX on but no AI configured: turn is skill-less, preset never runs
         buildBattle(null, prefs, autoSkill, card, skillSpam, battleConfig).performBattle()
 
         verify(exactly = 0) { autoSkill.execute(any(), any()) }
-        verify { card.clickCommandCards(any(), NPUsage.none) }
+        verify { card.clickCommandCards(any(), NPUsage.none, any(), any()) }
     }
 
     @Test
@@ -190,7 +190,7 @@ class AiTurnPlannerTest {
         // Should NOT throw — exception is swallowed
         buildBattle(planner, prefs, autoSkill, card, skillSpam, battleConfig).performBattle()
 
-        verify { card.clickCommandCards(any(), NPUsage.none) }
+        verify { card.clickCommandCards(any(), NPUsage.none, any(), any()) }
     }
 
     @Test
@@ -219,7 +219,7 @@ class AiTurnPlannerTest {
                 buildBattle(planner, prefs, autoSkill, card, skillSpam, battleConfig).performBattle()
             }
 
-            verify(exactly = 0) { card.clickCommandCards(any(), any()) }
+            verify(exactly = 0) { card.clickCommandCards(any(), any(), any(), any()) }
         }
     }
 
@@ -257,7 +257,7 @@ class AiTurnPlannerTest {
         every { skillSpam.spamSkills() } just Runs
         every { card.allSlotsCoveredByNps(any()) } returns false
         every { card.readCommandCards() } returns emptyList()
-        every { card.clickCommandCards(any(), any()) } just Runs
+        every { card.clickCommandCards(any(), any(), any(), any()) } just Runs
 
         // Rebuild with the tracking servantTracker so planTurn sees the deployed servant.
         // StageTracker is a relaxed mock, so the stage counter must be advanced by hand,
@@ -338,7 +338,7 @@ class AiTurnPlannerTest {
         every { skillSpam.spamSkills() } just Runs
         every { card.allSlotsCoveredByNps(any()) } returns false
         every { card.readCommandCards() } returns emptyList()
-        every { card.clickCommandCards(any(), any()) } just Runs
+        every { card.clickCommandCards(any(), any(), any(), any()) } just Runs
 
         val state = BattleState()
         val trackingBattle = Battle(
@@ -469,7 +469,7 @@ class AiTurnPlannerTest {
         verify(exactly = 1) { messages.notify(any<ScriptNotify.AiPlannerUnavailable>()) }
         // EX on + planner null = skill-less, preset never runs
         verify(exactly = 0) { autoSkill.execute(any(), any()) }
-        verify(exactly = 3) { card.clickCommandCards(any(), NPUsage.none) }
+        verify(exactly = 3) { card.clickCommandCards(any(), NPUsage.none, any(), any()) }
 
         // A later planner success clears the streak, so a following outage notifies again.
         every { planner.planTurn(any(), any(), any(), any(), any(), any(), any()) } returns AutoSkillCommand.parse("a1")

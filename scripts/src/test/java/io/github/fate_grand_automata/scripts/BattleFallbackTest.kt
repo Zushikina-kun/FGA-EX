@@ -80,7 +80,7 @@ class BattleFallbackTest {
         val card = mockk<Card>()
         every { card.allSlotsCoveredByNps(any()) } returns false
         every { card.readCommandCards() } returns emptyList()
-        every { card.clickCommandCards(any(), any()) } just Runs
+        every { card.clickCommandCards(any(), any(), any(), any()) } just Runs
         return card
     }
 
@@ -156,7 +156,7 @@ class BattleFallbackTest {
 
         verify(exactly = 0) { autoSkill.execute(any(), any()) }
         verify(exactly = 0) { planner.planTurn(any(), any(), any(), any(), any(), any(), any()) }
-        verify { card.clickCommandCards(any(), NPUsage.none) }
+        verify { card.clickCommandCards(any(), NPUsage.none, any(), any()) }
     }
 
     @Test
@@ -202,6 +202,6 @@ class BattleFallbackTest {
         buildBattle(planner, prefs, autoSkill, card, skillSpam, battleConfig).performBattle()
 
         verify(exactly = 0) { planner.planTurn(any(), any(), any(), any(), any(), any(), any()) }
-        verify { card.clickCommandCards(any(), npUsage) }
+        verify { card.clickCommandCards(any(), npUsage, any(), any()) }
     }
 }

@@ -72,7 +72,7 @@ class BattleFallbackTest {
         every { skillSpam.spamSkills() } just Runs
         every { card.allSlotsCoveredByNps(any()) } returns false
         every { card.readCommandCards() } returns emptyList()
-        every { card.clickCommandCards(any(), any()) } just Runs
+        every { card.clickCommandCards(any(), any(), any(), any()) } just Runs
     }
 
     // ── EX OFF: preset path ───────────────────────────────────────────────────────────────
@@ -86,7 +86,7 @@ class BattleFallbackTest {
         buildBattle(useExFeatures = false).performBattle()
 
         verify { autoSkill.execute(any(), any()) }
-        verify { card.clickCommandCards(any(), any()) }
+        verify { card.clickCommandCards(any(), any(), any(), any()) }
     }
 
     @Test
@@ -99,7 +99,7 @@ class BattleFallbackTest {
 
         verify(exactly = 0) { messages.notify(any<ScriptNotify.ManualRecoveryNeeded>()) }
         verify { messages.log(any<ScriptLog.AutoRecovered>()) }
-        verify { card.clickCommandCards(any(), NPUsage.none) }
+        verify { card.clickCommandCards(any(), NPUsage.none, any(), any()) }
     }
 
     @Test
@@ -116,7 +116,7 @@ class BattleFallbackTest {
         )
 
         verify { messages.notify(any<ScriptNotify.ManualRecoveryNeeded>()) }
-        verify(exactly = 0) { card.clickCommandCards(any(), any()) }
+        verify(exactly = 0) { card.clickCommandCards(any(), any(), any(), any()) }
     }
 
     @Test
@@ -126,7 +126,7 @@ class BattleFallbackTest {
 
         buildBattle(useExFeatures = false).performBattle()
 
-        verify { card.clickCommandCards(any(), any()) }
+        verify { card.clickCommandCards(any(), any(), any(), any()) }
     }
 
     // ── EX ON: AI planner path ────────────────────────────────────────────────────────────
@@ -138,7 +138,7 @@ class BattleFallbackTest {
         buildBattle(useExFeatures = true).performBattle()
 
         verify(exactly = 0) { autoSkill.execute(any(), any()) }
-        verify { card.clickCommandCards(any(), NPUsage.none) }
+        verify { card.clickCommandCards(any(), NPUsage.none, any(), any()) }
     }
 
     @Test

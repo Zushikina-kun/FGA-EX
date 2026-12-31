@@ -75,6 +75,7 @@ class Card @Inject constructor(
         cards: List<ParsedCard>,
         npUsage: NPUsage,
         enemyHpFills: Map<FieldSlot, Int?> = emptyMap(),
+        forceDpsPriority: Boolean = false,
     ): List<CommandCard.Face> {
         fun <T> List<T>.inCurrentWave(default: T) = if (isNotEmpty()) {
             this[state.stage.coerceIn(indices)]
@@ -84,11 +85,16 @@ class Card @Inject constructor(
 
         // When EX features are off, run the upstream ApplyBraveChains path only —
         // no AI card picker, no chain priority overrides.
+        // forceDpsPriority=true (set by fallback mode) overrides the config to always
+        // sort cards by servant priority so DPS cards come first.
+        // If servant priority is not configured, falls through to card-type priority
+        // which naturally puts Buster cards first — still better than random order.
         if (!prefs.useExFeatures) {
             val cardsOrderedByPriority = priority.sort(
                 cards,
                 state.stage,
-                useServantPriority = battleConfig.useServantPriority.inCurrentWave(false),
+                useServantPriority = forceDpsPriority ||
+                    battleConfig.useServantPriority.inCurrentWave(false),
             )
             val braveChains = battleConfig.braveChains.inCurrentWave(BraveChainEnum.None)
                 .let { if (it == BraveChainEnum.Always) BraveChainEnum.WithNP else it }
@@ -190,7 +196,12 @@ class Card @Inject constructor(
         ).map { it.card }
     }
 
-    fun clickCommandCards(cards: List<ParsedCard>, npUsage: NPUsage, enemyHpFills: Map<FieldSlot, Int?> = emptyMap()) {
+    fun clickCommandCards(
+        cards: List<ParsedCard>,
+        npUsage: NPUsage,
+        enemyHpFills: Map<FieldSlot, Int?> = emptyMap(),
+        forceDpsPriority: Boolean = false,
+    ) {
         // Snapshot spamNps once so all checks in this method use the same set.
         val spamNpsSnapshot = spamNps
         val allNps = npUsage.nps + spamNpsSnapshot
@@ -201,7 +212,7 @@ class Card @Inject constructor(
         // ApplyBraveChains sizes the list correctly because it receives the same npUsage
         // used to determine NP slots, so the two counts are always consistent.
         if (!prefs.useExFeatures) {
-            val pickedCards = pickCards(cards, npUsage).take(3)
+            val pickedCards = pickCards(cards, npUsage, forceDpsPriority = forceDpsPriority).take(3)
 
             if (npUsage.cardsBeforeNP > 0) {
                 pickedCards.take(npUsage.cardsBeforeNP)
