@@ -99,7 +99,9 @@ class BattleFallbackTest {
         every { prefs.pendingScriptOverride } returns null
 
         val autoSkill = mockk<AutoSkill>()
-        every { autoSkill.execute(any(), any()) } returns NPUsage.none
+        every { autoSkill.hasActionsAt(any(), any()) } returns true
+        every { autoSkill.execute(any(), any()) } returns
+            NPUsage.none
 
         val card = baseCard()
         val skillSpam = baseSkillSpam()
@@ -197,7 +199,9 @@ class BattleFallbackTest {
         val autoSkill = mockk<AutoSkill>()
         val npUsage =
             NPUsage(nps = setOf(io.github.fate_grand_automata.scripts.models.CommandCard.NP.A), cardsBeforeNP = 0)
-        every { autoSkill.execute(any(), any()) } returns npUsage
+        every { autoSkill.hasActionsAt(any(), any()) } returns true
+        every { autoSkill.execute(any(), any()) } returns
+            npUsage
 
         val planner = mockk<IAiTurnPlanner>()
         val card = baseCard()

@@ -285,18 +285,19 @@ class Battle @Inject constructor(
                 NPUsage.none
             }
 
-            // EX-off fallback: activated when no configured moves exist for this stage/turn.
-            // Skills are spammed to the DPS target; NPs fired for gauges >= 90.
-            // This prevents a stall when the battle runs longer than the configured command list.
-            // hasConfigured uses presetSkillCommand (injected directly) to avoid calling through
-            // the AutoSkill mock in strict-mock test scenarios.
+            // EX-off fallback: activated ONLY when no configured moves exist for this stage/turn.
+            // Check the actual AutoSkill command (not presetSkillCommand which may be empty
+            // when Hilt uses the default parameter). We use autoSkill directly since it holds
+            // the parsed battleConfig.skillCommand. The fallback must NOT fire when the preset
+            // already ran skills this turn — only when there are genuinely no moves configured.
             var fallbackActive = false
             val npUsageFinal = if (npUsage == NPUsage.none) {
-                // Guard against negative stage/turn indices (stage starts at -1 before the first
-                // checkCurrentStage(), e.g. when stageTracker is a no-op mock in tests).
                 val safeStage = state.stage.coerceAtLeast(0)
                 val safeTurn = state.turn.coerceAtLeast(0)
+                // Check the override command first, then the actual AutoSkill command.
+                // presetSkillCommand is kept only as a test-seam fallback when both are empty.
                 val hasConfigured = overrideCommand?.get(safeStage, safeTurn)?.isNotEmpty() == true ||
+                    autoSkill.hasActionsAt(safeStage, safeTurn) ||
                     presetSkillCommand[safeStage, safeTurn].isNotEmpty()
                 if (!hasConfigured) {
                     fallbackActive = true

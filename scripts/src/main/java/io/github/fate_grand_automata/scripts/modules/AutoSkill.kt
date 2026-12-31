@@ -26,6 +26,13 @@ class AutoSkill @Inject constructor(
     fun execute(stage: Int, turn: Int): NPUsage = executeCommand(skillCommand, stage, turn)
 
     /**
+     * Returns true when the configured skill command has at least one action for [stage]/[turn].
+     * Used by Battle to decide whether the EX-off fallback should fire — the fallback must only
+     * run on turns where the preset has no configured moves at all.
+     */
+    fun hasActionsAt(stage: Int, turn: Int): Boolean = skillCommand[stage, turn].isNotEmpty()
+
+    /**
      * Executes [command] at [stage]/[turn]. [cooldownTurn] carries the cooldown tracker's
      * monotonic per-run turn index, because single-turn commands supplied by the AI are always
      * addressed at [0, 0]. Defaults to the tracker's current turn so preset-driven runs

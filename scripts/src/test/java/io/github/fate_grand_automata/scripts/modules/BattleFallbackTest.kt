@@ -80,7 +80,9 @@ class BattleFallbackTest {
     @Test
     fun `when pendingScriptOverride is null, autoSkill execute is called normally`() {
         every { prefs.pendingScriptOverride } returns null
-        every { autoSkill.execute(any(), any()) } returns NPUsage.none
+        every { autoSkill.hasActionsAt(any(), any()) } returns true
+        every { autoSkill.execute(any(), any()) } returns
+            NPUsage.none
         expectNormalAttackFlow()
 
         buildBattle(useExFeatures = false).performBattle()
@@ -92,7 +94,9 @@ class BattleFallbackTest {
     @Test
     fun `EX off — autoSkill exception with manual recovery off continues skill-less`() {
         every { prefs.manualRecoveryOnScriptFailure } returns false
-        every { autoSkill.execute(any(), any()) } throws RuntimeException("boom")
+        every { autoSkill.hasActionsAt(any(), any()) } returns true
+        every { autoSkill.execute(any(), any()) } throws
+            RuntimeException("boom")
         expectNormalAttackFlow()
 
         buildBattle(useExFeatures = false).performBattle()
@@ -106,7 +110,9 @@ class BattleFallbackTest {
     fun `EX off — autoSkill exception with manual recovery on throws and notifies`() {
         every { prefs.manualRecoveryOnScriptFailure } returns true
         val failure = RuntimeException("boom")
-        every { autoSkill.execute(any(), any()) } throws failure
+        every { autoSkill.hasActionsAt(any(), any()) } returns true
+        every { autoSkill.execute(any(), any()) } throws
+            failure
 
         assertSame(
             failure,
@@ -121,7 +127,9 @@ class BattleFallbackTest {
 
     @Test
     fun `EX off — a turn without anomalies clicks cards`() {
-        every { autoSkill.execute(any(), any()) } returns NPUsage.none
+        every { autoSkill.hasActionsAt(any(), any()) } returns true
+        every { autoSkill.execute(any(), any()) } returns
+            NPUsage.none
         expectNormalAttackFlow()
 
         buildBattle(useExFeatures = false).performBattle()
@@ -143,7 +151,9 @@ class BattleFallbackTest {
 
     @Test
     fun `EX on — preset is never called even when AI planner is null`() {
-        every { autoSkill.execute(any(), any()) } returns NPUsage.none
+        every { autoSkill.hasActionsAt(any(), any()) } returns true
+        every { autoSkill.execute(any(), any()) } returns
+            NPUsage.none
         expectNormalAttackFlow()
 
         buildBattle(useExFeatures = true).performBattle()
