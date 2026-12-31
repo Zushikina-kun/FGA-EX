@@ -598,25 +598,19 @@ class Battle @Inject constructor(
             FieldSlot.C -> ServantTarget.C
         }
 
-        // Spam all servant skills. Each servant's skills target their own slot by default
-        // (self-buffs, batteries, etc. land correctly). DPS servant skills also self-target
-        // which is correct — the DPS benefits from their own skills.
-        // This prevents support servants (Castoria, Merlin etc.) from misdirecting their
-        // self-buffs to the DPS slot.
+        // Spam all servant skills targeting the DPS (top priority slot).
+        // - Targetable skills (batteries, ATK up, etc.) will fire at the DPS.
+        // - Self-only skills auto-fire regardless of target passed — no harm done.
+        // Using dpsTarget for all servants because: top priority slot = DPS,
+        // and all support buffs/batteries should go to that servant.
         var fallbackSkillAttempts = 0
         val maxFallbackSkillAttempts = 20
         for (servantSlot in FieldSlot.list) {
-            // Each servant targets themselves — correct for self-buffs and batteries.
-            val selfTarget: ServantTarget = when (servantSlot) {
-                FieldSlot.A -> ServantTarget.A
-                FieldSlot.B -> ServantTarget.B
-                FieldSlot.C -> ServantTarget.C
-            }
             for (skill in servantSlot.skills()) {
                 if (fallbackSkillAttempts >= maxFallbackSkillAttempts) break
                 fallbackSkillAttempts++
                 try {
-                    caster.castServantSkill(skill, selfTarget)
+                    caster.castServantSkill(skill, dpsTarget)
                 } catch (e: Exception) {
                     if (e is ScriptAbortException || e is AutoBattle.BattleExitException) throw e
                     messages.log(
