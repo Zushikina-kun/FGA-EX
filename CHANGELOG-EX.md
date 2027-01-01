@@ -1,5 +1,13 @@
 # FGA-EX Changelog
-## v3094-ex.9.8
+## v3094-ex.9.8.1
+### Remaining audit findings closed
+- **M2** — Assist-mode fallback gate now consults `autoSkill.hasActionsAt(stage, turn)` (mirrors the v9.6.1 EX-off fix), preventing the fallback from firing on assist-mode turns where the preset has configured moves. Regression test added.
+- **M3** — `npGaugeRegionA/B/C`, `enemyHpBarRegionA/B/C` and `enemyClassRegionA/B/C` now branch on `isWide`: wide (20:9 / Poco X6 Pro) keeps the calibrated Poco offsets; non-wide (16:9) uses upstream reference offsets so gauge reads are no longer silently null on standard devices.
+- **M9** — `AutoServantLevel.performGrailCycle()` now taps a real `GrailLocations.backToEnhancementClick` after each grail animation and waits up to 5 s for the servant enhancement screen to return, exiting `Done` on timeout instead of dead-ending in a rapid-tap loop. The `AutoServantLevel` loop screen map gains a Palingenesis-menu handler with a 10-attempt bound.
+- **M10** — Config migration: `PreferencesImpl.battleConfigs` falls back to SharedPreferences when the SAF `configs/` listing is empty (user-deleted folder no longer shows zero configs). `BattleConfigMigration` only bumps `migrationVersion` when every config migrated cleanly — failed configs retry on the next launch.
+- **M11** — `ConsumableLocations` adds `Location.isPlaceholder()`; `AutoBattle.handleTeapot/handleStormPod` skip and log the Use/Cancel tap while it is still the `(0, 0)` placeholder, so committing the template PNGs cannot accidentally activate wrong-corner taps.
+- **O5** — `SessionHintsManager` now writes per-config `session_hints_<id>.json` files, deduplicates identical hints on write and keeps the 10-entry cap, so stale advice from other configs no longer bleeds into the AI system prompt.
+
 ### Critical — EX-off cooldown suppression (audit H1)
 - `AutoSkill.executeCommand()` and `SkillSpam.spamSkills()` no longer call `skillCooldownTracker.recordSkillUsed()` unconditionally. Recording is now gated behind `prefs.useExFeatures`, matching the existing gating of `nextTurn()` in `Battle.onTurnStarted()` and of the shuffle-cast recording. Previously, with EX features off, every preset/spam cast was recorded at turn 0 while the tracker's turn counter never advanced, so `isAvailable()` returned false for every recorded skill for the entire run — multi-wave presets and spam configs silently lost most of their skill usage compared to the Play Store build. The EX-off path is again byte-equivalent to upstream behaviour (no tracker interaction at all).
 - `runExOffFallback()` now records each successful fallback cast in the tracker (`recordSkillUsed(skill.autoSkillCode, currentTurn)`) — EX-only, so the assist path's gap-fill and the next turn's availability checks stay accurate without reintroducing the EX-off recording asymmetry (audit M1).
@@ -67,6 +75,11 @@
 - Skills still on cooldown per the tracker are skipped with `continue`; the attempt counter is not incremented for skipped skills.
 - Each individual cast is still wrapped in its own try/catch — a cast failure logs `AutoRecovered` and continues to the next skill, never stalling the run.
 - EX-on path is completely unaffected; this fix applies only inside the `if (!prefs.useExFeatures)` block.
+
+## v3094-ex.9.6.1 (hotfix)
+### Critical — Fallback fires on every preset turn
+- `Battle.kt` `presetSkillCommand` defaulted to `AutoSkillCommand.parse("")` (empty) because Hilt cannot inject `AutoSkillCommand` into a Kotlin default parameter. The fallback `hasConfigured` check used this empty command and always saw zero configured actions — so `runExOffFallback()` fired on **every turn**, including turns where the preset had just run skills. This caused supports to spam skills to `dpsTarget` immediately after the preset on every single turn.
+- Fix: added `AutoSkill.hasActionsAt(stage, turn)` which reads from the actual injected `skillCommand` (`battleConfig.skillCommand`). The `hasConfigured` check now consults this method first.
 
 ## v3094-ex.9.5
 

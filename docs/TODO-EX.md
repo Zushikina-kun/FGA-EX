@@ -70,6 +70,15 @@ resolved.
 - ✅ **DONE** — **Enemy class placeholder assets removed** — the fourteen 1×1 placeholder `enemy_class_*.png` files were deleted in v3094-ex.9.8 because they always template-matched and made `EnemyClassDetector` report Saber for every enemy. Detection now returns null (sticky asset-missing flag) until real 720p captures land.
 - ✅ **DONE** — **Wide-screen skill icon row** — `BattleScreenLocations.locate(Skill.Servant)` uses centre-relative `xFromCenter()` offsets measured on the Poco X6 Pro instead of the fixed `+108` wide shift, so preset/spam skill taps no longer land on the neighbouring servant's icon (v3094-ex.9.8).
 
+## Bug fixes landed in v3094-ex.9.8.1
+
+- ✅ **DONE** — **Assist-mode fallback gate (audit M2)** — `hasActionsAt()` now consulted in the assist-mode fallback check, preventing the fallback from misfiring on turns where the preset has configured moves (v3094-ex.9.8.1).
+- ✅ **DONE** — **NP gauge / HP bar regions for 16:9 devices (audit M3)** — `isWide` branching added to `npGaugeRegion*`, `enemyHpBarRegion*`, `enemyClassRegion*` — standard 16:9 devices now use upstream reference offsets; wide (Poco X6 Pro) keeps calibrated values (v3094-ex.9.8.1).
+- ✅ **DONE** — **AutoServantLevel grail cycle dead-end (audit M9)** — `performGrailCycle()` now taps `GrailLocations.backToEnhancementClick` after each grail and waits for the servant screen; no more infinite rapid-tap on the Palingenesis screen after a successful grail (v3094-ex.9.8.1).
+- ✅ **DONE** — **Config migration edge cases (audit M10)** — empty SAF listing falls back to SharedPreferences; failed config migrations retry on next launch (v3094-ex.9.8.1).
+- ✅ **DONE** — **Teapot/storm pod placeholder tap guard (audit M11)** — `handleTeapot/handleStormPod` skip the tap while `Location(0,0)` placeholder is in place; safe to commit template PNGs without wrong-corner taps firing (v3094-ex.9.8.1).
+- ✅ **DONE** — **KB hints per-config + deduped (audit O5)** — `SessionHintsManager` scopes hints per battle config and deduplicates on write (v3094-ex.9.8.1).
+
 ## Bug fixes landed in v3094-ex.9.8
 
 - ✅ **DONE** — **AutoGrail unbounded loop (audit M8)** — `grailLoop()` bounds `grailsUsed` by `GrailLevelTable.grailsNeeded(lowest natural max, target) + 2` and exits `Done` when OCR keeps failing instead of re-tapping Enhance forever; level-cap OCR in `AutoGrail`/`AutoServantLevel` now takes the LAST digit sequence so "100/102" reads the cap, not the current level.

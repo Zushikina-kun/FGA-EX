@@ -53,6 +53,9 @@ These are standalone fixes and features that do not touch the battle/card hot pa
 | Lottery long press spin | ❌ | ✅ | Hold the spin button instead of 20 taps — faster box clearing (default off, Android 8.0+) |
 | Support selection confirm retry | ❌ | ✅ | Retries the support tap once if the screen doesn't navigate away (upstream #2165) |
 | Spam double-cast prevention | ❌ | ✅ | Spam skips skills already used this turn by the AI planner |
+| fgaex sideload build | ❌ | ✅ | Release-grade APK signed with debug key, no `.test` suffix — installs over the green OG build |
+| Wide-screen skill tap calibration | ❌ | ✅ | Skill icon positions use per-icon `xFromCenter()` offsets for 20:9 devices (Poco X6 Pro etc.) |
+| NP level support filter | ❌ | ✅ | OCR-based detection of NP badge level in support list; filters by minimum NP level |
 
 ## EX Features ON — full feature list
 
@@ -60,12 +63,14 @@ These features are only active when **EX Features** is enabled in Settings → B
 
 | Feature | Notes |
 |---|---|
-| AI turn planner | LLM decides skills and NPs each turn; preset command string is ignored entirely |
+| AI turn planner | LLM decides skills and NPs each turn |
+| AI Assist Mode (default ON when EX on) | Preset runs first as the law; AI gap-fills uncovered skills and adds charged NPs the preset didn't fire. AI cannot override what the preset did. |
+| AI Auto Mode (legacy, opt-in) | LLM owns the whole turn; preset command string is ignored. Enable via "AI Auto Mode" toggle when EX is on. |
 | AI card picker | LLM chooses which face cards to tap (3 s per-turn budget); hidden in UI when EX off |
 | Skill cooldown tracking | Tracks per-skill cooldowns across waves; filters available skills for AI prompts |
 | NP gauge reading | Reads live NP % each turn; logs to logcat as `NP gauge: A=x%, B=x%, C=x%` for verification |
 | Chain priority modes | BraveChainPriority, MightyChain (QAB), QuickFirst face card ordering; hidden in UI when EX off |
-| AI Auto Mode | LLM replaces the AutoSkill command string entirely for every turn |
+| AI battle memory (4 layers) | Last-turn summary, wave history, cross-run session context, self-improving KB hints — all injected into AI prompt |
 | NL→AutoSkill | Type a plain-language skill rotation; app generates the AutoSkill string |
 
 ## LLM provider chain
@@ -76,7 +81,7 @@ When EX Features is on and an API key is configured, FGA-EX tries providers in t
 2. Google Gemini
 3. Groq
 
-The total LLM budget per turn is **5 seconds** (3 s for card picking). If all providers fail within that budget, that turn runs skill-less. The preset command string is **never** consulted as a fallback when EX Features is on.
+The total LLM budget per turn is **5 seconds** (3 s for card picking). If all providers fail within that budget, the preset result stands (AI Assist Mode) or the turn runs skill-less (AI Auto Mode). In **AI Assist Mode** (default), the preset **always runs first** — the LLM only adds to it. In **AI Auto Mode**, the preset is not consulted.
 
 ## NP gauge calibration
 
