@@ -87,6 +87,10 @@ interface IPreferences {
     val gestures: IGesturesPreferences
 
     var ceBombTargetRarity: Int
+    val ceBomb: ICEBombPreferences
+
+    /** Template overrides: map of image filename → server simple name (e.g. "En", "Jp"). */
+    val templateOverrides: Map<String, String>
 
     val tapDuringNpAnimation: Boolean
 

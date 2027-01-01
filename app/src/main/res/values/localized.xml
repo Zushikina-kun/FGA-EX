@@ -758,6 +758,9 @@ Alternatively, turn off \"Use Shizuku\" in Settings → Advanced."</string>
 
 Restart the Service in the Shizuku app, then try again."</string>
     <string name="error_no_suitable_target_ce_found">"No suitable target CE found"</string>
+    <string name="ce_bomb_no_fodder_found">"No fodder CEs found"</string>
+    <string name="ce_bomb_no_target_found">"No target CE found"</string>
+    <string name="ce_bomb_aborted">"CE Bomb aborted"</string>
     <string name="error_game_server_not_detected">"FGA couldn't detect which FGO server is running. Leave FGO and open it again, then retry.
 
 If your FGO version isn't recognized or runs inside an app cloner, select your server under %1$s > %2$s > %3$s instead."</string>

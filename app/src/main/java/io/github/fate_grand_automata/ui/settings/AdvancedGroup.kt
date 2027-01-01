@@ -42,8 +42,22 @@ import io.github.fate_grand_automata.ui.prefs.remember
 import io.github.fate_grand_automata.util.stringRes
 import rikka.shizuku.Shizuku
 
-fun SettingsEntries.advancedGroup(vm: SettingsViewModel, goToFineTune: () -> Unit) {
+fun SettingsEntries.advancedGroup(
+    vm: SettingsViewModel,
+    goToFineTune: () -> Unit,
+    onNavigateToTemplateOverrides: () -> Unit = {
+    },
+) {
     val prefs = vm.prefsCore
+
+    item {
+        Preference(
+            title = "Template Overrides",
+            summary = "Redirect image lookups to a different server's asset folder",
+            icon = icon(R.drawable.ic_tune),
+            onClick = onNavigateToTemplateOverrides,
+        )
+    }
 
     item {
         remember { LanguagePref() }.ListPreference(

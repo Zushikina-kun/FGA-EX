@@ -7,6 +7,7 @@ import io.github.fate_grand_automata.scripts.enums.GameServer
 import io.github.fate_grand_automata.scripts.enums.GameServers
 import io.github.fate_grand_automata.scripts.prefs.IAppendUpgradePreferences
 import io.github.fate_grand_automata.scripts.prefs.IBattleConfig
+import io.github.fate_grand_automata.scripts.prefs.ICEBombPreferences
 import io.github.fate_grand_automata.scripts.prefs.IGesturesPreferences
 import io.github.fate_grand_automata.scripts.prefs.ILlmPreferences
 import io.github.fate_grand_automata.scripts.prefs.IPerServerConfigPrefs
@@ -146,6 +147,29 @@ class PreferencesImpl @Inject constructor(val prefs: PrefsCore, private val comp
     override var maxGoldEmberTotalCount by prefs.maxGoldEmberTotalCount
 
     override var ceBombTargetRarity by prefs.ceBombTargetRarity
+
+    override val ceBomb: ICEBombPreferences = CEBombPrefs(prefs)
+
+    // Cached at startup / cache-clear; refreshed by refreshTemplateOverrides()
+    private var _templateOverrides: Map<String, String> = emptyMap()
+    override val templateOverrides: Map<String, String> get() = _templateOverrides
+
+    fun refreshTemplateOverrides() {
+        _templateOverrides = try {
+            val json = org.json.JSONObject(prefs.templateOverrides.get())
+            buildMap {
+                for (key in json.keys()) {
+                    put(key, json.getString(key))
+                }
+            }
+        } catch (e: Exception) {
+            emptyMap()
+        }
+    }
+
+    init {
+        refreshTemplateOverrides()
+    }
 
     override val tapDuringNpAnimation by prefs.tapDuringNpAnimation
 

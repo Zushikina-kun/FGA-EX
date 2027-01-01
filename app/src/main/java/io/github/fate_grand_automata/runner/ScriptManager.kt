@@ -35,6 +35,7 @@ import io.github.fate_grand_automata.scripts.prefs.IPreferences
 import io.github.fate_grand_automata.shizuku.ShizukuConnection
 import io.github.fate_grand_automata.ui.exit.AppendExit
 import io.github.fate_grand_automata.ui.exit.BattleExit
+import io.github.fate_grand_automata.ui.exit.CEBombExit
 import io.github.fate_grand_automata.ui.exit.GrailExit
 import io.github.fate_grand_automata.ui.exit.SkillExit
 import io.github.fate_grand_automata.ui.launcher.ScriptLauncher
@@ -153,6 +154,14 @@ class ScriptManager @Inject constructor(
                 exception = exception,
                 onClose = onClose,
                 onCopy = { clipboardManager.set(context, exception) },
+            )
+        }
+
+    private suspend fun showCEBombExit(context: Context, exception: AutoCEBomb.ExitException) =
+        showExitDialog(context) { onClose ->
+            CEBombExit(
+                exception = exception,
+                onClose = onClose,
             )
         }
 
@@ -366,10 +375,22 @@ class ScriptManager @Inject constructor(
                     AutoCEBomb.ExitReason.NoSuitableTargetCEFound -> context.getString(
                         R.string.error_no_suitable_target_ce_found,
                     )
+
+                    AutoCEBomb.ExitReason.NoFodderFound -> context.getString(
+                        R.string.ce_bomb_no_fodder_found,
+                    )
+
+                    AutoCEBomb.ExitReason.NoTargetFound -> context.getString(
+                        R.string.ce_bomb_no_target_found,
+                    )
+
+                    AutoCEBomb.ExitReason.Abort -> context.getString(
+                        R.string.ce_bomb_aborted,
+                    )
                 }
 
                 messages.notify(msg)
-                messageBox.show(scriptExitedString, msg)
+                showCEBombExit(service, e)
             }
 
             is KnownException -> {

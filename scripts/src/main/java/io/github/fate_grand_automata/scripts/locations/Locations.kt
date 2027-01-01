@@ -19,6 +19,7 @@ class Locations @Inject constructor(
     val consumable: ConsumableLocations,
     val append: AppendLocations,
     val grail: GrailLocations,
+    val ceBomb: CEBombLocations,
 ) : IScriptAreaTransforms by scriptAreaTransforms {
 
     // Widened from Region(120, 1000, 800, 300) to cover the Repeat button position

@@ -48,4 +48,10 @@ sealed interface Route : NavKey {
 
     @Serializable
     data class Spam(override val id: String) : BattleConfig
+
+    @Serializable
+    data object TemplateOverrides : Route
+
+    @Serializable
+    data object GitHubBackup : Route
 }

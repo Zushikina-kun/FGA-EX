@@ -45,7 +45,7 @@ fun ScriptLauncher(
 
                 ScriptModeEnum.PresentBox -> giftBoxLauncher(prefs, modifier)
 
-                ScriptModeEnum.CEBomb -> ceBombLauncher(prefs, modifier)
+                ScriptModeEnum.CEBomb -> ceBombLauncher(prefs, prefsCore, modifier)
 
                 ScriptModeEnum.ServantLevel -> servantLevelLauncher(prefsCore.servantEnhancement, modifier)
 

@@ -113,6 +113,22 @@ class PrefsCore @Inject constructor(maker: PrefMaker, @param:ApplicationContext 
     val maxGoldEmberTotalCount = maker.int("max_gold_ember_total_count", 100)
 
     val ceBombTargetRarity = maker.int("ce_bomb_target_rarity", 1)
+    val ceBombFodderRarities = maker.stringSet("ce_bomb_fodder_rarities")
+    val ceBombSkipAutoLock = maker.bool("ce_bomb_skip_auto_lock", default = false)
+    val ceBombSkipSortSetup = maker.bool("ce_bomb_skip_sort_setup", default = false)
+    val ceBombSkipFilterSetup = maker.bool("ce_bomb_skip_filter_setup", default = false)
+
+    // Template overrides: JSON string encoding Map<filename, GameServer.simple>
+    val templateOverrides = maker.string("template_overrides", default = "{}")
+
+    // GitHub repo backup
+    val githubBackupAccount = maker.string("github_backup_account", default = "")
+    val githubBackupRepo = maker.string("github_backup_repo", default = "")
+
+    // Token stored as a plain string pref; warn in UI that it is stored locally
+    // Do NOT log or print the token anywhere
+    val githubBackupToken = maker.string("github_backup_token", default = "")
+    val githubBackupLastSync = maker.stringAsLong("github_backup_last_sync", 0L)
 
     val stopAfterThisRun = maker.bool("stop_after_this_run")
     val skipServantFaceCardCheck = maker.bool("skip_servant_face_card_check")

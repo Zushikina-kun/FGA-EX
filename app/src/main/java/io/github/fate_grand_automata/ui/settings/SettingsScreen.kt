@@ -37,6 +37,8 @@ fun SettingsScreen(
     gistBackupVm: GistBackupViewModel = viewModel(),
     laplaceVm: LaplaceViewModel = viewModel(),
     navigateToFineTune: () -> Unit,
+    navigateToTemplateOverrides: () -> Unit = {},
+    navigateToGitHubBackup: () -> Unit = {},
 ) {
     val pickDirectory = rememberLauncherForActivityResult(OpenDocTreePersistable()) {
         vm.pickedDirectory(it)
@@ -56,9 +58,17 @@ fun SettingsScreen(
                             pickDirectory.launch(Uri.EMPTY)
                         })
 
-                        SettingsTab.Backup -> backupGroup(vm, gistBackupVm)
+                        SettingsTab.Backup -> backupGroup(
+                            vm,
+                            gistBackupVm,
+                            onNavigateToGitHubBackup = navigateToGitHubBackup,
+                        )
 
-                        SettingsTab.Advanced -> advancedGroup(vm, goToFineTune = navigateToFineTune)
+                        SettingsTab.Advanced -> advancedGroup(
+                            vm,
+                            goToFineTune = navigateToFineTune,
+                            onNavigateToTemplateOverrides = navigateToTemplateOverrides,
+                        )
 
                         SettingsTab.Llm -> llmGroup(vm.prefsCore, laplaceVm)
 

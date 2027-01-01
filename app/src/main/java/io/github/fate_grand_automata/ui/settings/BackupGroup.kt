@@ -17,7 +17,12 @@ import io.github.fate_grand_automata.ui.prefs.remember
 import java.text.DateFormat
 import java.util.Date
 
-fun SettingsEntries.backupGroup(vm: SettingsViewModel, gistVm: GistBackupViewModel) {
+fun SettingsEntries.backupGroup(
+    vm: SettingsViewModel,
+    gistVm: GistBackupViewModel,
+    onNavigateToGitHubBackup: () -> Unit = {
+    },
+) {
     item {
         // The summary lambda is not composable, so the hint is resolved outside of it.
         val patHint = stringResource(R.string.p_backup_github_pat_hint)
@@ -106,6 +111,15 @@ fun SettingsEntries.backupGroup(vm: SettingsViewModel, gistVm: GistBackupViewMod
                 stringResource(R.string.p_backup_never)
             },
             icon = icon(Icons.Default.Schedule),
+        )
+    }
+
+    item {
+        Preference(
+            title = "GitHub Repository Backup",
+            summary = "Back up battle configs to a private GitHub repo and sync across devices",
+            icon = icon(Icons.Default.CloudUpload),
+            onClick = onNavigateToGitHubBackup,
         )
     }
 }

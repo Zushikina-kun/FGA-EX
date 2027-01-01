@@ -44,6 +44,7 @@ import io.github.fate_grand_automata.ui.battle_config_list.NoConfigOpen
 import io.github.fate_grand_automata.ui.card_priority.CardPriorityScreen
 import io.github.fate_grand_automata.ui.card_priority.CardPriorityViewModel
 import io.github.fate_grand_automata.ui.fine_tune.FineTuneScreen
+import io.github.fate_grand_automata.ui.github_backup.GitHubBackupScreen
 import io.github.fate_grand_automata.ui.help.HelpScreen
 import io.github.fate_grand_automata.ui.onboarding.OnboardingScreen
 import io.github.fate_grand_automata.ui.openLinkIntent
@@ -54,6 +55,7 @@ import io.github.fate_grand_automata.ui.settings.SettingsScreen
 import io.github.fate_grand_automata.ui.skill_maker.SkillMakerActivity
 import io.github.fate_grand_automata.ui.spam.SpamScreen
 import io.github.fate_grand_automata.ui.spam.SpamScreenViewModel
+import io.github.fate_grand_automata.ui.template_overrides.TemplateOverridesScreen
 import io.github.fate_grand_automata.util.OpenDocTreePersistable
 
 /** Whether the screen is wide enough for a navigation rail, like landscape phones and tablets. */
@@ -271,6 +273,20 @@ private fun FgaNavDisplay(
                     downloadVm = hiltViewModel(),
                     gistBackupVm = hiltViewModel(),
                     navigateToFineTune = { backStack.add(Route.FineTune) },
+                    navigateToTemplateOverrides = { backStack.add(Route.TemplateOverrides) },
+                    navigateToGitHubBackup = { backStack.add(Route.GitHubBackup) },
+                )
+            }
+            entry<Route.TemplateOverrides> {
+                TemplateOverridesScreen(
+                    vm = hiltViewModel(),
+                    onNavigateBack = { backStack.removeLastOrNull() },
+                )
+            }
+            entry<Route.GitHubBackup> {
+                GitHubBackupScreen(
+                    vm = hiltViewModel(),
+                    onNavigateBack = { backStack.removeLastOrNull() },
                 )
             }
             entry<Route.Help>(metadata = tabTransitions) {

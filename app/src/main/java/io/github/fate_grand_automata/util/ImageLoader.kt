@@ -30,6 +30,19 @@ class ImageLoader @Inject constructor(
 
         val assets = context.assets
 
+        // Check for a user-configured template override for this filename
+        val overrideServerName = prefs.templateOverrides[FileName]
+        if (overrideServerName != null) {
+            val overrideFolder = overrideServerName
+            if (assets.list(overrideFolder)?.contains(FileName) == true) {
+                val inputStream = assets.open("$overrideFolder/$FileName")
+                inputStream.use {
+                    return DroidCvPattern(it, colorManager.isColor, "$overrideFolder/$FileName")
+                }
+            }
+            // Override asset missing — fall through to normal logic silently
+        }
+
         // load image from En by default or from current game server if a custom image exists
         val gameServerWithImage = if (assets.list(gameServerPath)?.contains(FileName) == true) {
             gameServerPath
@@ -80,6 +93,9 @@ class ImageLoader @Inject constructor(
         }
 
         regionCachedPatterns.clear()
+
+        // Refresh template overrides so mid-settings changes take effect on next run
+        (prefs as? io.github.fate_grand_automata.prefs.PreferencesImpl)?.refreshTemplateOverrides()
 
         clearSupportCache()
     }
