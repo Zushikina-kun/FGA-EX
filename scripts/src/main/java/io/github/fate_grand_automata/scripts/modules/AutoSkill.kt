@@ -54,18 +54,25 @@ class AutoSkill @Inject constructor(
                 }
                 act(action)
 
-                when (action) {
-                    is AutoSkillAction.ServantSkill -> skillCooldownTracker.recordSkillUsed(
-                        action.skill.autoSkillCode,
-                        cooldownTurn,
-                    )
+                // EX-only recording: with EX features off the tracker's turn counter never
+                // advances (Battle.onTurnStarted gates nextTurn() on useExFeatures), so a
+                // recorded skill would stay "on cooldown" for the whole run and suppress all
+                // later preset/spam casts of it. Gating here keeps the EX-off path identical
+                // to upstream FGA, which has no cooldown tracker at all.
+                if (prefs.useExFeatures) {
+                    when (action) {
+                        is AutoSkillAction.ServantSkill -> skillCooldownTracker.recordSkillUsed(
+                            action.skill.autoSkillCode,
+                            cooldownTurn,
+                        )
 
-                    is AutoSkillAction.MasterSkill -> skillCooldownTracker.recordSkillUsed(
-                        action.skill.autoSkillCode,
-                        cooldownTurn,
-                    )
+                        is AutoSkillAction.MasterSkill -> skillCooldownTracker.recordSkillUsed(
+                            action.skill.autoSkillCode,
+                            cooldownTurn,
+                        )
 
-                    else -> {}
+                        else -> {}
+                    }
                 }
             }
         }

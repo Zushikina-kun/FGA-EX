@@ -67,6 +67,16 @@ resolved.
 - ✅ **DONE** — **AutoGrail** — `AutoGrail` entrypoint with grail loop + OCR level cap reading, GrailLocations (placeholder coords), GrailPrefsCore, GrailLevelTable, mandatory confirmation dialog, rarity selector, target level picker, GrailLauncher, GrailExit (v3094-ex.9.4).
 - ✅ **DONE** — **Raid improvements** — RaidDetector module (template match, false on any exception), raid flag stored in BattleState, AI prompt injection in EX-on branch, raidModeMaxSpeed pacing, end-of-raid handler, autoDetectRaidMode + raidModeMaxSpeed prefs + UI toggles (v3094-ex.9.4).
 
+- ✅ **DONE** — **Enemy class placeholder assets removed** — the fourteen 1×1 placeholder `enemy_class_*.png` files were deleted in v3094-ex.9.8 because they always template-matched and made `EnemyClassDetector` report Saber for every enemy. Detection now returns null (sticky asset-missing flag) until real 720p captures land.
+- ✅ **DONE** — **Wide-screen skill icon row** — `BattleScreenLocations.locate(Skill.Servant)` uses centre-relative `xFromCenter()` offsets measured on the Poco X6 Pro instead of the fixed `+108` wide shift, so preset/spam skill taps no longer land on the neighbouring servant's icon (v3094-ex.9.8).
+
+## Bug fixes landed in v3094-ex.9.8
+
+- ✅ **DONE** — **AutoGrail unbounded loop (audit M8)** — `grailLoop()` bounds `grailsUsed` by `GrailLevelTable.grailsNeeded(lowest natural max, target) + 2` and exits `Done` when OCR keeps failing instead of re-tapping Enhance forever; level-cap OCR in `AutoGrail`/`AutoServantLevel` now takes the LAST digit sequence so "100/102" reads the cap, not the current level.
+
+- ✅ **DONE** — **EX-off cooldown suppression (audit H1)** — skill-usage recording in `AutoSkill`/`SkillSpam`/`runExOffFallback` is gated behind `prefs.useExFeatures`, restoring upstream behaviour when EX is off (v3094-ex.9.8).
+- ✅ **DONE** — **Slot names under R8** — `FieldSlot.name`/`TeamSlot.name` return literal labels via explicit `when` expressions plus proguard keep rules, so AI prompts, Spam V2 KB matching and debug sidecars keep working in minified builds (v3094-ex.9.8).
+
 ## Bug fixes landed in v3094-ex.9.7
 
 - ✅ **DONE** — **Preset-first AI-assist rearchitecture** — When EX is on and `useAiAssistMode = true` (default), the preset (`autoSkill.execute`) now always runs first as the law. After the preset, `runAiGapFill()` computes uncovered skills (available tokens not cast by the preset) and passes them to `planTurn()` with preset context injected into the prompt. The AI may only ADD skills and NPs; it cannot remove or reorder what the preset chose. `mergeNpUsage()` unions preset + AI NPs; `cardsBeforeNP` always comes from the preset. The old "AI owns the whole turn" path remains accessible when `useAiAssistMode = false`.

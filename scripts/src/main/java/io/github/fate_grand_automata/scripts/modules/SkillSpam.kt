@@ -85,8 +85,13 @@ class SkillSpam @Inject constructor(
                             caster.castServantSkill(skill, target)
 
                             // Spam casts sit outside AutoSkill.executeCommand, so record them
-                            // here to keep the cooldown availability list accurate.
-                            skillCooldownTracker.recordSkillUsed(skill.autoSkillCode)
+                            // here to keep the cooldown availability list accurate — EX-only,
+                            // for the same reason as the AutoSkill recording: the tracker's
+                            // turn counter never advances when EX features are off, so a
+                            // recorded skill would be suppressed for the rest of the run.
+                            if (prefs.useExFeatures) {
+                                skillCooldownTracker.recordSkillUsed(skill.autoSkillCode)
+                            }
                         }
                     }
                 }

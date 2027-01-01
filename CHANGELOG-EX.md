@@ -1,4 +1,23 @@
 # FGA-EX Changelog
+## v3094-ex.9.8
+### Critical — EX-off cooldown suppression (audit H1)
+- `AutoSkill.executeCommand()` and `SkillSpam.spamSkills()` no longer call `skillCooldownTracker.recordSkillUsed()` unconditionally. Recording is now gated behind `prefs.useExFeatures`, matching the existing gating of `nextTurn()` in `Battle.onTurnStarted()` and of the shuffle-cast recording. Previously, with EX features off, every preset/spam cast was recorded at turn 0 while the tracker's turn counter never advanced, so `isAvailable()` returned false for every recorded skill for the entire run — multi-wave presets and spam configs silently lost most of their skill usage compared to the Play Store build. The EX-off path is again byte-equivalent to upstream behaviour (no tracker interaction at all).
+- `runExOffFallback()` now records each successful fallback cast in the tracker (`recordSkillUsed(skill.autoSkillCode, currentTurn)`) — EX-only, so the assist path's gap-fill and the next turn's availability checks stay accurate without reintroducing the EX-off recording asymmetry (audit M1).
+### Wide-screen skill taps (audit O2)
+- `BattleScreenLocations.locate(Skill.Servant)`: the fixed `+108` wide-screen shift of upstream's absolute 1440p x values is replaced by centre-relative `xFromCenter()` offsets measured per icon from a battle screenshot on the Poco X6 Pro (1601×720 game area, 3202-wide script space): `(image_x × 1601/1079 × 2) − 1601`. The game stretches the skill row on wide screens, so the outer servants' icons drifted up to ~2xx script px from the old shift and preset/spam taps landed on the neighbouring servant's skill icon (supports buffing themselves instead of the DPS). 16:9 devices keep upstream's absolute values unchanged; all derived regions (`servantPresentRegion`, `servantChangeCheckRegion`, `imageRegion` for spam checks) follow the new locations automatically.
+### Minified-build slot names (audit M7)
+- `FieldSlot.name` / `TeamSlot.name` no longer use `::class.simpleName` (which R8 renames in the minified `release`/`fgaex` build types, breaking every literal "A".."F" comparison). Both are now explicit `when` expressions returning the literal labels. Belt-and-suspenders keep rules for `scripts.models.FieldSlot`/`TeamSlot` (and their nested objects) were added to `app/proguard-rules.pro`. Fixes servant-name enrichment in AI prompts, Spam V2 KB slot matching, debug-sidecar slot keys and `mainDpsSlot` in the planner prompt.
+### Enemy class placeholders removed (audit M5)
+- The fourteen 1×1 (66-byte) `enemy_class_*.png` placeholder PNGs were deleted from `app/src/main/assets/En/`. They always template-matched, so `EnemyClassDetector` returned `EnemyClass.Saber` for every enemy slot and injected false class data into the EX-on prompt. Detection now takes the intended `IOException` → null path until real 720p captures land; the sticky `anyAssetMissing` flag already stops the loader from retrying all 14 candidates on every turn after the first miss.
+### AutoGrail safety ceiling and OCR (audit M8)
+- `AutoGrail.grailLoop()` bounds `grailsUsed` by `GrailLevelTable.grailsNeeded(lowest natural max, grailTargetLevel) + 2` inside the `Screen.GrailMenu` branch; when exceeded it exits with `ExitReason.Done` instead of re-tapping Enhance forever on a persistent OCR failure.
+- `readCurrentLevelCap()` (AutoGrail) and `readCurrentLevelCapForGrail()` (AutoServantLevel) now parse the LAST digit sequence in the OCR text, so a region reading "100/102" yields the right-hand cap instead of the left-hand current level.
+### Repo hygiene (audit O4)
+- `.gitattributes` now sets `* text=auto eol=lf` plus explicit binary rules for png/jpg/apk/keystore, eliminating the 91-file phantom-dirty CRLF noise; the tree was renormalized in the same commit.
+- `*.apk` (and `.agents/`) were added to `.gitignore`; the two ~80 MB release APKs that sat untracked in the repo root were moved to `app/build/outputs/apk/`, the only place build artifacts belong.
+### Coordinate device-specificity documented (audit M3)
+- `BattleScreenLocations.kt` and `docs/TODO-EX.md` now state explicitly that the `npGaugeRegion*`, `enemyHpBarRegion*` and `enemyClassRegion*` offsets were calibrated on a Poco X6 Pro (1601×720) and may resolve off-screen (returning null) on standard 16:9 devices, and that the HP/class y values remain unverified 720p-scale numbers. The real multi-device solution needs a calibration framework and stays deferred.
+
 
 ## v3094-ex.9.7
 

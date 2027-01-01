@@ -951,9 +951,17 @@ class Battle @Inject constructor(
                 try {
                     caster.castServantSkill(skill, dpsTarget)
                     // Only count a successful cast against the attempt budget and record it in
-                    // the tracker. A throw before this line leaves the slot free for a future
-                    // attempt and does not burn one of the 20 slots unnecessarily.
+                    // the tracker (EX-only recording — the tracker's turn counter never
+                    // advances when EX features are off). A throw before this line leaves the
+                    // slot free for a future attempt and does not burn one of the 20 slots
+                    // unnecessarily.
                     fallbackSkillAttempts++
+                    if (prefs.useExFeatures) {
+                        skillCooldownTracker.recordSkillUsed(
+                            skill.autoSkillCode,
+                            skillCooldownTracker.currentTurn,
+                        )
+                    }
                 } catch (e: Exception) {
                     if (e is ScriptAbortException || e is AutoBattle.BattleExitException) throw e
                     messages.log(

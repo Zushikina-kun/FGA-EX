@@ -21,5 +21,9 @@ scripts/bin/
 
 # Agent research scratch, not part of the app
 .agents/tasks/*-research.md
+# Agent task workspaces (audit reports, reviews) — never commit them
+.agents/
+# Release APKs are build artifacts and live in app/build/outputs/apk only
+*.apk
 # User preset reference files (personal .fga configs)
 /FGA/

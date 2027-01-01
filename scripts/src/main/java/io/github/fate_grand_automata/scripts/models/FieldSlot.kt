@@ -5,8 +5,18 @@ sealed class FieldSlot(val position: Int) {
     object B : FieldSlot(2)
     object C : FieldSlot(3)
 
-    /** Stable label ("A".."C") used for AI prompt slot keys. */
-    val name: String get() = this::class.simpleName ?: "Unknown"
+    /**
+     * Stable label ("A".."C") used for AI prompt slot keys, KB slot matching and debug-sidecar
+     * keys. Implemented as literal strings instead of `::class.simpleName` because R8 renames
+     * the objects in minified release builds, which silently broke every literal "A"/"B"/"C"
+     * comparison downstream.
+     */
+    val name: String
+        get() = when (this) {
+            FieldSlot.A -> "A"
+            FieldSlot.B -> "B"
+            FieldSlot.C -> "C"
+        }
 
     companion object {
         val list by lazy { listOf(A, B, C) }

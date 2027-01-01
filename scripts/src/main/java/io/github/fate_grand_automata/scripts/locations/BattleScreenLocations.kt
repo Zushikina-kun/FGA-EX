@@ -40,17 +40,57 @@ class BattleScreenLocations @Inject constructor(
         ServantTarget.SpecialTarget.Choice3OptionC -> 670
     }?.let { x -> Location(x, 880) }?.xFromCenter()
 
-    fun locate(skill: Skill.Servant) = when (skill) {
-        Skill.Servant.A1 -> 148
-        Skill.Servant.A2 -> 324
-        Skill.Servant.A3 -> 500
-        Skill.Servant.B1 -> 784
-        Skill.Servant.B2 -> 960
-        Skill.Servant.B3 -> 1136
-        Skill.Servant.C1 -> 1418
-        Skill.Servant.C2 -> 1594
-        Skill.Servant.C3 -> 1770
-    }.let { x -> Location(x + if (isWide) 108 else 0, if (isWide) 1117 else 1158) }
+    /**
+     * Skill icon row.
+     *
+     * Non-wide (16:9) devices keep upstream's absolute 1440p x values unchanged.
+     *
+     * Wide devices (wider than 18:9) use centre-relative offsets instead of the old fixed
+     * `+108` shift of the absolute values: the game stretches the skill row horizontally
+     * on wide screens, so a uniform shift cannot track the outer servants' icons and preset
+     * taps landed on the neighbouring servant's skill icon (supports buffing themselves
+     * instead of the DPS). Offsets below were measured from a battle screenshot on a Poco
+     * X6 Pro (1601×720 game area, 3202-wide script space) as
+     * `(image_x × 1601/1079 × 2) − 1601` per icon, mirroring the centre anchoring already
+     * used by [locate] for [ServantTarget]. Y values are kept from the previous wide/normal
+     * pair. Consumers that derive regions from these locations
+     * ([servantPresentRegion], [servantChangeCheckRegion], [imageRegion]) follow automatically.
+     */
+    fun locate(skill: Skill.Servant): Location {
+        val y = if (isWide) 1117 else 1158
+
+        if (!isWide) {
+            return Location(
+                when (skill) {
+                    Skill.Servant.A1 -> 148
+                    Skill.Servant.A2 -> 324
+                    Skill.Servant.A3 -> 500
+                    Skill.Servant.B1 -> 784
+                    Skill.Servant.B2 -> 960
+                    Skill.Servant.B3 -> 1136
+                    Skill.Servant.C1 -> 1418
+                    Skill.Servant.C2 -> 1594
+                    Skill.Servant.C3 -> 1770
+                },
+                y,
+            )
+        }
+
+        return Location(
+            when (skill) {
+                Skill.Servant.A1 -> -1319
+                Skill.Servant.A2 -> -1141
+                Skill.Servant.A3 -> -963
+                Skill.Servant.B1 -> -503
+                Skill.Servant.B2 -> -325
+                Skill.Servant.B3 -> -147
+                Skill.Servant.C1 -> 328
+                Skill.Servant.C2 -> 565
+                Skill.Servant.C3 -> 743
+            },
+            y,
+        ).xFromCenter()
+    }
 
     fun locate(enemy: EnemyTarget) = when (enemy) {
         EnemyTarget.A -> 90
@@ -135,6 +175,11 @@ class BattleScreenLocations @Inject constructor(
      *   7. Confirm with the matching .json file — npGauges should show 0–100 not null
      */
     // NP gauge scan regions — xFromCenter() offsets calibrated for Poco X6 Pro (1601×720).
+    // DEVICE-SPECIFIC: these offsets were calibrated on ONE wide device (Poco X6 Pro,
+    // 1601×720 game area / 3202-wide script space) and are NOT valid on standard 16:9
+    // devices — there slot A resolves off the left edge of the game area and every gauge
+    // read returns null, silently disabling NP-gauge context. A proper multi-device
+    // calibration framework is still TODO (docs/TODO-EX.md).
     // Servant portrait centres measured from battle screenshot (1079px image → 1601px game):
     //   Image x: A≈125, B≈540, C≈870 → 1601px: A≈185, B≈801, C≈1291
     //   Offsets from centre(800): A=-615, B=+1, C=+491 → 1440p (×2): A=-1230, B=+2, C=+982
@@ -191,6 +236,10 @@ class BattleScreenLocations @Inject constructor(
      *   y ≈ 155, bar height ≈ 15px, widths ≈ 190px each.
      */
     // Enemy HP bar regions — using xFromCenter() for device-width independence.
+    // DEVICE-SPECIFIC: the x offsets were calibrated on a Poco X6 Pro (1601×720 game area)
+    // and are NOT valid on standard 16:9 devices. The y value (155) is still an unverified
+    // 720p-scale number stored in a 1440p field and likely samples the top HUD band rather
+    // than the bars — see docs/TODO-EX.md before trusting enemyHpFills readings.
     // Poco X6 Pro: 2712×1220 native → 1601×720 game area after FGA scaling.
     // Measured from battle screenshots (3-enemy layout, 1079px wide image → 1601px game):
     //   Image x centres: A≈125px, B≈540px, C≈860px → 1601px: A≈185, B≈801, C≈1276
@@ -218,12 +267,16 @@ class BattleScreenLocations @Inject constructor(
      *       and update the Region values below.
      */
     // TODO: verify coordinates against real device screenshot
+    // DEVICE-SPECIFIC: x offsets follow the Poco X6 Pro (1601×720) calibration above and are
+    // NOT valid on standard 16:9 devices; y = 50 is an unverified value in a 1440p field.
+    // Enemy-class detection also returns null until real class-icon templates are captured
+    // (the 1×1 placeholder PNGs were removed in v3094-ex.9.8).
     val enemyClassRegionA = Region(-665, 50, 60, 60).xFromCenter()
 
-    // TODO: verify coordinates against real device screenshot
+    // TODO: verify coordinates against real device screenshot (see DEVICE-SPECIFIC note above)
     val enemyClassRegionB = Region(-30, 50, 60, 60).xFromCenter()
 
-    // TODO: verify coordinates against real device screenshot
+    // TODO: verify coordinates against real device screenshot (see DEVICE-SPECIFIC note above)
     val enemyClassRegionC = Region(605, 50, 60, 60).xFromCenter()
 
     // Raid mode regions — measured from two 16:9 raid battle screenshots (1079×607 image).

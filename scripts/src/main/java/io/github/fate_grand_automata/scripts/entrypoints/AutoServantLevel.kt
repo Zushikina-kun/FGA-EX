@@ -393,10 +393,12 @@ class AutoServantLevel @Inject constructor(
     /**
      * OCR helper to read the servant's current level cap while on the Palingenesis screen.
      * Returns null on failure — non-fatal, the loop continues.
+     * Takes the LAST digit sequence: the region text can read "100/100 → 100/102", where
+     * the right-hand number is the cap we need.
      */
     private fun readCurrentLevelCapForGrail(): Int? = try {
         val text = locations.grail.currentLevelCapRegion.detectText(upscale = true)
-        Regex("""\d+""").find(text)?.value?.toIntOrNull()
+        Regex("""\d+""").findAll(text).lastOrNull()?.value?.toIntOrNull()
     } catch (e: Exception) {
         null
     }

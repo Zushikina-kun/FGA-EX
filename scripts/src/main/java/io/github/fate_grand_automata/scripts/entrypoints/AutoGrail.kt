@@ -1,5 +1,6 @@
 package io.github.fate_grand_automata.scripts.entrypoints
 
+import io.github.fate_grand_automata.scripts.GrailLevelTable
 import io.github.fate_grand_automata.scripts.IFgoAutomataApi
 import io.github.fate_grand_automata.scripts.Images
 import io.github.fate_grand_automata.scripts.ScriptLog
@@ -112,6 +113,25 @@ class AutoGrail @Inject constructor(
                     if (currentCap != null && currentCap >= targetLevel) {
                         throw GrailStopException(ExitReason.TargetReached)
                     }
+                    // Safety ceiling: when OCR keeps failing (currentCap == null) the branches
+                    // above cannot fire, so the loop below would re-tap Enhance until the
+                    // grail supply runs out. Bound grailsUsed by the table-derived need plus a
+                    // small margin and exit Done — the target may already have been reached.
+                    // The natural max is unknown here (no rarity pref on this entrypoint), so
+                    // the conservative lowest natural max (★1 = 60) yields the largest allowed
+                    // grail count, mirroring AutoServantLevel.performGrailCycle's guard.
+                    val lowestNaturalMax = GrailLevelTable.naturalMax.values.min()
+                    val maxGrailsAllowed =
+                        GrailLevelTable.grailsNeeded(lowestNaturalMax, targetLevel) + 2
+                    if (grailsUsed >= maxGrailsAllowed) {
+                        messages.log(
+                            ScriptLog.AutoRecovered(
+                                "AutoGrail: grailsUsed ($grailsUsed) reached the safety ceiling " +
+                                    "($maxGrailsAllowed) for target level $targetLevel; exiting Done.",
+                            ),
+                        )
+                        throw GrailStopException(ExitReason.Done)
+                    }
                     // If we have already grailed at least once and the cap is still below target,
                     // the servant needs leveling before we can grail again.
                     if (grailsUsed > 0 && currentCap != null && currentCap < targetLevel) {
@@ -211,10 +231,13 @@ class AutoGrail @Inject constructor(
     /**
      * Reads the servant's current level cap via OCR.
      * Returns null if OCR fails — non-fatal, the loop continues.
+     *
+     * The region text can contain two numbers ("Lv.100/100 → Lv.100/102"); the LAST digit
+     * sequence is the right-hand (new) cap, so the first match must never be used.
      */
     private fun readCurrentLevelCap(): Int? = try {
         val text = locations.grail.currentLevelCapRegion.detectText(upscale = true)
-        Regex("""\d+""").find(text)?.value?.toIntOrNull()
+        Regex("""\d+""").findAll(text).lastOrNull()?.value?.toIntOrNull()
     } catch (e: Exception) {
         null
     }

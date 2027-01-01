@@ -10,8 +10,22 @@ sealed class TeamSlot(val position: Int) {
 
     object Unknown : TeamSlot(0)
 
-    /** Stable label ("A".."F", "Unknown") used for AI prompt slot keys. */
-    val name: String get() = this::class.simpleName ?: "Unknown"
+    /**
+     * Stable label ("A".."F", "Unknown") used for AI prompt slot keys, KB slot matching and
+     * debug-sidecar keys. Implemented as literal strings instead of `::class.simpleName`
+     * because R8 renames the objects in minified release builds, which silently broke every
+     * literal slot-name comparison downstream.
+     */
+    val name: String
+        get() = when (this) {
+            TeamSlot.A -> "A"
+            TeamSlot.B -> "B"
+            TeamSlot.C -> "C"
+            TeamSlot.D -> "D"
+            TeamSlot.E -> "E"
+            TeamSlot.F -> "F"
+            TeamSlot.Unknown -> "Unknown"
+        }
 
     override fun toString() = "[$position]"
 
