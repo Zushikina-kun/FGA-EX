@@ -538,3 +538,10 @@ earlier as the v3094-ex.5.1 hotfix and is listed here for completeness.
 - Marked the per-wave servant priority UI (F6) as already complete in the task tracker.
 - Final validation pass and general code cleanup after the initial feature wave.
 - Added redaction of API key literals from audit task documentation.
+
+## v3094-ex.9.10
+
+### New features
+- **Template Overrides**: Users can redirect template image lookups per-filename to another server's folder. Configured in Settings → Template Overrides. Overrides are cached at script startup.
+- **GitHub Backup**: Back up and sync battle configs to a private GitHub repository via the Contents API. Configured in Settings → GitHub Backup. Token stored locally; never logged.
+- **CE EXP Bomb rework**: Full implementation of the ArthurKun21 CE Bomb flow — empty-slot detection, sort/filter setup, target CE selection with auto-lock, auto-fill, enhancement loop. New exit reasons: NoFodderFound, NoTargetFound, Abort. New launcher and exit dialog. Coordinate TODOs marked for device calibration.

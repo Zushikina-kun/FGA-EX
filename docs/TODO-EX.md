@@ -180,3 +180,8 @@ resolved.
 - [ ] **Laplace auth / API key flow** — the Chaldea API fetch implemented in v3094-ex.9.3 uses an unauthenticated public endpoint. If Chaldea introduces rate-limiting or token-gating, an API key preference and Authorization header will need to be added to `LaplaceService`. Track the upstream Chaldea API changelog.
 - [ ] **Battle-config SAF migration UX** — first-launch migration from SharedPreferences to JSON files in the SAF folder needs a one-time migration dialog so existing users do not lose their configs silently. Currently the migration runs automatically on first open; a confirmation screen is deferred.
 - [ ] **Multi-mapping support scripts UI** — the per-servant script override map is functional but has no dedicated UI for adding/removing mappings. The current workaround is editing the JSON config file directly. A chip-based editor in the support settings screen is tracked here.
+
+## Completed in v3094-ex.9.10
+- [x] Template Overrides
+- [x] GitHub Backup for battle configs
+- [x] CE EXP Bomb rework (coordinate calibration still needed — see TODO comments)
