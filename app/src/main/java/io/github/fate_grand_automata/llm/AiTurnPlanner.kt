@@ -10,6 +10,7 @@ class AiTurnPlanner(
     private val llmClient: LlmClient,
     private val knowledgeBase: FgoKnowledgeBase,
     private val learningContext: String? = null,
+    private val configId: String? = null,
 ) : IAiTurnPlanner {
     override fun planTurn(
         stage: Int,
@@ -74,9 +75,9 @@ class AiTurnPlanner(
                 appendLine(raidHint)
                 appendLine()
             }
-            // Layer 4: KB session hints from internal storage.
+            // Layer 4: KB session hints from internal storage, scoped to this battle config.
             val hintsContext = try {
-                knowledgeBase.buildSessionHintsContext()
+                knowledgeBase.buildSessionHintsContext(configId)
             } catch (e: Exception) {
                 ""
             }

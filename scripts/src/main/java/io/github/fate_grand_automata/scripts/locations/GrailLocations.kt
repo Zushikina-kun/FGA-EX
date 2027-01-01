@@ -43,6 +43,14 @@ class GrailLocations @Inject constructor(scriptAreaTransforms: IScriptAreaTransf
     val currentLevelCapRegion: Region = Region(179, 316, 200, 92).xFromCenter()
 
     /**
+     * The top-left "Back to Enhancement" button shared by every enhancement-family screen
+     * (Skill Upgrade, Append, Ascension and Palingenesis) — the same button the ascension
+     * flow returns through. Measured from the Palingenesis screenshot (1079×607 image):
+     * button at x≈75, y≈30 → 1440p centre-relative offset ≈ -1102, y ≈ 71.
+     */
+    val backToEnhancementClick: Location = Location(-1102, 71).xFromCenter()
+
+    /**
      * "Not enough Holy Grails" error dialog region.
      * Uses the same standard insufficient-items dialog as servant leveling.
      * Reference: ServantLevelLocations.emptyEmberOrQPDialogRegion = Region(-113, 1086, 224, 76)

@@ -5,6 +5,13 @@ import io.github.lib_automata.Region
 import javax.inject.Inject
 
 /**
+ * True while a click location is still the unmeasured `Location(0, 0)` placeholder.
+ * Handlers gate their taps on this so committing a dialog template PNG does not
+ * accidentally activate taps aimed at the top-left corner of the game area.
+ */
+fun Location.isPlaceholder(): Boolean = x == 0 && y == 0
+
+/**
  * Locations for the mid-battle AP-restore dialogs (Teapot and Storm Pod).
  *
  * All coordinates are expressed at 1440p against the game area's top-left origin.

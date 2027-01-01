@@ -52,7 +52,7 @@ class Battle @Inject constructor(
         override val sessionSummary: String? get() = null
     },
     private val sessionHints: ISessionHints = object : ISessionHints {
-        override fun recordHint(hint: String) = Unit
+        override fun recordHint(hint: String, configId: String?) = Unit
     },
     /**
      * The preset AutoSkillCommand for the current run. Injected directly so the EX-off fallback
@@ -516,7 +516,12 @@ class Battle @Inject constructor(
                 ) {
                     val safeStage = state.stage.coerceAtLeast(0)
                     val safeTurn = state.turn.coerceAtLeast(0)
+                    // Mirrors the EX-off branch's gate: autoSkill holds the parsed
+                    // battleConfig.skillCommand, so hasActionsAt is the authoritative
+                    // "preset has moves for this turn" check. presetSkillCommand stays only
+                    // as the test seam for runs built with the empty constructor default.
                     val hasConfigured = overrideCommand?.get(safeStage, safeTurn)?.isNotEmpty() == true ||
+                        autoSkill.hasActionsAt(safeStage, safeTurn) ||
                         presetSkillCommand[safeStage, safeTurn].isNotEmpty()
                     if (!hasConfigured) {
                         assistFallbackActive = true
@@ -876,10 +881,12 @@ class Battle @Inject constructor(
                 if (turnCount >= 3 && npNeverFired) {
                     sessionHints.recordHint(
                         "Wave $wave consistently takes $turnCount+ turns — consider saving DPS NP for wave $wave",
+                        battleConfig.id,
                     )
                 } else if (turnCount > 3) {
                     sessionHints.recordHint(
                         "Wave $wave took $turnCount turns — optimise buff order or NP timing for wave $wave",
+                        battleConfig.id,
                     )
                 }
             }

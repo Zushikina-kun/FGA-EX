@@ -7,6 +7,7 @@ import io.github.fate_grand_automata.scripts.ScriptNotify
 import io.github.fate_grand_automata.scripts.enums.GameServer
 import io.github.fate_grand_automata.scripts.enums.GameServers
 import io.github.fate_grand_automata.scripts.enums.MaterialEnum
+import io.github.fate_grand_automata.scripts.locations.isPlaceholder
 import io.github.fate_grand_automata.scripts.models.FieldSlot
 import io.github.fate_grand_automata.scripts.models.TurnRecord
 import io.github.fate_grand_automata.scripts.models.battle.BattleState
@@ -617,27 +618,51 @@ class AutoBattle @Inject constructor(
     /**
      * Handles the Teapot AP-restore dialog.
      * If autoUseTeapot is true, taps the Use button; otherwise taps Cancel.
+     * The tap is gated on the Location.isPlaceholder() helper: while the click location
+     * is still the (0, 0) placeholder, the tap is skipped with a log line so committing
+     * teapot_dialog.png alone cannot send taps to the top-left corner of the game area.
      * TODO: replace placeholder coordinates in ConsumableLocations before committing teapot_dialog.png.
      */
     private fun handleTeapot() {
-        if (prefs.autoUseTeapot) {
-            locations.consumable.teapotUseClick.click()
+        val click = if (prefs.autoUseTeapot) {
+            locations.consumable.teapotUseClick
         } else {
-            locations.consumable.teapotCancelClick.click()
+            locations.consumable.teapotCancelClick
         }
+        if (click.isPlaceholder()) {
+            messages.log(
+                ScriptLog.AutoRecovered(
+                    "Teapot dialog matched but its tap location is still the (0,0) " +
+                        "placeholder; skipping the tap.",
+                ),
+            )
+            return
+        }
+        click.click()
     }
 
     /**
      * Handles the Storm Pod AP-restore dialog.
      * If autoUseStormPod is true, taps the Use button; otherwise taps Cancel.
+     * Gated on the same placeholder check as handleTeapot.
      * TODO: replace placeholder coordinates in ConsumableLocations before committing storm_pod_dialog.png.
      */
     private fun handleStormPod() {
-        if (prefs.autoUseStormPod) {
-            locations.consumable.stormPodUseClick.click()
+        val click = if (prefs.autoUseStormPod) {
+            locations.consumable.stormPodUseClick
         } else {
-            locations.consumable.stormPodCancelClick.click()
+            locations.consumable.stormPodCancelClick
         }
+        if (click.isPlaceholder()) {
+            messages.log(
+                ScriptLog.AutoRecovered(
+                    "Storm Pod dialog matched but its tap location is still the (0,0) " +
+                        "placeholder; skipping the tap.",
+                ),
+            )
+            return
+        }
+        click.click()
     }
 
     /**

@@ -6,5 +6,10 @@ package io.github.fate_grand_automata.scripts
  * All operations are fire-and-forget and must never throw.
  */
 interface ISessionHints {
-    fun recordHint(hint: String) // fire-and-forget, never throws
+    /**
+     * Records a post-run improvement hint, scoped to one battle config when [configId] is
+     * supplied so advice never leaks across configs/servants. A null [configId] writes to the
+     * shared legacy store. Fire-and-forget, never throws.
+     */
+    fun recordHint(hint: String, configId: String? = null)
 }

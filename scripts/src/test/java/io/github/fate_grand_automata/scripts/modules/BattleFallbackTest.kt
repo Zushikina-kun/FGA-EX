@@ -8,6 +8,7 @@ import io.github.fate_grand_automata.scripts.ScriptLog
 import io.github.fate_grand_automata.scripts.ScriptNotify
 import io.github.fate_grand_automata.scripts.locations.Locations
 import io.github.fate_grand_automata.scripts.models.NPUsage
+import io.github.fate_grand_automata.scripts.models.ServantTarget
 import io.github.fate_grand_automata.scripts.models.battle.BattleState
 import io.github.fate_grand_automata.scripts.prefs.IBattleConfig
 import io.github.fate_grand_automata.scripts.prefs.IPreferences
@@ -168,6 +169,7 @@ class BattleFallbackTest {
 
     @Test
     fun `EX on assist — preset still runs when no planner is configured`() {
+        every { autoSkill.hasActionsAt(any(), any()) } returns true
         every { autoSkill.execute(any(), any()) } returns NPUsage.none
         expectNormalAttackFlow()
 
@@ -179,6 +181,7 @@ class BattleFallbackTest {
 
     @Test
     fun `EX on assist — support override script runs instead of the preset`() {
+        every { autoSkill.hasActionsAt(any(), any()) } returns true
         every { autoSkill.executeCommand(any(), any(), any(), any()) } returns NPUsage.none
         expectNormalAttackFlow()
 
@@ -189,5 +192,27 @@ class BattleFallbackTest {
 
         verify { autoSkill.executeCommand(any(), any(), any(), any()) }
         verify(exactly = 0) { autoSkill.execute(any(), any()) }
+    }
+
+    @Test
+    fun `EX on assist — no fallback fires when the preset has actions for the turn`() {
+        // Regression for the v9.6.1 fix missing on the assist branch: hasActionsAt must be
+        // part of the fallback gate there too, so a turn the preset covers never runs the
+        // skill-spam fallback (no caster.castServantSkill taps).
+        every { autoSkill.hasActionsAt(any(), any()) } returns true
+        every { autoSkill.execute(any(), any()) } returns NPUsage.none
+        expectNormalAttackFlow()
+
+        buildBattle(useExFeatures = true, useAiAssistMode = true).performBattle()
+
+        verify { autoSkill.execute(any(), any()) }
+        verify(exactly = 0) { caster.castServantSkill(any(), any<ServantTarget>()) }
+        verify(exactly = 0) {
+            messages.log(
+                match {
+                    it is ScriptLog.AutoRecovered && it.reason.contains("fallback activated")
+                },
+            )
+        }
     }
 }

@@ -63,13 +63,14 @@ class FgoKnowledgeBase @Inject constructor(
     }
 
     /**
-     * Session improvement hints derived from post-run pattern analysis.
+     * Session improvement hints derived from post-run pattern analysis, scoped to
+     * [configId]'s battle config so hints never leak across configs.
      * Reads up to 5 recent hints from internal storage and formats them under a header.
      * Returns an empty string when no hints are available.
      */
-    fun buildSessionHintsContext(): String {
+    fun buildSessionHintsContext(configId: String? = null): String {
         val hints = try {
-            sessionHintsManager.readHints()
+            sessionHintsManager.readHints(configId)
         } catch (e: Exception) {
             return ""
         }

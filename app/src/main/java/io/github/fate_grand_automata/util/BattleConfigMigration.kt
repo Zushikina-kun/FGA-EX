@@ -107,9 +107,18 @@ class BattleConfigMigration @Inject constructor(
         }
 
         try {
-            migrateConfigs()
-            prefsCore.migrationVersion.set(CURRENT_MIGRATION_VERSION)
-            Timber.i("BattleConfig migration to v$CURRENT_MIGRATION_VERSION complete")
+            val allConfigsMigrated = migrateConfigs()
+            if (allConfigsMigrated) {
+                prefsCore.migrationVersion.set(CURRENT_MIGRATION_VERSION)
+                Timber.i("BattleConfig migration to v$CURRENT_MIGRATION_VERSION complete")
+            } else {
+                // Leave the version below CURRENT so the next launch retries the configs
+                // that failed. SharedPreferences stay authoritative either way.
+                Timber.w(
+                    "BattleConfig migration incomplete; keeping version at " +
+                        "${prefsCore.migrationVersion.get()} to retry on next launch",
+                )
+            }
         } catch (e: Exception) {
             // A partial migration is safe — the fallback read path still uses SharedPreferences,
             // and runIfNeeded will retry on next launch.
@@ -117,18 +126,28 @@ class BattleConfigMigration @Inject constructor(
         }
     }
 
-    private fun migrateConfigs() {
+    /**
+     * Migrates every config that still has unmigrated SharedPreferences data.
+     *
+     * @return true only when every config either migrated, already had its JSON file, or had
+     * nothing to migrate. Any per-config failure returns false so [runIfNeeded] leaves the
+     * migration version unbumped and the config is retried on the next launch.
+     */
+    private fun migrateConfigs(): Boolean {
         val uuids = prefsCore.battleConfigList.get()
-        if (uuids.isEmpty()) return
+        if (uuids.isEmpty()) return true
 
         val configsDir = storageProvider.configsDir
+        var allSucceeded = true
         for (uuid in uuids) {
             try {
                 migrateOneConfig(uuid, configsDir)
             } catch (e: Exception) {
-                Timber.w(e, "Failed to migrate config $uuid; skipping")
+                allSucceeded = false
+                Timber.w(e, "Failed to migrate config $uuid; will retry on next launch")
             }
         }
+        return allSucceeded
     }
 
     private fun migrateOneConfig(uuid: String, configsDir: DocumentFile) {

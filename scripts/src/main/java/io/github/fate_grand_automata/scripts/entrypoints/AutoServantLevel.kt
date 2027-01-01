@@ -22,6 +22,9 @@ import kotlin.time.Duration.Companion.seconds
  */
 private const val AUTO_SELECT_SIMILARITY = 0.85
 
+/** Consecutive failed attempts to leave the Palingenesis screen before the loop exits with Done. */
+private const val MAX_GRAIL_MENU_BACK_ATTEMPTS = 10
+
 @ScriptScope
 class AutoServantLevel @Inject constructor(
     private val connectionRetry: ConnectionRetry,
@@ -114,6 +117,12 @@ class AutoServantLevel @Inject constructor(
     private var grailsPerformedThisSession = 0
 
     /**
+     * Consecutive failed attempts to leave the Palingenesis screen from the main loop's screen
+     * map. Reset once the servant enhancement screen is visible again.
+     */
+    private var grailMenuBackAttempts = 0
+
+    /**
      * On the servers with the reworked enhancement screen, the ember selection dialog can auto
      * fill the embers, which makes the enhancement faster. This tracks whether that toggle is
      * currently ON.
@@ -154,6 +163,7 @@ class AutoServantLevel @Inject constructor(
             { isFinalConfirmDialogVisible() } to { confirmEnhancement() },
             { isAutoSelectVisible() } to { performAutoSelect() },
             { isAutoSelectOff() } to { throw ServantUpgradeException(ExitReason.MaxLevelAchieved) },
+            { isInGrailMenu() } to { handleGrailMenuBack() },
             { isInAscensionMenu() } to { handlePerformedAscension() },
         )
 
@@ -241,7 +251,7 @@ class AutoServantLevel @Inject constructor(
      * Guards:
      * - Max-grails guard: if grailsPerformedThisSession exceeds the number of grails needed
      *   (from GrailLevelTable) + 1, exit with an error rather than grailing infinitely.
-     * - All screen waits time out after 10 s max.
+     * - All screen waits time out (60 s grail confirm, 30 s animation, 5 s back-navigation).
      */
     private fun performGrailCycle() {
         val targetLevel = prefs.servant.grailTargetLevel
@@ -365,27 +375,35 @@ class AutoServantLevel @Inject constructor(
         }
 
         // ── Step 4: navigate back to Enhancement → Servant screen ────────────────────────
-        // Tap the back button that is present on the Palingenesis screen to return to the
-        // servant enhancement menu (the same button used by AppendLocations etc.).
-        // We loop until the servant auto-select button (a known enhancement-screen landmark)
-        // is visible again, with a 10 s timeout.
-        var backAttempts = 0
-        val backTimeoutMs = 10_000L
+        // All enhancement-family screens share the same top-left "Back to Enhancement"
+        // button, and the Palingenesis screen has no servant-redirect region (that region
+        // only exists on the servant enhancement screen), so tap the dedicated
+        // [GrailLocations.backToEnhancementClick] instead of the old redirect check.
+        // Bounded by a 5 s timeout — never blocks indefinitely.
         val backStart = System.currentTimeMillis()
+        val backTimeoutMs = 5_000L
+        var servantMenuVisible = false
         while (System.currentTimeMillis() - backStart < backTimeoutMs) {
-            val servantMenuVisible = locations.servant.servantAutoSelectRegion.exists(
-                images[Images.ServantAutoSelect],
-                similarity = 0.7,
-                timeout = 1.seconds,
-            )
+            servantMenuVisible = waitUntilServantMenuVisible()
             if (servantMenuVisible) break
-            // Tap the redirect region (same as "return from ascension") to navigate back.
             try {
-                locations.servant.servantRedirectCheckRegion(prefs.gameServer).click()
+                locations.grail.backToEnhancementClick.click()
             } catch (e: Exception) { /* ignore */ }
-            backAttempts++
             0.5.seconds.wait()
         }
+
+        if (!servantMenuVisible) {
+            // Exiting beats looping: falling back into loop() with no screen-map entry for
+            // the Palingenesis screen would rapid-tap enhancementSkipRapidClick forever.
+            messages.log(
+                ScriptLog.AutoRecovered(
+                    "AutoServantLevel: servant enhancement screen did not reappear within " +
+                        "$backTimeoutMs ms after the grail; exiting instead of looping.",
+                ),
+            )
+            throw ServantUpgradeException(ExitReason.Done)
+        }
+        grailMenuBackAttempts = 0
 
         // The main loop will continue leveling automatically once the enhancement screen is visible.
     }
@@ -428,6 +446,36 @@ class AutoServantLevel @Inject constructor(
      */
     private fun isInAscensionMenu() = images[Images.ServantAscensionBanner] in
         locations.enhancementBannerRegion
+
+    /**
+     * This function will check if the script is in the Palingenesis (grail) menu — the screen
+     * [performGrailCycle] navigates through and can be left showing when the cycle exits early.
+     */
+    private fun isInGrailMenu() = images[Images.ServantGrailBanner] in
+        locations.enhancementBannerRegion
+
+    /**
+     * Leaves the Palingenesis screen via its top-left Back-to-Enhancement button and waits for
+     * the servant enhancement screen. Bounded by [MAX_GRAIL_MENU_BACK_ATTEMPTS]: after that
+     * many consecutive failures the script exits with [ExitReason.Done] instead of falling
+     * through to the loop's rapid-click default actor.
+     */
+    private fun handleGrailMenuBack() {
+        grailMenuBackAttempts++
+        if (grailMenuBackAttempts > MAX_GRAIL_MENU_BACK_ATTEMPTS) {
+            messages.log(
+                ScriptLog.AutoRecovered(
+                    "AutoServantLevel: could not leave the grail menu after " +
+                        "$MAX_GRAIL_MENU_BACK_ATTEMPTS attempts; exiting instead of looping.",
+                ),
+            )
+            throw ServantUpgradeException(ExitReason.Done)
+        }
+        locations.grail.backToEnhancementClick.click()
+        if (waitUntilServantMenuVisible()) {
+            grailMenuBackAttempts = 0
+        }
+    }
 
     /**
      * This function will handle the return to enhancement menu.

@@ -42,10 +42,17 @@ class PreferencesImpl @Inject constructor(val prefs: PrefsCore, private val comp
 
     private var battleConfigList by prefs.battleConfigList
 
-    override val battleConfigs
-        get() = (configStorage?.listConfigIds() ?: battleConfigList)
-            .map { forBattleConfig(it) }
-            .sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.name })
+    override val battleConfigs: List<IBattleConfig>
+        get() {
+            // An empty SAF listing must not mask the SharedPreferences config list: the
+            // configs/ directory can exist but be empty (user-cleared or a sync tool emptied
+            // it) while every config still lives intact in SharedPreferences. Use the SAF
+            // listing only when it has at least one entry; otherwise fall back to prefs.
+            val safIds = configStorage?.listConfigIds()?.takeIf { it.isNotEmpty() }
+            return (safIds ?: battleConfigList)
+                .map { forBattleConfig(it) }
+                .sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.name })
+        }
 
     override var showGameServers: List<GameServer> by prefs.showGameServer
 

@@ -163,6 +163,7 @@ abstract class ScriptsModule {
                     ),
                     knowledgeBase,
                     learningContext = learningContext,
+                    configId = prefs.selectedBattleConfig.id,
                 )
             } else {
                 null
